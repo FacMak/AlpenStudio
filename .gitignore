@@ -1,0 +1,20 @@
+# Caches, Build & Temp
+node_modules/
+dist/
+build/
+target/
+__pycache__/
+.venv/
+*.log
+*.tmp
+
+# Medien, Caches & Testdaten
+poc/sample_data/
+*.mp4
+*.mov
+*.insv
+*.fit
+*.slopes
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
