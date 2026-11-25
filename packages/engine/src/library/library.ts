@@ -31,7 +31,7 @@ import { runRecovery, type RecoveryReport } from './recovery.ts';
 export const LIBRARY_DIR_SUFFIX = '.library';
 export const MANIFEST = 'library.json';
 export const DB_REL = 'db/library.sqlite';
-export const LIBRARY_DIRS = ['db', 'db/backups', 'originals', 'projects', 'assets', 'quarantine', 'reports', 'lock'];
+export const LIBRARY_DIRS = ['db', 'db/backups', 'originals', 'projects', 'assets', 'quarantine', 'reports', 'lock', 'derived'];
 
 export interface LibraryManifest {
   format: 'telemyra-library';

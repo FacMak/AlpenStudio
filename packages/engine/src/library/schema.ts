@@ -11,7 +11,7 @@
 import type { Db } from './db.ts';
 import { tx } from './db.ts';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const V1 = /* sql */ `
 CREATE TABLE meta (
@@ -246,7 +246,37 @@ CREATE TABLE library_event (
 ) STRICT;
 `;
 
-const MIGRATIONS: Record<number, string> = { 1: V1 };
+// v2 (app phase 1): portable telemetry index per source, labels, app settings per library.
+const V2 = /* sql */ `
+ALTER TABLE telemetry_source ADD COLUMN kind TEXT;
+ALTER TABLE telemetry_source ADD COLUMN label TEXT;
+ALTER TABLE telemetry_source ADD COLUMN data_rel_path TEXT;
+ALTER TABLE telemetry_source ADD COLUMN meta_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE media_asset ADD COLUMN label TEXT;
+ALTER TABLE media_asset ADD COLUMN rating INTEGER;
+ALTER TABLE project ADD COLUMN notes TEXT;
+CREATE TABLE fallback_override (
+  id          TEXT PRIMARY KEY,
+  project_id  TEXT NOT NULL REFERENCES project(id) ON DELETE CASCADE,
+  metric      TEXT NOT NULL,
+  start_utc_ms INTEGER NOT NULL,
+  end_utc_ms  INTEGER NOT NULL,
+  source_id   TEXT NOT NULL REFERENCES telemetry_source(id),
+  created_utc_ms INTEGER NOT NULL
+) STRICT;
+CREATE TABLE notification (
+  id          TEXT PRIMARY KEY,
+  project_id  TEXT REFERENCES project(id) ON DELETE CASCADE,
+  level       TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  message     TEXT NOT NULL,
+  data_json   TEXT NOT NULL DEFAULT '{}',
+  acknowledged INTEGER NOT NULL DEFAULT 0,
+  created_utc_ms INTEGER NOT NULL
+) STRICT;
+`;
+
+const MIGRATIONS: Record<number, string> = { 1: V1, 2: V2 };
 
 export function getSchemaVersion(db: Db): number {
   return (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
