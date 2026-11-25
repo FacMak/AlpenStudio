@@ -1,0 +1,70 @@
+{
+  "startedAt": "2026-11-25T19:00:45.484Z",
+  "steps": [
+    {
+      "name": "panel connects to Telemyra bridge",
+      "ok": true,
+      "status": "telemyra 0.1.0"
+    },
+    {
+      "name": "TelemyraTest",
+      "ok": true
+    },
+    {
+      "name": "\"Overlay rendern\" → ProRes 4444 imported with alpha",
+      "ok": true,
+      "layers": 1,
+      "file": "C:\\Users\\43681\\Videos\\Telemyra\\Host-Test_widget-alpha_2026-11-25T19-00-45.mov",
+      "hasAlpha": true,
+      "alphaMode": "5412",
+      "premul": false,
+      "straight": true,
+      "w": 1280,
+      "h": 720,
+      "fps": 30,
+      "dur": 4,
+      "comment": "telemyra:v1;project=01a2140a-284e-7773-b782-91f108c3a8a1;set=01a2140a-2878-7073-ad56-3a56c48906e6;start=1768639347000;end=1768639351000;job=01a21414-ee94-7339-b673-5fba4723cb34;rev=0",
+      "seconds": 1.179,
+      "panelLog": [
+        "20:00:46 Import {\"ok\":true,\"compCreated\":false,\"compName\":\"TelemyraTest\",\"itemId\":13,\"layerIndex\":1,\"hasAlpha\":true,\"alphaMode\":\"5412\",\"w\":1280,\"h\":720,\"fps\":30,\"duration\":4,\"comment\":\"telemyra:v1;project=01a2140a-284e-7773-b782-91f108c3a8a1;set=01a2140a-2878-7073-ad56-3a56c48906e6;start=1768639347000;end=1768639351000;job=01a21414-ee94-7339-b673-5fba4723cb34;rev=0\"}",
+        "20:00:45 Render 0 %",
+        "20:00:45 Render-Job 01a21414-ee94-7339-b673-5fba4723cb34"
+      ]
+    },
+    {
+      "name": "\"In Telemyra bearbeiten\" opens handoff in Telemyra",
+      "ok": true,
+      "token": "2470988d",
+      "context": {
+        "layerName": "Host-Test_widget-alpha_2026-11-25T19-00-45.mov",
+        "width": 1280,
+        "height": 720,
+        "fpsNum": 30,
+        "fpsDen": 1,
+        "durationMs": 4000,
+        "startUtcMs": 1768639347000,
+        "endUtcMs": 1768639351000,
+        "job": "01a21414-ee94-7339-b673-5fba4723cb34"
+      }
+    },
+    {
+      "name": "Telemyra completes handoff (re-render)",
+      "ok": true,
+      "status": "rendering"
+    },
+    {
+      "name": "footage replaced, alpha kept, host transform preserved",
+      "ok": true,
+      "file": "C:\\Users\\43681\\Videos\\Telemyra\\Host-Test_widget-alpha_2026-11-25T19-00-47.mov",
+      "hasAlpha": true,
+      "straight": true,
+      "pos": "400,300,0",
+      "comment": "telemyra:v1;project=01a2140a-284e-7773-b782-91f108c3a8a1;set=01a2140a-2878-7073-ad56-3a56c48906e6;start=1768639347000;end=1768639351000;job=01a21414-ee94-7339-b673-5fba4723cb34;rev=1;handoff=2470988d-a659-4c8f-a26b-471934d484ea",
+      "panelLog": [
+        "20:00:49 Aktualisiert {\"ok\":true,\"replaced\":1,\"hasAlpha\":true,\"path\":\"C:\\\\Users\\\\43681\\\\Videos\\\\Telemyra\\\\Host-Test_widget-alpha_2026-11-25T19-00-47.mov\"}",
+        "20:00:47 Übergabe an Telemyra offen (2470988d) – in Telemyra bearbeiten und „Zurück an Host“ wählen"
+      ]
+    }
+  ],
+  "ok": true
+}

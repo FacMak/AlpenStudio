@@ -25,3 +25,5 @@ apps/desktop/release/
 apps/desktop/dist/
 .realtest/
 .smoke-installed/
+.hosttest/
+*.zxp

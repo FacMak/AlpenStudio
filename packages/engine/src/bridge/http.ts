@@ -154,6 +154,13 @@ export class BridgeServer extends EventEmitter {
         if (h) { h.status = 'cancelled'; h.updatedUtcMs = Date.now(); }
         return this.send(res, 200, h ?? {});
       }
+      if (req.method === 'GET' && url.pathname === '/api/handoffs') {
+        return this.send(res, 200, [...this.handoffs.values()].sort((a, b) => b.createdUtcMs - a.createdUtcMs));
+      }
+      if (req.method === 'POST' && parts[1] === 'handoff' && parts[3] === 'complete') {
+        const b = (await this.body(req)) as Record<string, unknown>;
+        return this.send(res, 202, this.completeHandoff(parts[2]!, Object.keys(b).length ? b : undefined));
+      }
       return this.send(res, 404, { error: 'not found' });
     } catch (e) {
       if (!res.headersSent) this.send(res, 500, { error: (e as Error).message });
@@ -161,10 +168,20 @@ export class BridgeServer extends EventEmitter {
   }
 
   /** Called by the app when the user finishes editing a handoff: render + return to host. */
-  completeHandoff(token: string, preset: Record<string, unknown>): Handoff {
+  completeHandoff(token: string, preset?: Record<string, unknown>): Handoff {
     const h = this.handoffs.get(token);
     if (!h || !h.projectId) throw new Error('Handoff unbekannt oder ohne Projekt');
-    const job = this.engine.queueRender({ projectId: h.projectId, sequenceId: null, preset });
+    if (h.status === 'rendering') return h;
+    const c = h.context as { startUtcMs?: number; endUtcMs?: number; durationMs?: number; width?: number; height?: number; fpsNum?: number; fpsDen?: number };
+    const start = Number(c.startUtcMs);
+    if (!preset && !Number.isFinite(start)) throw new Error('Handoff ohne Zeitbereich – Preset angeben');
+    // Default: re-render the same overlay with the host's frame geometry and time range (current widget state).
+    const p = preset ?? {
+      kind: 'widget-alpha', widgetIds: h.widgetIds.length ? h.widgetIds : undefined, widgetSetId: h.widgetSetId ?? undefined,
+      startUtcMs: start, endUtcMs: Number.isFinite(Number(c.endUtcMs)) ? Number(c.endUtcMs) : start + (c.durationMs ?? 10_000),
+      width: c.width ?? 1920, height: c.height ?? 1080, fpsNum: c.fpsNum ?? 30, fpsDen: c.fpsDen ?? 1, format: 'prores4444',
+    };
+    const job = this.engine.queueRender({ projectId: h.projectId, sequenceId: null, preset: { ...p, source: 'host-handoff' } });
     h.jobId = job.id;
     h.status = 'rendering';
     h.updatedUtcMs = Date.now();
