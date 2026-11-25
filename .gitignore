@@ -23,3 +23,5 @@ poc/sample_data/
 .smoke/
 apps/desktop/release/
 apps/desktop/dist/
+.realtest/
+.smoke-installed/

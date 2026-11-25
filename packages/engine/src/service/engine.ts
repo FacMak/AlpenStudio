@@ -336,11 +336,15 @@ export class Engine extends EventEmitter {
     saveTlmy(l.abs(rel), src);
     const range = sourceTimeRange(src);
     const devKind = deviceKindFor(src.kind);
+    // Privacy: device serials are stored only as a short hash in the DB (raw value stays lossless in .tlmy).
+    const serialHash = src.device.serial ? 'sha256:' + createHash('sha256').update(String(src.device.serial)).digest('hex').slice(0, 16) : undefined;
+    const deviceMeta = { ...src.device, serial: serialHash };
+    const noFix = src.parser.warnings.some((w) => /without GPS fix|no fix/i.test(w));
     let deviceId: string | null = null;
-    if (src.device.model || src.device.serial) {
-      const ex = l.db.prepare('SELECT id FROM device WHERE kind=? AND IFNULL(model,\'\')=? AND IFNULL(serial,\'\')=?').get(devKind, src.device.model ?? '', src.device.serial ?? '') as { id: string } | undefined;
+    if (src.device.model || serialHash) {
+      const ex = l.db.prepare('SELECT id FROM device WHERE kind=? AND IFNULL(model,\'\')=? AND IFNULL(serial,\'\')=?').get(devKind, src.device.model ?? '', serialHash ?? '') as { id: string } | undefined;
       deviceId = ex?.id ?? uuidv7();
-      if (!ex) l.db.prepare('INSERT INTO device(id,kind,model,serial,label) VALUES (?,?,?,?,?)').run(deviceId, devKind, src.device.model ?? null, src.device.serial ?? null, src.device.model ?? null);
+      if (!ex) l.db.prepare('INSERT INTO device(id,kind,model,serial,label) VALUES (?,?,?,?,?)').run(deviceId, devKind, src.device.model ?? null, serialHash ?? null, src.device.model ?? null);
     }
     const label = `${src.device.model ?? src.kind} · ${src.file.name}`;
     tx(l.db, () => {
@@ -348,7 +352,7 @@ export class Engine extends EventEmitter {
         VALUES (?,?,?,?,?,?,?,?, 'parsed', ?,?,?,?)`)
         .run(id, assetId, format, deviceId, range ? Math.round(range[0]) : null, range ? Math.round(range[1]) : null,
           `${src.parser.name}@${src.parser.version}`, JSON.stringify({ rawRecords: src.raw.length }), src.kind, label, rel,
-          JSON.stringify({ clock: src.clock, warnings: src.parser.warnings, device: src.device, eventCount: src.events.length }));
+          JSON.stringify({ clock: src.clock, warnings: src.parser.warnings, device: deviceMeta, eventCount: src.events.length }));
       for (const s of src.streams) {
         let invalid = 0;
         for (let i = 0; i < s.quality.length; i++) if (s.quality[i] === 4) invalid++;
@@ -361,7 +365,7 @@ export class Engine extends EventEmitter {
       if (range && (src.clock.kind === 'gps-derived' || src.clock.kind === 'utc')) {
         const a = l.db.prepare('SELECT kind, time_source FROM media_asset WHERE id=?').get(assetId) as { kind: string; time_source: string };
         if (a.kind === 'telemetry' || src.clock.kind === 'gps-derived') {
-          l.db.prepare("UPDATE media_asset SET captured_utc_ms=?, time_source='gps', updated_utc_ms=? WHERE id=?").run(Math.round(range[0]), Date.now(), assetId);
+          l.db.prepare('UPDATE media_asset SET captured_utc_ms=?, time_source=?, updated_utc_ms=? WHERE id=?').run(Math.round(range[0]), noFix ? 'gps_nofix' : 'gps', Date.now(), assetId);
         }
       }
     });
