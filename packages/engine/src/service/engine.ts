@@ -43,6 +43,7 @@ export interface MediaDto {
   sizeBytes: number | null;
   sha256: string | null;
   hasTelemetry: boolean;
+  hasAudio: boolean;
   overrides: Record<string, unknown>;
   online: boolean;
 }
@@ -424,7 +425,9 @@ export class Engine extends EventEmitter {
       projection: (overrides.projection as string | undefined) ?? (r.projection as string | null),
       device: r.dkind ? { kind: r.dkind as string, model: r.dmodel as string | null } : null,
       sizeBytes: r.size_bytes as number | null, sha256: r.sha256 as string | null,
-      hasTelemetry: (r.tcount as number) > 0, overrides, online: r.status !== 'missing',
+      hasTelemetry: (r.tcount as number) > 0,
+      hasAudio: j<{ streams?: { codec_type?: string }[] }>(r.probe_json as string, {}).streams?.some((x) => x.codec_type === 'audio') ?? false,
+      overrides, online: r.status !== 'missing',
     };
   }
 

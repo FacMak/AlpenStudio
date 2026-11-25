@@ -147,7 +147,10 @@ export function sampleAt(s: Stream, t: number, comp = 0, maxGapMs = 3000): { v: 
   if (t >= tb) return Number.isFinite(b) ? { v: b, q: s.quality[hi]! } : null;
   if (tb - ta > maxGapMs || !Number.isFinite(a) || !Number.isFinite(b)) return null;
   const f = (t - ta) / (tb - ta);
-  const q = Math.max(s.quality[lo]!, s.quality[hi]!, f > 0 && f < 1 ? Q.INTERPOLATED : Q.MEASURED);
+  // Regular resampling between neighbouring samples is not flagged; bridging a gap is (rule 9).
+  const nominal = Number.isFinite(s.sampleRate) && s.sampleRate > 0 ? 1000 / s.sampleRate : 1000;
+  const bridged = tb - ta > nominal * 1.5 + 50;
+  const q = Math.max(s.quality[lo]!, s.quality[hi]!, bridged ? Q.INTERPOLATED : Q.MEASURED);
   return { v: a + (b - a) * f, q };
 }
 
