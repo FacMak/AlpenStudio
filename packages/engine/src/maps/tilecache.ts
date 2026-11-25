@@ -24,15 +24,20 @@ export interface Manifest {
   notes?: string[];
 }
 
-export const DEFAULT_ALLOWED_HOSTS = ['s3.amazonaws.com', 'mapsneu.wien.gv.at'];
+export const DEFAULT_ALLOWED_HOSTS = ['s3.amazonaws.com', 'mapsneu.wien.gv.at', 'tiles.openfreemap.org'];
 
 /** Map an https URL to a safe, deterministic relative path. Rejects anything outside the allow-list. */
 export function urlToRelPath(url: string, allowedHosts: string[] = DEFAULT_ALLOWED_HOSTS): string | null {
   let u: URL;
   try { u = new URL(url); } catch { return null; }
   if (u.protocol !== 'https:' || !allowedHosts.includes(u.hostname)) return null;
-  const segs = u.pathname.split('/').filter(Boolean);
-  if (segs.length === 0 || segs.some((s) => s === '..' || s === '.' || !/^[A-Za-z0-9._-]+$/.test(s))) return null;
+  let segs: string[];
+  try { segs = u.pathname.split('/').filter(Boolean).map((s) => decodeURIComponent(s)); } catch { return null; }
+  // decoded segments may contain spaces/commas (glyph font stacks like "Noto Sans Regular") -> mapped to '_'
+  if (segs.length === 0 || segs.some((s) => s === '..' || s === '.' || !/^[A-Za-z0-9 ._,-]+$/.test(s))) return null;
+  segs = segs.map((s) => s.replace(/[ ,]/g, '_'));
+  // extension-less resources (TileJSON) get a stable suffix so content type and file name are unambiguous
+  if (!/\.[A-Za-z0-9]+$/.test(segs[segs.length - 1]!)) segs[segs.length - 1] += '.tilejson.json';
   let rel = ['tiles', u.hostname, ...segs].join('/');
   if (u.search) rel += '__q' + createHash('sha1').update(u.search).digest('hex').slice(0, 12);
   return rel;

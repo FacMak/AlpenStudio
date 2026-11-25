@@ -44,6 +44,14 @@ export const SOURCES = {
   },
 } satisfies Record<string, SourceDef>;
 
+/** Vector basemap without baked-in labels (OpenMapTiles schema) + glyphs for our own upright labels. */
+export const VECTOR = {
+  url: 'https://tiles.openfreemap.org/planet',
+  glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  attribution: 'Basiskarte & Beschriftung: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors (ODbL)',
+  licence: 'ODbL 1.0 (OSM data) / CC-BY 4.0 (OpenMapTiles schema)',
+};
+
 export const OSM_ATTRIBUTION = 'Pisten/Lifte © OpenStreetMap contributors (ODbL)';
 
 export const DIFFICULTY_COLORS: Record<string, string> = {
@@ -91,18 +99,19 @@ export function buildStyle(o: StyleOptions): Record<string, unknown> {
     if (o.style === 'satellite') {
       sources['base'] = rasterSrc(SOURCES.bmapOrtho);
       layers.push({ id: 'base', type: 'raster', source: 'base', paint: { 'raster-fade-duration': 0 } });
-    } else if (o.style === 'topo-light') {
-      sources['base'] = rasterSrc(SOURCES.bmapHidpi);
-      layers.push({ id: 'base', type: 'raster', source: 'base', paint: { 'raster-fade-duration': 0, 'raster-saturation': -0.2 } });
-    } else if (o.style === 'topo-dark') {
-      sources['base'] = rasterSrc(SOURCES.bmapGrau);
-      // brightness-min/max swapped = inversion -> dark topographic look from the grey basemap
-      layers.push({ id: 'base', type: 'raster', source: 'base', paint: { 'raster-fade-duration': 0, 'raster-brightness-min': 0.85, 'raster-brightness-max': 0.08, 'raster-contrast': 0.1 } });
+    } else if (o.style === 'topo-light' || o.style === 'topo-dark') {
+      // Raster basemaps (basemap.at) have labels baked in that get rotated/distorted on the terrain.
+      // The topographic base is therefore built from label-free vector layers; labels come separately below.
+      sources['ofm'] = { type: 'vector', url: VECTOR.url, attribution: VECTOR.attribution };
+      layers.push(...topoVectorLayers(o.style === 'topo-dark'));
     }
     layers.push({
       id: 'hillshade', type: 'hillshade', source: 'dem-hillshade',
       paint: { 'hillshade-shadow-color': p.hsShadow, 'hillshade-highlight-color': p.hsHighlight, 'hillshade-accent-color': p.hsAccent, 'hillshade-exaggeration': p.hsExag },
     });
+    // Own label layer (places, peaks): always upright and screen-aligned, regardless of bearing/pitch.
+    sources['ofm'] ??= { type: 'vector', url: VECTOR.url, attribution: VECTOR.attribution };
+    layers.push(...labelLayers(o.style));
     layers.push({ id: 'pistes-casing', type: 'line', source: 'pistes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.casing, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 15, 6], 'line-opacity': 0.6 * p.pisteOpacity } });
     layers.push({
       id: 'pistes', type: 'line', source: 'pistes', layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -126,14 +135,58 @@ export function buildStyle(o: StyleOptions): Record<string, unknown> {
     sources,
     layers,
     terrain: { source: 'dem-terrain', exaggeration: o.exaggeration },
+    ...(full ? { glyphs: VECTOR.glyphs } : {}),
     transition: { duration: 0, delay: 0 },
   };
+}
+
+function topoVectorLayers(dark: boolean): Record<string, unknown>[] {
+  const c = dark
+    ? { wood: '#1d2a22', grass: '#1f2924', rock: '#2a2d33', ice: '#3a4652', farm: '#202722', resi: '#232830', water: '#1c3550', river: '#2b4f73', major: '#8a7440', road: '#4a5260', track: '#6b5a44', building: '#2c313a' }
+    : { wood: '#c9dfbd', grass: '#e2ecd6', rock: '#e1ddd6', ice: '#f2f7fb', farm: '#ebeed9', resi: '#e8e3dc', water: '#a9cbe6', river: '#86b4dd', major: '#f2c66b', road: '#ffffff', track: '#9b7d5b', building: '#d8d1c8' };
+  const lc = ['match', ['get', 'class'], 'wood', c.wood, 'forest', c.wood, 'grass', c.grass, 'rock', c.rock, 'ice', c.ice, 'glacier', c.ice, 'sand', c.rock, 'farmland', c.farm, 'wetland', c.grass, c.grass];
+  return [
+    { id: 'lc', type: 'fill', source: 'ofm', 'source-layer': 'landcover', paint: { 'fill-color': lc, 'fill-opacity': 0.9 } },
+    { id: 'lu-res', type: 'fill', source: 'ofm', 'source-layer': 'landuse', filter: ['in', ['get', 'class'], ['literal', ['residential', 'commercial', 'industrial', 'retail']]], paint: { 'fill-color': c.resi, 'fill-opacity': 0.8 } },
+    { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': c.water } },
+    { id: 'waterway', type: 'line', source: 'ofm', 'source-layer': 'waterway', paint: { 'line-color': c.river, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 15, 2.5] } },
+    { id: 'roads-minor', type: 'line', source: 'ofm', 'source-layer': 'transportation', filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary', 'secondary']]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.5, 15, 3] } },
+    { id: 'roads-major', type: 'line', source: 'ofm', 'source-layer': 'transportation', filter: ['in', ['get', 'class'], ['literal', ['primary', 'trunk', 'motorway']]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.major, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 15, 5] } },
+    { id: 'tracks', type: 'line', source: 'ofm', 'source-layer': 'transportation', filter: ['in', ['get', 'class'], ['literal', ['track', 'path']]], paint: { 'line-color': c.track, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.4, 15, 1.4], 'line-dasharray': [2, 2] } },
+    { id: 'buildings', type: 'fill', source: 'ofm', 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': c.building } },
+  ];
+}
+
+function labelLayers(style: StyleId): Record<string, unknown>[] {
+  const dark = style.endsWith('dark') || style === 'satellite';
+  const text = dark ? '#ffffff' : '#2b2b2b';
+  const halo = dark ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.92)';
+  const name = ['coalesce', ['get', 'name:de'], ['get', 'name']];
+  // viewport alignment = labels stay horizontal on screen and are never pitched/rotated with the terrain
+  const upright = { 'text-rotation-alignment': 'viewport', 'text-pitch-alignment': 'viewport', 'symbol-placement': 'point', 'text-padding': 6 };
+  return [
+    {
+      id: 'label-peaks', type: 'symbol', source: 'ofm', 'source-layer': 'mountain_peak', minzoom: 11, filter: ['has', 'ele'],
+      layout: {
+        ...upright,
+        'text-field': ['format', '▲ ', {}, name, {}, ['concat', ' ', ['to-string', ['get', 'ele']], ' m'], { 'font-scale': 0.8 }],
+        'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 15, 15], 'text-anchor': 'bottom',
+        'symbol-sort-key': ['-', 0, ['get', 'ele']],
+      },
+      paint: { 'text-color': text, 'text-halo-color': halo, 'text-halo-width': 1.6 },
+    },
+    {
+      id: 'label-places', type: 'symbol', source: 'ofm', 'source-layer': 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'hamlet']]],
+      layout: { ...upright, 'text-field': name, 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], 'city', 17, 'town', 16, 'village', 14, 12], 'text-anchor': 'center' },
+      paint: { 'text-color': text, 'text-halo-color': halo, 'text-halo-width': 2 },
+    },
+  ];
 }
 
 /** Attribution lines a rendered frame/export must carry for a given style. */
 export function attributionFor(style: StyleId): string[] {
   const out = [SOURCES.terrarium.attribution, OSM_ATTRIBUTION];
   if (style === 'satellite') out.unshift(SOURCES.bmapOrtho.attribution);
-  if (style === 'topo-light' || style === 'topo-dark') out.unshift(SOURCES.bmapHidpi.attribution);
+  out.unshift(VECTOR.attribution);
   return out;
 }

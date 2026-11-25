@@ -177,7 +177,7 @@ export function Maps() {
         <h3>Daten & Reproduzierbarkeit</h3>
         <div className="small">Projekt-Snapshot: {snap ? `${snap.files} Kacheln · ${fmt.bytes(snap.bytes)}` : '–'} <span className="muted">(liegt in der Bibliothek → identisches Re-Rendering, auch offline)</span></div>
         <label className="row small"><input type="checkbox" checked={offline} onChange={(e) => guard(engine.updateProject(pid, { settings: { mapsOffline: e.target.checked } }), toast, e.target.checked ? 'Nur Snapshot (offline)' : 'Online-Abruf aktiv')} /> Nur Projekt-Snapshot verwenden (offline)</label>
-        <div className="muted small">Quellen: basemap.at (CC BY 4.0) · Terrain Tiles AWS/Mapzen · Pisten/Lifte © OpenStreetMap contributors (ODbL) · Wetter: Open-Meteo.com (CC BY 4.0, modelliert). Attribution wird in Exporte eingebrannt.</div>
+        <div className="muted small">Quellen: OpenFreeMap/OpenMapTiles (Basiskarte, Beschriftung) · basemap.at Orthofoto (CC BY 4.0) · Terrain Tiles AWS/Mapzen · Pisten/Lifte © OpenStreetMap contributors (ODbL) · Wetter: Open-Meteo.com (CC BY 4.0, modelliert). Attribution wird in Exporte eingebrannt.</div>
       </div>
     </div>
   );
