@@ -2,6 +2,7 @@
  * Widget drawing – pure Canvas-2D code shared by the UI preview (browser canvas) and the final
  * render (@napi-rs/canvas in Node). Time-based only (tSec / tUtcMs), never frame-based.
  */
+import { replayOps, type DrawOp } from './displaylist.ts';
 import { DEFAULT_STYLE, animValue, convertUnit, defaultUnit, resolveLayout, type WidgetDefinition, type StreamName } from './model.ts';
 
 /** Minimal 2D context surface used (satisfied by CanvasRenderingContext2D and @napi-rs/canvas). */
@@ -34,6 +35,8 @@ export interface WidgetData {
   track(): { pts: { lat: number; lon: number }[]; index: number } | null;
   tz?: string;
   images?: Record<string, unknown>;
+  /** prepared sandboxes for script widgets (see widgets/sandbox.ts ScriptHost) */
+  scripts?: { get(code: string): { frame(data: unknown, tS: number, w: number, h: number): DrawOp[] } | Error | undefined };
 }
 
 const Q_INTERP = 1;
@@ -112,7 +115,7 @@ export function drawWidget(ctx: Ctx, def: WidgetDefinition, W: number, H: number
       if (img && ctx.drawImage) ctx.drawImage(img, 0, 0, r.w, r.h);
       break;
     }
-    case 'script': break; // executed by the sandbox (widgets/sandbox.ts), drawn via draw-command list
+    case 'script': drawScript(ctx, def, r, data, st); break;
   }
   ctx.restore();
 }
@@ -381,6 +384,38 @@ function drawText(ctx: Ctx, def: WidgetDefinition, r: R, st: St): void {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = rgba(st.color);
   ctx.fillText(def.text ?? st.label ?? '', r.x + r.w / 2, r.y + r.h / 2, r.w);
+}
+
+const SCRIPT_STREAMS: StreamName[] = ['speed', 'altitude', 'heart_rate', 'gforce', 'vertical_speed', 'distance', 'temperature', 'cadence', 'slope'];
+
+function drawScript(ctx: Ctx, def: WidgetDefinition, r: R, data: WidgetData, st: St): void {
+  const code = def.script?.code ?? '';
+  const box = data.scripts?.get(code);
+  let err: string | null = null;
+  if (!box) err = 'Sandbox nicht vorbereitet';
+  else if (box instanceof Error) err = box.message;
+  else {
+    const snap: Record<string, unknown> = { time: data.tUtcMs };
+    for (const s of SCRIPT_STREAMS) snap[s] = data.value(s, def.binding?.smoothingS ?? 0);
+    try {
+      const ops = box.frame(snap, data.tSec, Math.round(r.w), Math.round(r.h));
+      ctx.shadowBlur = 0;
+      replayOps(ctx, ops);
+      return;
+    } catch (e) { err = (e as Error).message; }
+  }
+  // visible error state instead of silently missing output (rule 9)
+  ctx.shadowBlur = 0;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#FF5D73';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#FF5D73';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  fitFont(ctx, `Skript-Fehler: ${err}`, 600, Math.max(10, r.h * 0.18), st.font, r.w - 8);
+  ctx.fillText(`Skript-Fehler: ${err}`, r.x + 4, r.y + 4);
 }
 
 export function drawWidgetSet(ctx: Ctx, defs: WidgetDefinition[], W: number, H: number, data: WidgetData): void {

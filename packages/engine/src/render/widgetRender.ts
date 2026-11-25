@@ -13,6 +13,8 @@ import { ffmpegBin } from '../service/probe.ts';
 import { drawWidgetSet, type Ctx } from '../widgets/draw.ts';
 import { TelemetryDataProvider } from '../widgets/data.ts';
 import type { WidgetDefinition } from '../widgets/model.ts';
+import { ScriptHost } from '../widgets/sandbox.ts';
+export { ScriptHost };
 import type { SourceKind } from '../telemetry/model.ts';
 
 export interface WidgetJobPreset {
@@ -44,16 +46,16 @@ export function providerFor(engine: Engine, projectId: string): TelemetryDataPro
   return new TelemetryDataProvider(p.telemetrySourceIds.map((id) => engine.loadSource(id)), [...pref, 'gpx', 'kml', 'geojson'] as SourceKind[]);
 }
 
-export function renderFrameRGBA(defs: WidgetDefinition[], W: number, H: number, prov: TelemetryDataProvider, tUtcMs: number, tSec: number): Buffer {
+export function renderFrameRGBA(defs: WidgetDefinition[], W: number, H: number, prov: TelemetryDataProvider, tUtcMs: number, tSec: number, scripts?: ScriptHost): Buffer {
   const c = createCanvas(W, H);
   const ctx = c.getContext('2d');
-  drawWidgetSet(ctx as unknown as Ctx, defs, W, H, prov.at(tUtcMs, tSec));
+  drawWidgetSet(ctx as unknown as Ctx, defs, W, H, { ...prov.at(tUtcMs, tSec), scripts });
   return Buffer.from(ctx.getImageData(0, 0, W, H).data.buffer);
 }
 
-export function renderFramePNG(defs: WidgetDefinition[], W: number, H: number, prov: TelemetryDataProvider, tUtcMs: number, tSec: number): Buffer {
+export function renderFramePNG(defs: WidgetDefinition[], W: number, H: number, prov: TelemetryDataProvider, tUtcMs: number, tSec: number, scripts?: ScriptHost): Buffer {
   const c = createCanvas(W, H);
-  drawWidgetSet(c.getContext('2d') as unknown as Ctx, defs, W, H, prov.at(tUtcMs, tSec));
+  drawWidgetSet(c.getContext('2d') as unknown as Ctx, defs, W, H, { ...prov.at(tUtcMs, tSec), scripts });
   return c.toBuffer('image/png');
 }
 
@@ -61,6 +63,7 @@ export async function renderWidgetJob(engine: Engine, projectId: string, p: Widg
   const defs = widgetDefsFor(engine, projectId, p);
   if (!defs.length) throw new Error('Keine Widgets ausgewählt');
   const prov = providerFor(engine, projectId);
+  const scripts = await ScriptHost.prepare(defs);
   const W = p.width - (p.width % 2);
   const H = p.height - (p.height % 2);
   const frames = Math.max(1, Math.floor(((p.endUtcMs - p.startUtcMs) / 1000) * p.fpsNum / p.fpsDen));
@@ -69,7 +72,7 @@ export async function renderWidgetJob(engine: Engine, projectId: string, p: Widg
     for (let i = 0; i < frames; i++) {
       if (signal.aborted) throw new Error('cancelled');
       const tSec = (i * p.fpsDen) / p.fpsNum;
-      fs.writeFileSync(path.join(out, `frame_${String(i).padStart(6, '0')}.png`), renderFramePNG(defs, W, H, prov, p.startUtcMs + tSec * 1000, tSec));
+      fs.writeFileSync(path.join(out, `frame_${String(i).padStart(6, '0')}.png`), renderFramePNG(defs, W, H, prov, p.startUtcMs + tSec * 1000, tSec, scripts));
       if (i % 10 === 0) onProgress(i / frames);
     }
     return out;
@@ -78,7 +81,7 @@ export async function renderWidgetJob(engine: Engine, projectId: string, p: Widg
     '-c:v', 'prores_aw', '-profile:v', '4', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', '-vendor', 'apl0', out];
   await pipeFrames(args, frames, (i) => {
     const tSec = (i * p.fpsDen) / p.fpsNum;
-    return renderFrameRGBA(defs, W, H, prov, p.startUtcMs + tSec * 1000, tSec);
+    return renderFrameRGBA(defs, W, H, prov, p.startUtcMs + tSec * 1000, tSec, scripts);
   }, onProgress, signal);
   return out;
 }

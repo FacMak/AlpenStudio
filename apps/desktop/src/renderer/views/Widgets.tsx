@@ -4,7 +4,7 @@ import { useApp, guard } from '../App.tsx';
 
 const STREAMS = ['speed', 'altitude', 'heart_rate', 'distance', 'gforce', 'vertical_speed', 'position', 'time', 'temperature', 'cadence', 'slope'];
 const UNITS = ['km/h', 'm/s', 'mph', 'kn', 'm', 'ft', 'km', 'mi', 'bpm', 'g', '°C', '°F', '%', 'rpm', 'm/min'];
-const TYPES = ['speedometer', 'digital', 'graph', 'elevation', 'minimap', 'gforce', 'bar', 'clock', 'text'];
+const TYPES = ['speedometer', 'digital', 'graph', 'elevation', 'minimap', 'gforce', 'bar', 'clock', 'text', 'script'];
 const ANCHORS = ['tl', 'tc', 'tr', 'cl', 'c', 'cr', 'bl', 'bc', 'br'];
 
 export function Widgets() {
@@ -67,6 +67,7 @@ export function Widgets() {
           {!own.length && <div className="muted small">Noch keine Widgets – Preset wählen oder per KI erzeugen.</div>}
         </div>
         <Presets onAdd={addPreset} />
+        <ScriptAndTemplates pid={pid} onCreated={setSelId} toast={toast} />
         <AiPanel pid={pid} onCreated={setSelId} toast={toast} />
       </div>
       <div className="col">
@@ -87,6 +88,36 @@ export function Widgets() {
       <div className="card col">
         {sel && draft ? <Editor key={sel.id} w={sel} draft={draft} setDraft={setDraft} onSave={saveDraft} toast={toast} /> : <div className="empty">Widget auswählen, um es zu bearbeiten.</div>}
       </div>
+    </div>
+  );
+}
+
+function ScriptAndTemplates({ pid, onCreated, toast }: { pid: string; onCreated: (id: string) => void; toast: (m: string, k?: 'ok' | 'err') => void }) {
+  const [report, setReport] = useState<{ source: string; mapped: string[]; approximated: string[]; notImported: string[]; created: string[] } | null>(null);
+  async function addScript() {
+    const code = await app.scriptExample();
+    const w = await guard(engine.saveWidget({ projectId: pid, name: 'Skript-Widget', type: 'script', definition: { version: 1, type: 'script', layout: { x: 0.05, y: 0.3, w: 0.3, h: 0.1, anchor: 'tl' }, script: { code } } }), toast, 'Skript-Widget angelegt');
+    if (w) onCreated(w.id);
+  }
+  async function importTpl() {
+    const files = await app.openFiles();
+    const f = files.find((x) => /\.(aep|toptrn)$/i.test(x));
+    if (!f) { if (files.length) toast('Bitte eine .aep- oder .toptrn-Datei wählen', 'err'); return; }
+    const r = await guard(app.importTemplate(pid, f), toast);
+    if (r) { setReport(r); toast(`${r.created.length} Widget(s) aus Vorlage übernommen`); if (r.created[0]) onCreated(r.created[0]); }
+  }
+  return (
+    <div className="card col">
+      <h2>Skripte & Vorlagen</h2>
+      <div className="row"><button className="btn sm" onClick={addScript}>＋ Programmierbares Widget</button><button className="btn sm" onClick={importTpl}>Vorlage importieren (.aep / .toptrn)…</button></div>
+      {report && (
+        <div className="small col">
+          <b>{report.source}: {report.created.length} Widget(s) – Vorschlag, nicht pixelgleich</b>
+          {report.mapped.slice(0, 6).map((m, i) => <div key={i} className="muted">✓ {m}</div>)}
+          {report.approximated.slice(0, 4).map((m, i) => <div key={i} style={{ color: 'var(--warn)' }}>≈ {m}</div>)}
+          {report.notImported.slice(0, 6).map((m, i) => <div key={i} style={{ color: 'var(--err)' }}>✕ {m}</div>)}
+        </div>
+      )}
     </div>
   );
 }
@@ -158,7 +189,11 @@ function Editor({ w, draft, setDraft, onSave, toast }: { w: WidgetDto; draft: Wi
       ) : (
         <>
           <label className="f">Typ<select value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as WidgetDefinition['type'] })}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select></label>
-          {draft.type === 'text' ? <label className="f">Text<input value={draft.text ?? ''} onChange={(e) => setDraft({ ...draft, text: e.target.value })} /></label> : (
+          {draft.type === 'script' ? (
+            <label className="f">Skript (läuft isoliert in QuickJS-Sandbox: nur Zeichenbefehle, kein Netz/Dateizugriff, 50-ms-Zeitlimit pro Frame)
+              <textarea rows={18} className="mono" value={draft.script?.code ?? ''} onChange={(e) => setDraft({ ...draft, script: { code: e.target.value } })} />
+            </label>
+          ) : draft.type === 'text' ? <label className="f">Text<input value={draft.text ?? ''} onChange={(e) => setDraft({ ...draft, text: e.target.value })} /></label> : (
             <div className="grid g2">
               <label className="f">Datenquelle<select value={b?.stream ?? 'speed'} onChange={(e) => setB('stream', e.target.value)}>{STREAMS.map((x) => <option key={x}>{x}</option>)}</select></label>
               <label className="f">Einheit<select value={b?.unit ?? ''} onChange={(e) => setB('unit', e.target.value || undefined)}><option value="">Standard</option>{UNITS.map((x) => <option key={x}>{x}</option>)}</select></label>

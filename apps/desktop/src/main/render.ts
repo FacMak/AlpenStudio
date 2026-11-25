@@ -12,7 +12,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import type { Engine, RenderExecutor, RenderJobDto } from '@telemyra/engine/service/engine.ts';
 import { ffmpegBin, toolchainStatus } from '@telemyra/engine/service/probe.ts';
 import { buildMontageArgs, type MontageClip } from '@telemyra/engine/render/montage.ts';
-import { renderWidgetJob, pipeFrames, widgetDefsFor, providerFor, renderFrameRGBA, sequenceTimeMapper, type WidgetJobPreset } from '@telemyra/engine/render/widgetRender.ts';
+import { renderWidgetJob, pipeFrames, widgetDefsFor, providerFor, renderFrameRGBA, sequenceTimeMapper, ScriptHost, type WidgetJobPreset } from '@telemyra/engine/render/widgetRender.ts';
 import { verifyAlpha } from '@telemyra/engine/render/verify.ts';
 import { exportReframe, type ReframeState } from '@telemyra/engine/x360/service.ts';
 
@@ -89,10 +89,11 @@ export function createRenderExecutor(opts: { ai: AiPauser; onLog: (m: string) =>
           const mapT = sequenceTimeMapper(engine, seq.id);
           const frames = Math.round((durationMs / 1000) * fpsNum / fpsDen);
           const empty = Buffer.alloc(ow * oh * 4);
+          const scripts = await ScriptHost.prepare(defs);
           await pipeFrames(['-hide_banner', '-loglevel', 'error', ...args], frames, (i) => {
             const tOut = (i * fpsDen * 1000) / fpsNum;
             const utc = mapT(tOut);
-            return utc === null ? empty : renderFrameRGBA(defs, ow, oh, prov, utc, tOut / 1000);
+            return utc === null ? empty : renderFrameRGBA(defs, ow, oh, prov, utc, tOut / 1000, scripts);
           }, onProgress, abort.signal);
           return out;
         }
