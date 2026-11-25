@@ -1,0 +1,19 @@
+{
+  "name": "telemyra-poc04-maps-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Telemyra PoC 4 - 3D ski maps, terrain, licences, deterministic frame export",
+  "scripts": {
+    "fetch:osm": "node scripts/fetch_osm.ts",
+    "fetch:weather": "node scripts/fetch_weather.ts",
+    "track": "node scripts/build_track.ts",
+    "render": "electron scripts/render_main.mjs",
+    "report": "node scripts/report.ts",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "maplibre-gl": "6.19.0"
+  }
+}

@@ -1,0 +1,144 @@
+{
+ "snapshot": {
+  "totals": {
+   "files": 1469,
+   "bytes": 77199061
+  },
+  "byLayer": {
+   "s3.amazonaws.com/elevation-tiles-prod/terrarium": {
+    "files": 334,
+    "mb": 42.8
+   },
+   "mapsneu.wien.gv.at/basemap/bmaphidpi": {
+    "files": 344,
+    "mb": 10.9
+   },
+   "mapsneu.wien.gv.at/basemap/bmapgrau": {
+    "files": 160,
+    "mb": 13.5
+   },
+   "mapsneu.wien.gv.at/basemap/bmaporthofoto30cm": {
+    "files": 631,
+    "mb": 10
+   }
+  },
+  "verify": {
+   "ok": 1469,
+   "bad": 0,
+   "missing": 0,
+   "ms": 396
+  },
+  "sources": [
+   "terrarium",
+   "bmap-ortho",
+   "bmap-hidpi",
+   "bmap-grau"
+  ]
+ },
+ "onlineVsOffline": {
+  "frames": 360,
+  "identical": 360,
+  "offlineMisses": 0,
+  "blockedFetches": 0
+ },
+ "exports": {
+  "alpha_overlay.prores4444.mov": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "prores",
+     "profile": "4444",
+     "codec_tag_string": "ap4h",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuva444p12le",
+     "r_frame_rate": "30/1",
+     "nb_frames": "360"
+    }
+   ],
+   "format": {
+    "duration": "12.000000",
+    "size": "61694903"
+   }
+  },
+  "alpha_overlay_png": {
+   "files": 360,
+   "mb": 20.8,
+   "first": {
+    "codec_name": "png",
+    "codec_tag_string": "[0][0][0][0]",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "rgba",
+    "r_frame_rate": "25/1"
+   }
+  },
+  "follow_schematic-dark.mp4": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "h264",
+     "profile": "High",
+     "codec_tag_string": "avc1",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30/1",
+     "nb_frames": "360"
+    }
+   ],
+   "format": {
+    "duration": "12.000000",
+    "size": "19483774"
+   }
+  },
+  "follow_topo-light.mp4": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "h264",
+     "profile": "High",
+     "codec_tag_string": "avc1",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30/1",
+     "nb_frames": "360"
+    }
+   ],
+   "format": {
+    "duration": "12.000000",
+    "size": "25062257"
+   }
+  },
+  "keyframes_satellite.mp4": {
+   "programs": [],
+   "stream_groups": [],
+   "streams": [
+    {
+     "codec_name": "h264",
+     "profile": "High",
+     "codec_tag_string": "avc1",
+     "width": 1920,
+     "height": 1080,
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30/1",
+     "nb_frames": "360"
+    }
+   ],
+   "format": {
+    "duration": "12.000000",
+    "size": "23838330"
+   }
+  }
+ },
+ "alphaCheck": {
+  "pixels": 2073600,
+  "transparentPct": 94.17,
+  "opaquePct": 0.3,
+  "partialPct": 5.53
+ }
+}
