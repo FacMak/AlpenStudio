@@ -1,0 +1,24 @@
+{
+  "name": "@telemyra/poc-01-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PoC 1 - Portable library, SQLite, locking, recovery, prepare-for-other-machine",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "bench": "node scripts/bench.ts",
+    "crash": "node scripts/crash-sim.ts",
+    "drive-letter": "node scripts/drive-letter.ts",
+    "corrupt": "node scripts/corrupt-sim.ts"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.10",
+    "better-sqlite3": "^13.2.0",
+    "typescript": "^7.0.2"
+  }
+}
