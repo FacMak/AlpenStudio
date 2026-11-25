@@ -1,0 +1,62 @@
+{
+  "tag": "cuda_p1_full",
+  "src": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\real_gopro_4k120_10s.mp4",
+  "framesWritten": 1199,
+  "mode": "cuda",
+  "full": true,
+  "ok": true,
+  "width": 3840,
+  "height": 2160,
+  "fps": 119.88,
+  "frames": 1199,
+  "overlay": {
+    "w": 3840,
+    "h": 2160,
+    "x": 0,
+    "y": 0,
+    "bytesPerFrame": 33177600
+  },
+  "wallSeconds": 26.28,
+  "endToEndFps": 45.6,
+  "realtimeFactor": 0.38,
+  "renderMs": {
+    "avg": 16.123,
+    "p95": 23.171,
+    "max": 152.69
+  },
+  "pipeWaitMs": {
+    "avg": 5.709,
+    "p95": 8.687
+  },
+  "frameIntervalMs": {
+    "avg": 21.316,
+    "p95": 30.424
+  },
+  "pipeMBps": 1514,
+  "gpu": {
+    "n": 131,
+    "memMiB": {
+      "min": 1492,
+      "max": 2463,
+      "avg": 2260.8
+    },
+    "gpuPct": {
+      "min": 0,
+      "max": 29,
+      "avg": 18.3
+    },
+    "encPct": {
+      "min": 0,
+      "max": 54,
+      "avg": 36.5
+    },
+    "decPct": {
+      "min": 0,
+      "max": 75,
+      "avg": 17.6
+    }
+  },
+  "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\composite\\cuda_p1_full.mp4",
+  "bytes": 60712706,
+  "ffmpegCmd": "ffmpeg -hwaccel cuda -hwaccel_output_format cuda -i F:\\Telemyra\\poc\\sample_data\\02_render_bench\\real_gopro_4k120_10s.mp4 -f rawvideo -pix_fmt rgba -s 3840x2160 -framerate 120000/1001 -i pipe:0 -filter_complex [0:v]setpts=PTS-STARTPTS,scale_cuda=format=yuv420p[m];[1:v]scale=out_range=full:out_color_matrix=bt709,format=yuva420p,hwupload_cuda[o];[m][o]overlay_cuda=x=0:y=0:eof_action=pass[out] -map [out] -map 0:a? -frames:v 1199 -c:v hevc_nvenc -preset p1 -tune hq -rc vbr -cq 20 -b:v 0 -tag:v hvc1 -color_range pc -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a copy F:\\Telemyra\\poc\\sample_data\\02_render_bench\\composite\\cuda_p1_full.mp4"
+}

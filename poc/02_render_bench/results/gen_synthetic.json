@@ -1,0 +1,133 @@
+[
+  {
+    "name": "real_gopro_4k120_10s.mp4",
+    "ok": true,
+    "seconds": 0.2,
+    "bytes": 137651570,
+    "probe": {
+      "codec": "hevc",
+      "profile": "Main",
+      "w": 3840,
+      "h": 2160,
+      "pix_fmt": "yuvj420p",
+      "fps": "120000/1001",
+      "frames": "1316",
+      "streams": [
+        "hvc1",
+        "mp4a",
+        "gpmd",
+        "tmcd"
+      ]
+    },
+    "note": "stream copy of GX010257.MP4 from 30s, ~11s (keyframe-aligned), HEVC Main 8-bit 4K 119.88 + AAC + GPMF. -map 0 fails: original tmcd track cannot be re-muxed by FFmpeg 9 into mp4 (\"codec none\"), so map v/a/gpmd explicitly."
+  },
+  {
+    "name": "syn_4k60_hevc8.mp4",
+    "ok": true,
+    "seconds": 6.3,
+    "bytes": 101714210,
+    "probe": {
+      "codec": "hevc",
+      "profile": "Main",
+      "w": 3840,
+      "h": 2160,
+      "pix_fmt": "yuv420p",
+      "fps": "60/1",
+      "frames": "600",
+      "streams": [
+        "hvc1",
+        "mp4a"
+      ]
+    }
+  },
+  {
+    "name": "syn_4k60_h264.mp4",
+    "ok": true,
+    "seconds": 5.9,
+    "bytes": 111328347,
+    "probe": {
+      "codec": "h264",
+      "profile": "High",
+      "w": 3840,
+      "h": 2160,
+      "pix_fmt": "yuv420p",
+      "fps": "60/1",
+      "frames": "600",
+      "streams": [
+        "avc1"
+      ]
+    }
+  },
+  {
+    "name": "syn_4k120_hevc8.mp4",
+    "ok": true,
+    "seconds": 12,
+    "bytes": 152799024,
+    "probe": {
+      "codec": "hevc",
+      "profile": "Main",
+      "w": 3840,
+      "h": 2160,
+      "pix_fmt": "yuv420p",
+      "fps": "120/1",
+      "frames": "1200",
+      "streams": [
+        "hvc1"
+      ]
+    }
+  },
+  {
+    "name": "syn_4k60_hevc10.mp4",
+    "ok": true,
+    "seconds": 6.4,
+    "bytes": 126646022,
+    "probe": {
+      "codec": "hevc",
+      "profile": "Main 10",
+      "w": 3840,
+      "h": 2160,
+      "pix_fmt": "yuv420p10le",
+      "fps": "60/1",
+      "frames": "600",
+      "streams": [
+        "hvc1"
+      ]
+    }
+  },
+  {
+    "name": "syn_8k30_hevc8.mp4",
+    "ok": true,
+    "seconds": 6.6,
+    "bytes": 132308784,
+    "probe": {
+      "codec": "hevc",
+      "profile": "Main",
+      "w": 7680,
+      "h": 4320,
+      "pix_fmt": "yuv420p",
+      "fps": "30/1",
+      "frames": "150",
+      "streams": [
+        "hvc1"
+      ]
+    }
+  },
+  {
+    "name": "syn_8k30_hevc10.mp4",
+    "ok": true,
+    "seconds": 6.9,
+    "bytes": 131196768,
+    "probe": {
+      "codec": "hevc",
+      "profile": "Main 10",
+      "w": 7680,
+      "h": 4320,
+      "pix_fmt": "yuv420p10le",
+      "fps": "30/1",
+      "frames": "150",
+      "streams": [
+        "hvc1"
+      ]
+    }
+  }
+]

@@ -1,0 +1,201 @@
+{
+  "collectedAt": "2026-11-25T15:20:56.476Z",
+  "os": {
+    "Caption": "Microsoft Windows 11 Pro Insider Preview",
+    "Version": "10.0.26340",
+    "BuildNumber": "26340",
+    "OSArchitecture": "64-Bit"
+  },
+  "osDisplayVersion": "26H2",
+  "cpu": {
+    "Name": "AMD Ryzen 9 5900X 12-Core Processor            ",
+    "NumberOfCores": 12,
+    "NumberOfLogicalProcessors": 24,
+    "MaxClockSpeed": 4276
+  },
+  "ramBytes": 34281029632,
+  "ramModules": [
+    {
+      "Capacity": 17179869184,
+      "Speed": 2667,
+      "ConfiguredClockSpeed": 2667,
+      "Manufacturer": "Unknown"
+    },
+    {
+      "Capacity": 17179869184,
+      "Speed": 2667,
+      "ConfiguredClockSpeed": 2667,
+      "Manufacturer": "Unknown"
+    }
+  ],
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3060",
+    "driver_version": "610.88",
+    "memory.total": "12288 MiB",
+    "memory.used": "1571 MiB",
+    "pcie.link.gen.max": "4",
+    "pcie.link.width.max": "16",
+    "clocks.max.graphics": "2130 MHz",
+    "clocks.max.memory": "7501 MHz",
+    "vbios_version": "94.06.25.00.87"
+  },
+  "disks": [
+    {
+      "DeviceId": "2",
+      "FriendlyName": "Samsung SSD 970 PRO 512GB",
+      "MediaType": "SSD",
+      "BusType": "NVMe",
+      "Size": 512110190592
+    },
+    {
+      "DeviceId": "3",
+      "FriendlyName": "WD_BLACK SN850X 1000GB",
+      "MediaType": "SSD",
+      "BusType": "NVMe",
+      "Size": 1000204886016
+    },
+    {
+      "DeviceId": "0",
+      "FriendlyName": "KINGSTON SA400S37960G",
+      "MediaType": "SSD",
+      "BusType": "SATA",
+      "Size": 960197124096
+    },
+    {
+      "DeviceId": "1",
+      "FriendlyName": "Samsung SSD 860 EVO 2TB",
+      "MediaType": "SSD",
+      "BusType": "SATA",
+      "Size": 2000398934016
+    }
+  ],
+  "partitions": [
+    {
+      "DriveLetter": "D",
+      "DiskNumber": 0,
+      "Size": 960194674688
+    },
+    {
+      "DriveLetter": "C",
+      "DiskNumber": 2,
+      "Size": 510416723456
+    },
+    {
+      "DriveLetter": "F",
+      "DiskNumber": 3,
+      "Size": 1000203812864
+    },
+    {
+      "DriveLetter": "E",
+      "DiskNumber": 1,
+      "Size": 2000381018112
+    }
+  ],
+  "volumesFree": [
+    {
+      "DriveLetter": "C",
+      "FileSystem": "NTFS",
+      "SizeRemaining": 39643807744,
+      "Size": 510416719872
+    },
+    {
+      "DriveLetter": "E",
+      "FileSystem": "NTFS",
+      "SizeRemaining": 744514859008,
+      "Size": 2000381014016
+    },
+    {
+      "DriveLetter": "F",
+      "FileSystem": "NTFS",
+      "SizeRemaining": 893137076224,
+      "Size": 1000203808768
+    },
+    {
+      "DriveLetter": "D",
+      "FileSystem": "NTFS",
+      "SizeRemaining": 410722258944,
+      "Size": 960194670592
+    }
+  ],
+  "tools": {
+    "node": "v24.21.0",
+    "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "python": "Python 3.14.2",
+    "ffmpegHwaccels": [
+      "cuda",
+      "vaapi",
+      "dxva2",
+      "qsv",
+      "d3d11va",
+      "opencl",
+      "vulkan",
+      "d3d12va",
+      "amf"
+    ],
+    "ffmpegNvEncoders": [
+      "V....D apng                 APNG (Animated Portable Network Graphics) image",
+      "V....D av1_nvenc            NVIDIA NVENC av1 encoder (codec av1)",
+      "VF...D cfhd                 GoPro CineForm HD",
+      "VFS..D dnxhd                VC3/DNxHD",
+      "V.S..D ffv1                 FFmpeg video codec #1",
+      "V....D ffv1_vulkan          FFmpeg video codec #1 (Vulkan) (codec ffv1)",
+      "V....D h264_nvenc           NVIDIA NVENC H.264 encoder (codec h264)",
+      "V....D hevc_nvenc           NVIDIA NVENC hevc encoder (codec hevc)",
+      "VF...D png                  PNG (Portable Network Graphics) image",
+      "VF...D prores               Apple ProRes",
+      "VF...D prores_aw            Apple ProRes (codec prores)",
+      "VFS... prores_ks            Apple ProRes (iCodec Pro) (codec prores)",
+      "V..... prores_ks_vulkan     Apple ProRes (iCodec Pro) (codec prores)",
+      "V....D qtrle                QuickTime Animation (RLE) video"
+    ],
+    "ffmpegCudaFilters": [
+      "bilateral_cuda",
+      "bwdif_cuda",
+      "chromakey_cuda",
+      "colorspace_cuda",
+      "hwupload_cuda",
+      "overlay_cuda",
+      "pad_cuda",
+      "scale_cuda",
+      "thumbnail_cuda",
+      "transpose_cuda",
+      "yadif_cuda"
+    ]
+  },
+  "disk": {
+    "F_write_seq": {
+      "file": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\disk_write_test.bin",
+      "MiB": 4096,
+      "seconds": 2.73,
+      "MiBps": 1501
+    },
+    "F_read_seq_cached_likely": {
+      "file": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\disk_write_test.bin",
+      "MiB": 4096,
+      "seconds": 0.45,
+      "MiBps": 9147,
+      "note": "buffered read; may be served from OS file cache"
+    },
+    "D_read_realclip": {
+      "file": "D:\\x Ski bearbeitung\\GX010257.MP4",
+      "MiB": 2048,
+      "seconds": 5.79,
+      "MiBps": 353,
+      "note": "buffered read; may be served from OS file cache"
+    },
+    "winsat_F": {
+      "drive": "f",
+      "MBps": 5866.11,
+      "raw": [
+        "> Disk  Sequential 64.0 Read                   5866.11 MB/s          9.8"
+      ]
+    },
+    "winsat_D": {
+      "drive": "d",
+      "MBps": 453.1,
+      "raw": [
+        "> Disk  Sequential 64.0 Read                   453.10 MB/s          8.1"
+      ]
+    }
+  }
+}

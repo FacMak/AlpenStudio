@@ -1,0 +1,585 @@
+{
+  "backend": "ffmpeg",
+  "model": "SIMULATED (FFmpeg CUDA frame pool)",
+  "simulatedParts": "GPU consumer is a placeholder FFmpeg process holding CUDA frames, not an AI model.",
+  "vramMiB": {
+    "baseline": 1455,
+    "aiLoadedBusy": 3447,
+    "afterAck": 1455,
+    "afterAck1s": 1455,
+    "freedByPause": 1992,
+    "resumed": 3447,
+    "final": 1455
+  },
+  "ackLatencyMs": 52,
+  "ackTimedOut": false,
+  "ackDetail": {
+    "releaseMs": 49,
+    "verified": true,
+    "simulated": true
+  },
+  "resumeMs": 2611,
+  "renderPaused": {
+    "ok": true,
+    "endToEndFps": 88,
+    "rt": 0.73,
+    "renderMs": {
+      "avg": 3.365,
+      "p95": 4.379,
+      "max": 158.36
+    },
+    "pipeWaitMs": {
+      "avg": 7.675,
+      "p95": 14.814
+    },
+    "frameIntervalMs": {
+      "avg": 9.908,
+      "p95": 17.294
+    },
+    "vram": {
+      "min": 1455,
+      "max": 2381,
+      "avg": 2305.6
+    },
+    "enc": {
+      "min": 0,
+      "max": 100,
+      "avg": 80.3
+    },
+    "dec": {
+      "min": 0,
+      "max": 32,
+      "avg": 19.4
+    },
+    "gpuPct": {
+      "min": 2,
+      "max": 15,
+      "avg": 12.8
+    }
+  },
+  "renderContended": null,
+  "events": [
+    {
+      "t": 0,
+      "name": "baseline (no AI, no render)",
+      "vramMiB": 1455
+    },
+    {
+      "t": 6656,
+      "name": "AI loaded + busy",
+      "vramMiB": 3447,
+      "worker": {
+        "loadMs": 2510,
+        "simulated": true
+      }
+    },
+    {
+      "t": 6763,
+      "name": "render-start ACKed by all workers",
+      "vramMiB": 1455,
+      "waitedMs": 52,
+      "timedOut": false,
+      "ack": {
+        "releaseMs": 49,
+        "verified": true,
+        "simulated": true
+      }
+    },
+    {
+      "t": 7804,
+      "name": "1 s after ACK",
+      "vramMiB": 1455
+    },
+    {
+      "t": 14873,
+      "name": "render (AI paused) finished",
+      "vramMiB": 1455,
+      "endToEndFps": 88,
+      "vramMax": 2381
+    },
+    {
+      "t": 17522,
+      "name": "AI resumed (reloaded)",
+      "vramMiB": 3447,
+      "resumeMs": 2611
+    },
+    {
+      "t": 19133,
+      "name": "worker exited",
+      "vramMiB": 1455
+    }
+  ],
+  "timeline": [
+    {
+      "t": 49,
+      "mem": 1455,
+      "gpu": 5,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 350,
+      "mem": 3195,
+      "gpu": 5,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 651,
+      "mem": 3447,
+      "gpu": 5,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 952,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 1253,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 1554,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 1855,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 2157,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 2457,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 2759,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 3060,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 3360,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 3661,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 3962,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 4263,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 4564,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 4866,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 5167,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 5467,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 5768,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 6068,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 6369,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 6703,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 6971,
+      "mem": 1455,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 7271,
+      "mem": 1455,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 7572,
+      "mem": 1455,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 7873,
+      "mem": 1455,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 8175,
+      "mem": 1455,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 8476,
+      "mem": 1895,
+      "gpu": 11,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 8777,
+      "mem": 2167,
+      "gpu": 11,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 9078,
+      "mem": 2381,
+      "gpu": 13,
+      "enc": 10,
+      "dec": 32
+    },
+    {
+      "t": 9379,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 23
+    },
+    {
+      "t": 9680,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 23
+    },
+    {
+      "t": 9981,
+      "mem": 2381,
+      "gpu": 12,
+      "enc": 100,
+      "dec": 20
+    },
+    {
+      "t": 10282,
+      "mem": 2381,
+      "gpu": 12,
+      "enc": 100,
+      "dec": 20
+    },
+    {
+      "t": 10583,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 10883,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 21
+    },
+    {
+      "t": 11185,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 21
+    },
+    {
+      "t": 11486,
+      "mem": 2381,
+      "gpu": 13,
+      "enc": 100,
+      "dec": 19
+    },
+    {
+      "t": 11787,
+      "mem": 2381,
+      "gpu": 13,
+      "enc": 100,
+      "dec": 19
+    },
+    {
+      "t": 12088,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 20
+    },
+    {
+      "t": 12389,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 12690,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 12990,
+      "mem": 2381,
+      "gpu": 13,
+      "enc": 100,
+      "dec": 20
+    },
+    {
+      "t": 13291,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 13592,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 13893,
+      "mem": 2381,
+      "gpu": 15,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 14194,
+      "mem": 2381,
+      "gpu": 15,
+      "enc": 100,
+      "dec": 22
+    },
+    {
+      "t": 14495,
+      "mem": 2381,
+      "gpu": 14,
+      "enc": 100,
+      "dec": 20
+    },
+    {
+      "t": 14797,
+      "mem": 1926,
+      "gpu": 6,
+      "enc": 80,
+      "dec": 8
+    },
+    {
+      "t": 15098,
+      "mem": 3447,
+      "gpu": 6,
+      "enc": 80,
+      "dec": 8
+    },
+    {
+      "t": 15399,
+      "mem": 3447,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 15701,
+      "mem": 3447,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 16001,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 16302,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 16603,
+      "mem": 3447,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 16904,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 17205,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 17506,
+      "mem": 3447,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 17807,
+      "mem": 1455,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 18108,
+      "mem": 1455,
+      "gpu": 1,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 18409,
+      "mem": 1455,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 18710,
+      "mem": 1455,
+      "gpu": 0,
+      "enc": 0,
+      "dec": 0
+    },
+    {
+      "t": 19010,
+      "mem": 1455,
+      "gpu": 2,
+      "enc": 0,
+      "dec": 0
+    }
+  ],
+  "gpuSummary": {
+    "n": 191,
+    "memMiB": {
+      "min": 1455,
+      "max": 3447,
+      "avg": 2684.7
+    },
+    "gpuPct": {
+      "min": 0,
+      "max": 15,
+      "avg": 5.3
+    },
+    "encPct": {
+      "min": 0,
+      "max": 100,
+      "avg": 30.6
+    },
+    "decPct": {
+      "min": 0,
+      "max": 32,
+      "avg": 7
+    }
+  }
+}

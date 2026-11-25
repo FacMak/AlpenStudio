@@ -1,0 +1,914 @@
+[
+  {
+    "file": "real 4K119.88 HEVC8 (GoPro, 10s seg)",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 119.88,
+    "realtimeFactor": 0.84,
+    "label": "real 4K119.88 HEVC8 (GoPro, 10s seg) | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 100.1,
+    "runsFps": [
+      100,
+      100.1
+    ],
+    "frames": 1199,
+    "wallSeconds": 11.97,
+    "gpu": {
+      "n": 60,
+      "memMiB": {
+        "min": 1569,
+        "max": 1569,
+        "avg": 1569
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 4,
+        "avg": 1.3
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      }
+    }
+  },
+  {
+    "file": "real 4K119.88 HEVC8 (GoPro, 10s seg)",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 119.88,
+    "realtimeFactor": 3.35,
+    "label": "real 4K119.88 HEVC8 (GoPro, 10s seg) | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 401.2,
+    "runsFps": [
+      394.2,
+      401.2
+    ],
+    "frames": 1199,
+    "wallSeconds": 2.99,
+    "gpu": {
+      "n": 15,
+      "memMiB": {
+        "min": 1569,
+        "max": 2038,
+        "avg": 2004.9
+      },
+      "gpuPct": {
+        "min": 6,
+        "max": 9,
+        "avg": 7.6
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 51,
+        "max": 100,
+        "avg": 89.7
+      }
+    }
+  },
+  {
+    "file": "real 4K119.88 HEVC8 (GoPro, 10s seg)",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 119.88,
+    "realtimeFactor": 2.57,
+    "label": "real 4K119.88 HEVC8 (GoPro, 10s seg) | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 308.6,
+    "runsFps": [
+      308.6,
+      307.4
+    ],
+    "frames": 1199,
+    "wallSeconds": 3.88,
+    "gpu": {
+      "n": 20,
+      "memMiB": {
+        "min": 1569,
+        "max": 2024,
+        "avg": 1981.5
+      },
+      "gpuPct": {
+        "min": 7,
+        "max": 28,
+        "avg": 22.9
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 42,
+        "max": 88,
+        "avg": 70.1
+      }
+    }
+  },
+  {
+    "file": "real 4K119.88 HEVC8 (GoPro, first 60s from D:)",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 119.88,
+    "realtimeFactor": 1.57,
+    "label": "real 4K119.88 HEVC8 (GoPro, first 60s from D:) | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 188,
+    "runsFps": [
+      188,
+      167.6
+    ],
+    "frames": 7193,
+    "wallSeconds": 38.27,
+    "gpu": {
+      "n": 191,
+      "memMiB": {
+        "min": 1569,
+        "max": 1665,
+        "avg": 1641.9
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 27,
+        "avg": 1.5
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 73,
+        "avg": 0.4
+      }
+    }
+  },
+  {
+    "file": "real 4K119.88 HEVC8 (GoPro, first 60s from D:)",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 119.88,
+    "realtimeFactor": 3.79,
+    "label": "real 4K119.88 HEVC8 (GoPro, first 60s from D:) | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 454.4,
+    "runsFps": [
+      450.9,
+      454.4
+    ],
+    "frames": 7193,
+    "wallSeconds": 15.83,
+    "gpu": {
+      "n": 79,
+      "memMiB": {
+        "min": 1659,
+        "max": 2128,
+        "avg": 2122.1
+      },
+      "gpuPct": {
+        "min": 2,
+        "max": 9,
+        "avg": 7.8
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 30,
+        "max": 100,
+        "avg": 98.2
+      }
+    }
+  },
+  {
+    "file": "real 4K119.88 HEVC8 (GoPro, first 60s from D:)",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 119.88,
+    "realtimeFactor": 2.92,
+    "label": "real 4K119.88 HEVC8 (GoPro, first 60s from D:) | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 350.5,
+    "runsFps": [
+      350.1,
+      350.5
+    ],
+    "frames": 7193,
+    "wallSeconds": 20.52,
+    "gpu": {
+      "n": 103,
+      "memMiB": {
+        "min": 1659,
+        "max": 2114,
+        "avg": 2106.2
+      },
+      "gpuPct": {
+        "min": 17,
+        "max": 28,
+        "avg": 26.5
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 42,
+        "max": 91,
+        "avg": 76.1
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 HEVC8",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 60,
+    "realtimeFactor": 3.92,
+    "label": "syn 4K60 HEVC8 | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 235.3,
+    "runsFps": [
+      233,
+      235.3
+    ],
+    "frames": 600,
+    "wallSeconds": 2.55,
+    "gpu": {
+      "n": 13,
+      "memMiB": {
+        "min": 1659,
+        "max": 1659,
+        "avg": 1659
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 3,
+        "avg": 0.8
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 HEVC8",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 60,
+    "realtimeFactor": 5.67,
+    "label": "syn 4K60 HEVC8 | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 339.9,
+    "runsFps": [
+      321.7,
+      339.9
+    ],
+    "frames": 600,
+    "wallSeconds": 1.77,
+    "gpu": {
+      "n": 9,
+      "memMiB": {
+        "min": 1659,
+        "max": 2164,
+        "avg": 2107.9
+      },
+      "gpuPct": {
+        "min": 7,
+        "max": 17,
+        "avg": 10.3
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 14,
+        "max": 100,
+        "avg": 71.3
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 HEVC8",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 60,
+    "realtimeFactor": 5.11,
+    "label": "syn 4K60 HEVC8 | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 306.7,
+    "runsFps": [
+      306.7,
+      305.9
+    ],
+    "frames": 600,
+    "wallSeconds": 1.96,
+    "gpu": {
+      "n": 10,
+      "memMiB": {
+        "min": 1659,
+        "max": 2150,
+        "avg": 2100.9
+      },
+      "gpuPct": {
+        "min": 7,
+        "max": 28,
+        "avg": 23.2
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 90,
+        "max": 100,
+        "avg": 92.5
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 H.264",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 60,
+    "realtimeFactor": 6.29,
+    "label": "syn 4K60 H.264 | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 377.2,
+    "runsFps": [
+      377.2,
+      375
+    ],
+    "frames": 600,
+    "wallSeconds": 1.59,
+    "gpu": {
+      "n": 8,
+      "memMiB": {
+        "min": 1659,
+        "max": 1659,
+        "avg": 1659
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 15,
+        "avg": 6
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 6,
+        "avg": 2.3
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 H.264",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 60,
+    "realtimeFactor": 2.78,
+    "label": "syn 4K60 H.264 | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 167.1,
+    "runsFps": [
+      165.6,
+      167.1
+    ],
+    "frames": 600,
+    "wallSeconds": 3.59,
+    "gpu": {
+      "n": 18,
+      "memMiB": {
+        "min": 1659,
+        "max": 2130,
+        "avg": 2103.1
+      },
+      "gpuPct": {
+        "min": 3,
+        "max": 20,
+        "avg": 8.3
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 83.3
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 H.264",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 60,
+    "realtimeFactor": 2.8,
+    "label": "syn 4K60 H.264 | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 167.8,
+    "runsFps": [
+      166.9,
+      167.8
+    ],
+    "frames": 600,
+    "wallSeconds": 3.57,
+    "gpu": {
+      "n": 18,
+      "memMiB": {
+        "min": 1647,
+        "max": 2104,
+        "avg": 1947.1
+      },
+      "gpuPct": {
+        "min": 13,
+        "max": 19,
+        "avg": 14.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 68,
+        "max": 100,
+        "avg": 94.7
+      }
+    }
+  },
+  {
+    "file": "syn 4K120 HEVC8",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 120,
+    "realtimeFactor": 2.56,
+    "label": "syn 4K120 HEVC8 | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 306.7,
+    "runsFps": [
+      306.7,
+      303.3
+    ],
+    "frames": 1200,
+    "wallSeconds": 3.91,
+    "gpu": {
+      "n": 20,
+      "memMiB": {
+        "min": 1488,
+        "max": 1488,
+        "avg": 1488
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 13,
+        "avg": 2
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 10
+      }
+    }
+  },
+  {
+    "file": "syn 4K120 HEVC8",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 120,
+    "realtimeFactor": 3.15,
+    "label": "syn 4K120 HEVC8 | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 378.2,
+    "runsFps": [
+      373.8,
+      378.2
+    ],
+    "frames": 1200,
+    "wallSeconds": 3.17,
+    "gpu": {
+      "n": 16,
+      "memMiB": {
+        "min": 1488,
+        "max": 2007,
+        "avg": 1971.9
+      },
+      "gpuPct": {
+        "min": 7,
+        "max": 8,
+        "avg": 7.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 87,
+        "max": 100,
+        "avg": 98.4
+      }
+    }
+  },
+  {
+    "file": "syn 4K120 HEVC8",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 120,
+    "realtimeFactor": 2.91,
+    "label": "syn 4K120 HEVC8 | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 348.9,
+    "runsFps": [
+      348.9,
+      328.5
+    ],
+    "frames": 1200,
+    "wallSeconds": 3.44,
+    "gpu": {
+      "n": 17,
+      "memMiB": {
+        "min": 1488,
+        "max": 1979,
+        "avg": 1950.1
+      },
+      "gpuPct": {
+        "min": 4,
+        "max": 31,
+        "avg": 25.2
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 81.4
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 HEVC10 (Main10)",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 60,
+    "realtimeFactor": 2.28,
+    "label": "syn 4K60 HEVC10 (Main10) | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 136.7,
+    "runsFps": [
+      136.7,
+      135.8
+    ],
+    "frames": 600,
+    "wallSeconds": 4.39,
+    "gpu": {
+      "n": 22,
+      "memMiB": {
+        "min": 1488,
+        "max": 1488,
+        "avg": 1488
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 11,
+        "avg": 2.5
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 HEVC10 (Main10)",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 60,
+    "realtimeFactor": 5.29,
+    "label": "syn 4K60 HEVC10 (Main10) | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 317.6,
+    "runsFps": [
+      312.6,
+      317.6
+    ],
+    "frames": 600,
+    "wallSeconds": 1.89,
+    "gpu": {
+      "n": 10,
+      "memMiB": {
+        "min": 1488,
+        "max": 2395,
+        "avg": 2213.3
+      },
+      "gpuPct": {
+        "min": 12,
+        "max": 16,
+        "avg": 13.4
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 78,
+        "max": 100,
+        "avg": 95.6
+      }
+    }
+  },
+  {
+    "file": "syn 4K60 HEVC10 (Main10)",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 60,
+    "realtimeFactor": 2.76,
+    "label": "syn 4K60 HEVC10 (Main10) | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 165.3,
+    "runsFps": [
+      161.6,
+      165.3
+    ],
+    "frames": 600,
+    "wallSeconds": 3.63,
+    "gpu": {
+      "n": 18,
+      "memMiB": {
+        "min": 1488,
+        "max": 2347,
+        "avg": 2299.3
+      },
+      "gpuPct": {
+        "min": 7,
+        "max": 30,
+        "avg": 25.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 60,
+        "avg": 47.3
+      }
+    }
+  },
+  {
+    "file": "syn 8K30 HEVC8",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 30,
+    "realtimeFactor": 2.11,
+    "label": "syn 8K30 HEVC8 | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 63.2,
+    "runsFps": [
+      62.6,
+      63.2
+    ],
+    "frames": 150,
+    "wallSeconds": 2.37,
+    "gpu": {
+      "n": 12,
+      "memMiB": {
+        "min": 1488,
+        "max": 1488,
+        "avg": 1488
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 2,
+        "avg": 1
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      }
+    }
+  },
+  {
+    "file": "syn 8K30 HEVC8",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 30,
+    "realtimeFactor": 2.48,
+    "label": "syn 8K30 HEVC8 | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 74.5,
+    "runsFps": [
+      71.9,
+      74.5
+    ],
+    "frames": 150,
+    "wallSeconds": 2.01,
+    "gpu": {
+      "n": 10,
+      "memMiB": {
+        "min": 1488,
+        "max": 3175,
+        "avg": 2996.7
+      },
+      "gpuPct": {
+        "min": 5,
+        "max": 6,
+        "avg": 5.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 70
+      }
+    }
+  },
+  {
+    "file": "syn 8K30 HEVC8",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 30,
+    "realtimeFactor": 2.3,
+    "label": "syn 8K30 HEVC8 | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 68.9,
+    "runsFps": [
+      67.3,
+      68.9
+    ],
+    "frames": 150,
+    "wallSeconds": 2.18,
+    "gpu": {
+      "n": 11,
+      "memMiB": {
+        "min": 1488,
+        "max": 3168,
+        "avg": 2981.7
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 31,
+        "avg": 21.9
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 80.9
+      }
+    }
+  },
+  {
+    "file": "syn 8K30 HEVC10",
+    "mode": "CPU (libavcodec, all threads)",
+    "srcFps": 30,
+    "realtimeFactor": 1.4,
+    "label": "syn 8K30 HEVC10 | CPU (libavcodec, all threads)",
+    "ok": true,
+    "fps": 42.1,
+    "runsFps": [
+      42.1,
+      41
+    ],
+    "frames": 150,
+    "wallSeconds": 3.56,
+    "gpu": {
+      "n": 18,
+      "memMiB": {
+        "min": 1527,
+        "max": 1529,
+        "avg": 1528
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 30,
+        "avg": 3.8
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 90,
+        "avg": 10
+      }
+    }
+  },
+  {
+    "file": "syn 8K30 HEVC10",
+    "mode": "NVDEC, frames stay in VRAM",
+    "srcFps": 30,
+    "realtimeFactor": 2.45,
+    "label": "syn 8K30 HEVC10 | NVDEC, frames stay in VRAM",
+    "ok": true,
+    "fps": 73.5,
+    "runsFps": [
+      69.9,
+      73.5
+    ],
+    "frames": 150,
+    "wallSeconds": 2.04,
+    "gpu": {
+      "n": 10,
+      "memMiB": {
+        "min": 1527,
+        "max": 4750,
+        "avg": 4398.7
+      },
+      "gpuPct": {
+        "min": 13,
+        "max": 32,
+        "avg": 18.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 50,
+        "max": 100,
+        "avg": 85
+      }
+    }
+  },
+  {
+    "file": "syn 8K30 HEVC10",
+    "mode": "NVDEC + download to RAM",
+    "srcFps": 30,
+    "realtimeFactor": 1.31,
+    "label": "syn 8K30 HEVC10 | NVDEC + download to RAM",
+    "ok": true,
+    "fps": 39.2,
+    "runsFps": [
+      39.2,
+      38.3
+    ],
+    "frames": 150,
+    "wallSeconds": 3.83,
+    "gpu": {
+      "n": 19,
+      "memMiB": {
+        "min": 1527,
+        "max": 4654,
+        "avg": 4479.2
+      },
+      "gpuPct": {
+        "min": 12,
+        "max": 58,
+        "avg": 31.6
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 53.7
+      }
+    }
+  }
+]

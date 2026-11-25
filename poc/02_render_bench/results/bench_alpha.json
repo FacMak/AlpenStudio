@@ -1,0 +1,371 @@
+{
+  "frames": 600,
+  "fps": "120000/1001",
+  "canvas": "3840x2160",
+  "widget": "1520x840@120,1200",
+  "checkFrame": 300,
+  "results": [
+    {
+      "id": "png_seq",
+      "label": "PNG sequence RGBA 8-bit",
+      "ok": true,
+      "frames": 600,
+      "seconds": 3.68,
+      "fps": 163,
+      "bytes": 108215437,
+      "MBperFrame": 0.18,
+      "GBperMinuteAt119_88": 1.3,
+      "probe": {
+        "codec": "png",
+        "pix_fmt": "rgba",
+        "tag": "[0][0][0][0]",
+        "w": 3840,
+        "h": 2160
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 0,
+        "alphaMeanDiff": 0,
+        "rgbMaxDiffOnOpaque": 0,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\png_seq",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "png_seq_fast",
+      "label": "PNG sequence RGBA 8-bit (compression_level 1)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 3.38,
+      "fps": 177.3,
+      "bytes": 301257827,
+      "MBperFrame": 0.5,
+      "GBperMinuteAt119_88": 3.6,
+      "probe": {
+        "codec": "png",
+        "pix_fmt": "rgba",
+        "tag": "[0][0][0][0]",
+        "w": 3840,
+        "h": 2160
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 0,
+        "alphaMeanDiff": 0,
+        "rgbMaxDiffOnOpaque": 0,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\png_seq_fast",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "prores4444",
+      "label": "ProRes 4444 + 16-bit alpha (prores_ks, profile 4)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 26.74,
+      "fps": 22.4,
+      "bytes": 351617618,
+      "MBperFrame": 0.59,
+      "GBperMinuteAt119_88": 4.2,
+      "probe": {
+        "codec": "prores",
+        "profile": "4444",
+        "pix_fmt": "yuva444p12le",
+        "tag": "ap4h",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "12"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 1,
+        "alphaMeanDiff": 0.921,
+        "rgbMaxDiffOnOpaque": 1,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\prores4444.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "prores4444xq",
+      "label": "ProRes 4444 XQ + alpha (prores_ks, profile 5)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 26.71,
+      "fps": 22.5,
+      "bytes": 351617618,
+      "MBperFrame": 0.59,
+      "GBperMinuteAt119_88": 4.2,
+      "probe": {
+        "codec": "prores",
+        "profile": "XQ",
+        "pix_fmt": "yuva444p12le",
+        "tag": "ap4x",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "12"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 1,
+        "alphaMeanDiff": 0.921,
+        "rgbMaxDiffOnOpaque": 1,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\prores4444xq.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "prores4444_aw",
+      "label": "ProRes 4444 + alpha (prores_aw encoder, faster)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 7.11,
+      "fps": 84.3,
+      "bytes": 319336206,
+      "MBperFrame": 0.53,
+      "GBperMinuteAt119_88": 3.8,
+      "probe": {
+        "codec": "prores",
+        "profile": "4444",
+        "pix_fmt": "yuva444p12le",
+        "tag": "ap4h",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "12"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 1,
+        "alphaMeanDiff": 0.921,
+        "rgbMaxDiffOnOpaque": 4,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\prores4444_aw.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "prores4444_widget",
+      "label": "ProRes 4444 + alpha, widget-sized 1520x840 (no pad)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 4.4,
+      "fps": 136.5,
+      "bytes": 282511356,
+      "MBperFrame": 0.47,
+      "GBperMinuteAt119_88": 3.4,
+      "probe": {
+        "codec": "prores",
+        "profile": "4444",
+        "pix_fmt": "yuva444p12le",
+        "tag": "ap4h",
+        "w": 1520,
+        "h": 840,
+        "bits_per_raw_sample": "12"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 1,
+        "alphaMeanDiff": 0.921,
+        "rgbMaxDiffOnOpaque": 1,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\prores4444_widget.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "dnxhr444_alpha",
+      "label": "DNxHR 444 WITH alpha (expected to fail/drop alpha)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 11.66,
+      "fps": 51.4,
+      "bytes": 4372075971,
+      "MBperFrame": 7.29,
+      "GBperMinuteAt119_88": 52.4,
+      "probe": {
+        "codec": "dnxhd",
+        "profile": "DNXHR 444",
+        "pix_fmt": "yuv444p10le",
+        "tag": "AVdh",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "10"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 255,
+        "alphaMeanDiff": 104.1016,
+        "rgbMaxDiffOnOpaque": 22,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 0,
+        "alphaPreserved": false
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\dnxhr444_alpha.mov",
+      "hasAlphaPixFmt": false
+    },
+    {
+      "id": "dnxhr444",
+      "label": "DNxHR 444 10-bit (no alpha, fill only)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 8.65,
+      "fps": 69.4,
+      "bytes": 4372075971,
+      "MBperFrame": 7.29,
+      "GBperMinuteAt119_88": 52.4,
+      "probe": {
+        "codec": "dnxhd",
+        "profile": "DNXHR 444",
+        "pix_fmt": "yuv444p10le",
+        "tag": "AVdh",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "10"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 255,
+        "alphaMeanDiff": 104.1016,
+        "rgbMaxDiffOnOpaque": 22,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 0,
+        "alphaPreserved": false
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\dnxhr444.mov",
+      "hasAlphaPixFmt": false
+    },
+    {
+      "id": "qtrle",
+      "label": "QuickTime Animation (qtrle) ARGB",
+      "ok": true,
+      "frames": 600,
+      "seconds": 14.32,
+      "fps": 41.9,
+      "bytes": 46716670,
+      "MBperFrame": 0.08,
+      "GBperMinuteAt119_88": 0.6,
+      "probe": {
+        "codec": "qtrle",
+        "pix_fmt": "argb",
+        "tag": "rle ",
+        "w": 3840,
+        "h": 2160
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 0,
+        "alphaMeanDiff": 0,
+        "rgbMaxDiffOnOpaque": 0,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\qtrle.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "png_mov",
+      "label": "PNG-in-MOV RGBA",
+      "ok": true,
+      "frames": 600,
+      "seconds": 2.85,
+      "fps": 210.2,
+      "bytes": 113333595,
+      "MBperFrame": 0.19,
+      "GBperMinuteAt119_88": 1.4,
+      "probe": {
+        "codec": "png",
+        "pix_fmt": "rgba",
+        "tag": "png ",
+        "w": 3840,
+        "h": 2160
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 0,
+        "alphaMeanDiff": 0,
+        "rgbMaxDiffOnOpaque": 0,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\png_in.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "cfhd",
+      "label": "GoPro CineForm RGBA 12-bit (cfhd gbrap12le)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 22.53,
+      "fps": 26.6,
+      "bytes": 990684077,
+      "MBperFrame": 1.65,
+      "GBperMinuteAt119_88": 11.9,
+      "probe": {
+        "codec": "cfhd",
+        "pix_fmt": "gbrap12le",
+        "tag": "CFHD",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "12"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 5,
+        "alphaMeanDiff": 0.9218,
+        "rgbMaxDiffOnOpaque": 6,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 1288,
+        "alphaPreserved": false
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\cineform.mov",
+      "hasAlphaPixFmt": true
+    },
+    {
+      "id": "ffv1",
+      "label": "FFV1 lossless yuva444p10 (MKV, archival only)",
+      "ok": true,
+      "frames": 600,
+      "seconds": 11.41,
+      "fps": 52.6,
+      "bytes": 259814131,
+      "MBperFrame": 0.43,
+      "GBperMinuteAt119_88": 3.1,
+      "probe": {
+        "codec": "ffv1",
+        "pix_fmt": "yuva444p10le",
+        "tag": "[0][0][0][0]",
+        "w": 3840,
+        "h": 2160,
+        "bits_per_raw_sample": "10"
+      },
+      "roundTrip": {
+        "ok": true,
+        "alphaMaxDiff": 1,
+        "alphaMeanDiff": 0.921,
+        "rgbMaxDiffOnOpaque": 0,
+        "transparentPxSrc": 2525,
+        "transparentPxOut": 2525,
+        "alphaPreserved": true
+      },
+      "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\alpha\\ffv1.mkv",
+      "hasAlphaPixFmt": true
+    }
+  ]
+}

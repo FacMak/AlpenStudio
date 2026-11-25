@@ -1,0 +1,253 @@
+[
+  {
+    "label": "P1 1080p H.264 NVENC all-intra (GOP1), full fps",
+    "output": "p1_1080_h264_intra.mp4",
+    "gen": {
+      "label": "proxy gen: P1 1080p H.264 NVENC all-intra (GOP1), full fps",
+      "ok": true,
+      "fps": 366.2,
+      "runsFps": [
+        358.8,
+        366.2
+      ],
+      "frames": 1199,
+      "wallSeconds": 3.27,
+      "gpu": {
+        "n": 17,
+        "memMiB": {
+          "min": 1757,
+          "max": 2345,
+          "avg": 2258.4
+        },
+        "gpuPct": {
+          "min": 2,
+          "max": 25,
+          "avg": 17.4
+        },
+        "encPct": {
+          "min": 0,
+          "max": 76,
+          "avg": 51.1
+        },
+        "decPct": {
+          "min": 0,
+          "max": 100,
+          "avg": 76.1
+        }
+      }
+    },
+    "genRealtimeFactor": 3.05,
+    "bytes": 147963610,
+    "mbps": 107.6,
+    "seqDecodeFps": 1183.2,
+    "seekLatencyMs": {
+      "avg": 123,
+      "p95": 136
+    }
+  },
+  {
+    "label": "P2 1080p H.264 NVENC GOP 12 (no B), full fps",
+    "output": "p2_1080_h264_gop12.mp4",
+    "gen": {
+      "label": "proxy gen: P2 1080p H.264 NVENC GOP 12 (no B), full fps",
+      "ok": true,
+      "fps": 377.3,
+      "runsFps": [
+        366.8,
+        377.3
+      ],
+      "frames": 1199,
+      "wallSeconds": 3.18,
+      "gpu": {
+        "n": 16,
+        "memMiB": {
+          "min": 1731,
+          "max": 2345,
+          "avg": 2255.3
+        },
+        "gpuPct": {
+          "min": 0,
+          "max": 25,
+          "avg": 19.6
+        },
+        "encPct": {
+          "min": 0,
+          "max": 66,
+          "avg": 52.6
+        },
+        "decPct": {
+          "min": 100,
+          "max": 100,
+          "avg": 100
+        }
+      }
+    },
+    "genRealtimeFactor": 3.15,
+    "bytes": 93262317,
+    "mbps": 67.8,
+    "seqDecodeFps": 719.2,
+    "seekLatencyMs": {
+      "avg": 159,
+      "p95": 177
+    }
+  },
+  {
+    "label": "P3 720p H.264 NVENC all-intra, full fps",
+    "output": "p3_720_h264_intra.mp4",
+    "gen": {
+      "label": "proxy gen: P3 720p H.264 NVENC all-intra, full fps",
+      "ok": true,
+      "fps": 383,
+      "runsFps": [
+        376,
+        383
+      ],
+      "frames": 1199,
+      "wallSeconds": 3.13,
+      "gpu": {
+        "n": 16,
+        "memMiB": {
+          "min": 1757,
+          "max": 2296,
+          "avg": 2230.9
+        },
+        "gpuPct": {
+          "min": 20,
+          "max": 30,
+          "avg": 24.3
+        },
+        "encPct": {
+          "min": 0,
+          "max": 33,
+          "avg": 25.8
+        },
+        "decPct": {
+          "min": 0,
+          "max": 100,
+          "avg": 81.3
+        }
+      }
+    },
+    "genRealtimeFactor": 3.19,
+    "bytes": 52054154,
+    "mbps": 37.9,
+    "seqDecodeFps": 2641.2,
+    "seekLatencyMs": {
+      "avg": 91,
+      "p95": 100
+    }
+  },
+  {
+    "label": "P4 1080p H.264 NVENC GOP 12, half fps (59.94)",
+    "output": "p4_1080_h264_gop12_60.mp4",
+    "gen": {
+      "label": "proxy gen: P4 1080p H.264 NVENC GOP 12, half fps (59.94)",
+      "ok": true,
+      "fps": 192.6,
+      "runsFps": [
+        188.6,
+        192.6
+      ],
+      "frames": 601,
+      "wallSeconds": 3.12,
+      "gpu": {
+        "n": 16,
+        "memMiB": {
+          "min": 1564,
+          "max": 2084,
+          "avg": 2022.6
+        },
+        "gpuPct": {
+          "min": 2,
+          "max": 28,
+          "avg": 22.4
+        },
+        "encPct": {
+          "min": 0,
+          "max": 36,
+          "avg": 28.1
+        },
+        "decPct": {
+          "min": 0,
+          "max": 100,
+          "avg": 85.6
+        }
+      }
+    },
+    "genRealtimeFactor": 1.61,
+    "bytes": 47706872,
+    "mbps": 34.7,
+    "seqDecodeFps": 683.3,
+    "seekLatencyMs": {
+      "avg": 157,
+      "p95": 172
+    }
+  },
+  {
+    "label": "P5 1080p ProRes 422 Proxy (CPU prores_ks)",
+    "output": "p5_1080_prores_proxy.mov",
+    "gen": {
+      "label": "proxy gen: P5 1080p ProRes 422 Proxy (CPU prores_ks)",
+      "ok": true,
+      "fps": 50.1,
+      "runsFps": [
+        49.1,
+        50.1
+      ],
+      "frames": 1199,
+      "wallSeconds": 23.91,
+      "gpu": {
+        "n": 117,
+        "memMiB": {
+          "min": 1695,
+          "max": 2206,
+          "avg": 2128.3
+        },
+        "gpuPct": {
+          "min": 0,
+          "max": 100,
+          "avg": 17.1
+        },
+        "encPct": {
+          "min": 0,
+          "max": 0,
+          "avg": 0
+        },
+        "decPct": {
+          "min": 0,
+          "max": 89,
+          "avg": 23.6
+        }
+      }
+    },
+    "genRealtimeFactor": 0.42,
+    "bytes": 225716938,
+    "mbps": 164.2,
+    "seqDecodeFps": 1093.9,
+    "seekLatencyMs": {
+      "avg": 110,
+      "p95": 145
+    }
+  },
+  {
+    "label": "ORIGINAL 4K120 HEVC seek, CPU decode",
+    "seekLatencyMs": {
+      "avg": 712,
+      "p95": 1061
+    }
+  },
+  {
+    "label": "ORIGINAL 4K120 HEVC seek, NVDEC",
+    "seekLatencyMs": {
+      "avg": 401,
+      "p95": 502
+    }
+  },
+  {
+    "label": "ffmpeg process spawn baseline (16x16 lavfi, 1 frame)",
+    "seekLatencyMs": {
+      "avg": 47,
+      "p95": 50
+    }
+  }
+]

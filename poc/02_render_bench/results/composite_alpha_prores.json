@@ -1,0 +1,62 @@
+{
+  "tag": "alpha_prores",
+  "src": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\real_gopro_4k120_10s.mp4",
+  "framesWritten": 1199,
+  "mode": "alpha-prores",
+  "full": false,
+  "ok": true,
+  "width": 3840,
+  "height": 2160,
+  "fps": 119.88,
+  "frames": 1199,
+  "overlay": {
+    "w": 1520,
+    "h": 840,
+    "x": 120,
+    "y": 1200,
+    "bytesPerFrame": 5107200
+  },
+  "wallSeconds": 54.55,
+  "endToEndFps": 22,
+  "realtimeFactor": 0.18,
+  "renderMs": {
+    "avg": 7.337,
+    "p95": 9.183,
+    "max": 140.17
+  },
+  "pipeWaitMs": {
+    "avg": 36.956,
+    "p95": 133.966
+  },
+  "frameIntervalMs": {
+    "avg": 44.482,
+    "p95": 141.6
+  },
+  "pipeMBps": 112,
+  "gpu": {
+    "n": 265,
+    "memMiB": {
+      "min": 1392,
+      "max": 1687,
+      "avg": 1475.1
+    },
+    "gpuPct": {
+      "min": 0,
+      "max": 52,
+      "avg": 6.3
+    },
+    "encPct": {
+      "min": 0,
+      "max": 0,
+      "avg": 0
+    },
+    "decPct": {
+      "min": 0,
+      "max": 0,
+      "avg": 0
+    }
+  },
+  "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\composite\\alpha_prores.mov",
+  "bytes": 683497475,
+  "ffmpegCmd": "ffmpeg -f rawvideo -pix_fmt rgba -s 1520x840 -framerate 120000/1001 -i pipe:0 -vf pad=3840:2160:120:1200:color=0x00000000,format=yuva444p10le -c:v prores_ks -profile:v 4 -pix_fmt yuva444p10le -alpha_bits 16 -vendor apl0 -frames:v 1199 F:\\Telemyra\\poc\\sample_data\\02_render_bench\\composite\\alpha_prores.mov"
+}

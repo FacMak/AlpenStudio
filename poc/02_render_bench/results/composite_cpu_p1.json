@@ -1,0 +1,62 @@
+{
+  "tag": "cpu_p1",
+  "src": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\real_gopro_4k120_10s.mp4",
+  "framesWritten": 1199,
+  "mode": "cpu",
+  "full": false,
+  "ok": true,
+  "width": 3840,
+  "height": 2160,
+  "fps": 119.88,
+  "frames": 1199,
+  "overlay": {
+    "w": 1520,
+    "h": 840,
+    "x": 120,
+    "y": 1200,
+    "bytesPerFrame": 5107200
+  },
+  "wallSeconds": 8.49,
+  "endToEndFps": 141.2,
+  "realtimeFactor": 1.18,
+  "renderMs": {
+    "avg": 5.221,
+    "p95": 7.736,
+    "max": 141.71
+  },
+  "pipeWaitMs": {
+    "avg": 1.78,
+    "p95": 2.932
+  },
+  "frameIntervalMs": {
+    "avg": 6.52,
+    "p95": 10.04
+  },
+  "pipeMBps": 721,
+  "gpu": {
+    "n": 43,
+    "memMiB": {
+      "min": 1492,
+      "max": 2056,
+      "avg": 2023.6
+    },
+    "gpuPct": {
+      "min": 0,
+      "max": 32,
+      "avg": 26.1
+    },
+    "encPct": {
+      "min": 0,
+      "max": 100,
+      "avg": 65.2
+    },
+    "decPct": {
+      "min": 0,
+      "max": 53,
+      "avg": 30.3
+    }
+  },
+  "output": "F:\\Telemyra\\poc\\sample_data\\02_render_bench\\composite\\cpu_p1.mp4",
+  "bytes": 60708681,
+  "ffmpegCmd": "ffmpeg -hwaccel cuda -i F:\\Telemyra\\poc\\sample_data\\02_render_bench\\real_gopro_4k120_10s.mp4 -f rawvideo -pix_fmt rgba -s 1520x840 -framerate 120000/1001 -i pipe:0 -filter_complex [0:v]setpts=PTS-STARTPTS[m];[1:v]setpts=PTS-STARTPTS[o];[m][o]overlay=x=120:y=1200:format=yuv420:eof_action=pass[out] -map [out] -map 0:a? -frames:v 1199 -c:v hevc_nvenc -preset p1 -tune hq -rc vbr -cq 20 -b:v 0 -tag:v hvc1 -color_range pc -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a copy F:\\Telemyra\\poc\\sample_data\\02_render_bench\\composite\\cpu_p1.mp4"
+}

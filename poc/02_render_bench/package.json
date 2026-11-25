@@ -1,0 +1,19 @@
+{
+  "name": "telemyra-poc02-render-bench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Telemyra PoC 2 - hardware & rendering benchmark (RTX 3060)",
+  "scripts": {
+    "sysinfo": "node scripts/sysinfo.mjs",
+    "gen": "node scripts/gen_synthetic.mjs",
+    "bench:codec": "node scripts/bench_codec.mjs",
+    "bench:alpha": "node scripts/bench_alpha.mjs",
+    "composite": "node scripts/composite.mjs",
+    "ai:demo": "node scripts/ai_pause/demo.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "skia-canvas": "^4.0.1"
+  }
+}

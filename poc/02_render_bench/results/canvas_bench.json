@@ -1,0 +1,234 @@
+[
+  {
+    "lib": "@napi-rs/canvas",
+    "version": "1.2.1",
+    "case": "widget 760x420",
+    "w": 760,
+    "h": 420,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.417,
+      "p95": 0.249
+    },
+    "readMs": {
+      "avg": 0.806,
+      "p95": 0.955
+    },
+    "totalMs": {
+      "avg": 1.223,
+      "p95": 1.2
+    },
+    "maxFps": 818,
+    "alphaProbe": [
+      255,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": true,
+    "readMethod": "ctx.getImageData (straight RGBA)"
+  },
+  {
+    "lib": "@napi-rs/canvas",
+    "version": "1.2.1",
+    "case": "widget 2x (1520x840, 4K-sized)",
+    "w": 1520,
+    "h": 840,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.213,
+      "p95": 0.27
+    },
+    "readMs": {
+      "avg": 2.604,
+      "p95": 3.222
+    },
+    "totalMs": {
+      "avg": 2.817,
+      "p95": 3.468
+    },
+    "maxFps": 355,
+    "alphaProbe": [
+      255,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": true,
+    "readMethod": "ctx.getImageData (straight RGBA)"
+  },
+  {
+    "lib": "@napi-rs/canvas",
+    "version": "1.2.1",
+    "case": "full 3840x2160 canvas",
+    "w": 3840,
+    "h": 2160,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.385,
+      "p95": 0.528
+    },
+    "readMs": {
+      "avg": 15.592,
+      "p95": 25.618
+    },
+    "totalMs": {
+      "avg": 15.977,
+      "p95": 26.297
+    },
+    "maxFps": 63,
+    "alphaProbe": [
+      255,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": true,
+    "readMethod": "ctx.getImageData (straight RGBA)"
+  },
+  {
+    "lib": "@napi-rs/canvas (canvas.data)",
+    "version": "same",
+    "case": "widget 760x420",
+    "w": 760,
+    "h": 420,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.248,
+      "p95": 0.362
+    },
+    "readMs": {
+      "avg": 1.223,
+      "p95": 1.79
+    },
+    "totalMs": {
+      "avg": 1.472,
+      "p95": 2.036
+    },
+    "maxFps": 679,
+    "alphaProbe": [
+      128,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": false,
+    "readMethod": "canvas.data() raw surface (premultiplied?)"
+  },
+  {
+    "lib": "@napi-rs/canvas (canvas.data)",
+    "version": "same",
+    "case": "widget 2x (1520x840, 4K-sized)",
+    "w": 1520,
+    "h": 840,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.275,
+      "p95": 0.403
+    },
+    "readMs": {
+      "avg": 4.189,
+      "p95": 6.649
+    },
+    "totalMs": {
+      "avg": 4.464,
+      "p95": 6.914
+    },
+    "maxFps": 224,
+    "alphaProbe": [
+      128,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": false,
+    "readMethod": "canvas.data() raw surface (premultiplied?)"
+  },
+  {
+    "lib": "skia-canvas",
+    "version": "4.0.1",
+    "case": "widget 760x420",
+    "w": 760,
+    "h": 420,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.374,
+      "p95": 0.416
+    },
+    "readMs": {
+      "avg": 1.596,
+      "p95": 1.787
+    },
+    "totalMs": {
+      "avg": 1.969,
+      "p95": 2.266
+    },
+    "maxFps": 508,
+    "alphaProbe": [
+      255,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": true,
+    "readMethod": "ctx.getImageData (straight RGBA)"
+  },
+  {
+    "lib": "skia-canvas",
+    "version": "4.0.1",
+    "case": "widget 2x (1520x840, 4K-sized)",
+    "w": 1520,
+    "h": 840,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.471,
+      "p95": 0.9
+    },
+    "readMs": {
+      "avg": 4.833,
+      "p95": 8.202
+    },
+    "totalMs": {
+      "avg": 5.304,
+      "p95": 9.142
+    },
+    "maxFps": 189,
+    "alphaProbe": [
+      255,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": true,
+    "readMethod": "ctx.getImageData (straight RGBA)"
+  },
+  {
+    "lib": "skia-canvas",
+    "version": "4.0.1",
+    "case": "full 3840x2160 canvas",
+    "w": 3840,
+    "h": 2160,
+    "frames": 600,
+    "drawMs": {
+      "avg": 0.559,
+      "p95": 0.826
+    },
+    "readMs": {
+      "avg": 22.307,
+      "p95": 29.941
+    },
+    "totalMs": {
+      "avg": 22.866,
+      "p95": 30.783
+    },
+    "maxFps": 44,
+    "alphaProbe": [
+      255,
+      0,
+      0,
+      128
+    ],
+    "straightAlpha": true,
+    "readMethod": "ctx.getImageData (straight RGBA)"
+  }
+]

@@ -1,0 +1,529 @@
+[
+  {
+    "label": "4K119.88 real -> H.264 NVENC p4",
+    "ok": true,
+    "fps": 92.1,
+    "runsFps": [
+      91.9,
+      92.1
+    ],
+    "frames": 1199,
+    "wallSeconds": 13.01,
+    "gpu": {
+      "n": 65,
+      "memMiB": {
+        "min": 1527,
+        "max": 2567,
+        "avg": 2465.8
+      },
+      "gpuPct": {
+        "min": 2,
+        "max": 5,
+        "avg": 3.2
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 96.9
+      },
+      "decPct": {
+        "min": 0,
+        "max": 83,
+        "avg": 21.8
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.77,
+    "output": "enc_4k120_h264.mp4",
+    "bytes": 151647546,
+    "mbps": 121.3
+  },
+  {
+    "label": "4K119.88 real -> HEVC NVENC p1 (fastest)",
+    "ok": true,
+    "fps": 193.3,
+    "runsFps": [
+      192.8,
+      193.3
+    ],
+    "frames": 1199,
+    "wallSeconds": 6.2,
+    "gpu": {
+      "n": 31,
+      "memMiB": {
+        "min": 1524,
+        "max": 2175,
+        "avg": 2143.2
+      },
+      "gpuPct": {
+        "min": 1,
+        "max": 11,
+        "avg": 6.5
+      },
+      "encPct": {
+        "min": 12,
+        "max": 100,
+        "avg": 89.7
+      },
+      "decPct": {
+        "min": 0,
+        "max": 70,
+        "avg": 44.2
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 1.61,
+    "output": "enc_4k120_hevc_p1.mp4",
+    "bytes": 60430998,
+    "mbps": 48.3
+  },
+  {
+    "label": "4K119.88 real -> HEVC NVENC p4",
+    "ok": true,
+    "fps": 95.9,
+    "runsFps": [
+      95.7,
+      95.9
+    ],
+    "frames": 1199,
+    "wallSeconds": 12.5,
+    "gpu": {
+      "n": 63,
+      "memMiB": {
+        "min": 1524,
+        "max": 2391,
+        "avg": 2287.5
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 3,
+        "avg": 2.8
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 95.2
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 23.7
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.8,
+    "output": "enc_4k120_hevc_p4.mp4",
+    "bytes": 60231357,
+    "mbps": 48.2
+  },
+  {
+    "label": "4K119.88 real -> HEVC NVENC p7 (best quality)",
+    "ok": true,
+    "fps": 38.1,
+    "runsFps": [
+      38.1,
+      38.1
+    ],
+    "frames": 1199,
+    "wallSeconds": 31.44,
+    "gpu": {
+      "n": 157,
+      "memMiB": {
+        "min": 1524,
+        "max": 2388,
+        "avg": 2309.3
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 5,
+        "avg": 1.5
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 98.1
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 9.5
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.32,
+    "output": "enc_4k120_hevc_p7.mp4",
+    "bytes": 60236095,
+    "mbps": 48.2
+  },
+  {
+    "label": "4K119.88 real -> HEVC Main10 NVENC p4 (8->10 bit)",
+    "ok": true,
+    "fps": 95.1,
+    "runsFps": [
+      68.3,
+      95.1
+    ],
+    "frames": 1199,
+    "wallSeconds": 12.61,
+    "gpu": {
+      "n": 63,
+      "memMiB": {
+        "min": 1584,
+        "max": 2801,
+        "avg": 2671.8
+      },
+      "gpuPct": {
+        "min": 1,
+        "max": 16,
+        "avg": 11.5
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 95.2
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 24
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.79,
+    "output": "enc_4k120_hevc10.mp4",
+    "bytes": 60247546,
+    "mbps": 48.2
+  },
+  {
+    "label": "4K119.88 real -> AV1 NVENC",
+    "ok": false,
+    "err": "[vost#0:0/av1_nvenc @ 0000020c6830eac0] Terminating thread with return code -22 (Invalid argument) | [out#0/mp4 @ 0000020c662d8740] Nothing was written into output file, because at least one of its streams received no packets. | Conversion failed!",
+    "srcFps": 119.88,
+    "realtimeFactor": null,
+    "output": "enc_4k120_av1.mp4",
+    "bytes": 0,
+    "mbps": null
+  },
+  {
+    "label": "4K60 syn -> H.264 NVENC p4",
+    "ok": true,
+    "fps": 99.6,
+    "runsFps": [
+      99.6,
+      99.3
+    ],
+    "frames": 600,
+    "wallSeconds": 6.03,
+    "gpu": {
+      "n": 30,
+      "memMiB": {
+        "min": 1584,
+        "max": 2663,
+        "avg": 2567.3
+      },
+      "gpuPct": {
+        "min": 3,
+        "max": 24,
+        "avg": 5.2
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 86.7
+      },
+      "decPct": {
+        "min": 9,
+        "max": 74,
+        "avg": 27.9
+      }
+    },
+    "srcFps": 60,
+    "realtimeFactor": 1.66,
+    "output": "enc_4k60_h264.mp4",
+    "bytes": 139234508,
+    "mbps": 111.4
+  },
+  {
+    "label": "4K60 syn -> HEVC NVENC p4",
+    "ok": true,
+    "fps": 98.3,
+    "runsFps": [
+      98.3,
+      98.1
+    ],
+    "frames": 600,
+    "wallSeconds": 6.11,
+    "gpu": {
+      "n": 31,
+      "memMiB": {
+        "min": 1584,
+        "max": 2487,
+        "avg": 2371.3
+      },
+      "gpuPct": {
+        "min": 3,
+        "max": 12,
+        "avg": 4.3
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 90.3
+      },
+      "decPct": {
+        "min": 0,
+        "max": 30,
+        "avg": 24.7
+      }
+    },
+    "srcFps": 60,
+    "realtimeFactor": 1.64,
+    "output": "enc_4k60_hevc.mp4",
+    "bytes": 40798401,
+    "mbps": 32.6
+  },
+  {
+    "label": "4K60 syn10 -> HEVC Main10 NVENC p4 (10->10 bit)",
+    "ok": true,
+    "fps": 97.5,
+    "runsFps": [
+      97.3,
+      97.5
+    ],
+    "frames": 600,
+    "wallSeconds": 6.15,
+    "gpu": {
+      "n": 31,
+      "memMiB": {
+        "min": 1584,
+        "max": 3187,
+        "avg": 3003
+      },
+      "gpuPct": {
+        "min": 6,
+        "max": 32,
+        "avg": 8.1
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 93.5
+      },
+      "decPct": {
+        "min": 9,
+        "max": 32,
+        "avg": 25.7
+      }
+    },
+    "srcFps": 60,
+    "realtimeFactor": 1.63,
+    "output": "enc_4k60_hevc10.mp4",
+    "bytes": 40815863,
+    "mbps": 32.7
+  },
+  {
+    "label": "8K (scale_cuda from real 4K) -> HEVC NVENC p4",
+    "ok": true,
+    "fps": 25.1,
+    "runsFps": [
+      25.1,
+      25.1
+    ],
+    "frames": 1199,
+    "wallSeconds": 47.76,
+    "gpu": {
+      "n": 239,
+      "memMiB": {
+        "min": 1583,
+        "max": 3472,
+        "avg": 3321.7
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 25,
+        "avg": 9.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 99.2
+      },
+      "decPct": {
+        "min": 0,
+        "max": 43,
+        "avg": 6.1
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.21,
+    "output": "enc_8k_hevc.mp4",
+    "bytes": 150515862,
+    "mbps": 120.4
+  },
+  {
+    "label": "8K (scale_cuda from real 4K) -> HEVC Main10 NVENC p4",
+    "ok": true,
+    "fps": 25,
+    "runsFps": [
+      24.8,
+      25
+    ],
+    "frames": 1199,
+    "wallSeconds": 47.92,
+    "gpu": {
+      "n": 239,
+      "memMiB": {
+        "min": 1527,
+        "max": 4904,
+        "avg": 4625.4
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 32,
+        "avg": 12.7
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 98.5
+      },
+      "decPct": {
+        "min": 0,
+        "max": 53,
+        "avg": 5.9
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.21,
+    "output": "enc_8k_hevc10.mp4",
+    "bytes": 150524945,
+    "mbps": 120.4
+  },
+  {
+    "label": "8K (scale_cuda) -> H.264 NVENC (expected: >4096 unsupported)",
+    "ok": false,
+    "err": "[vost#0:0/h264_nvenc @ 000001d4fc56e800] Terminating thread with return code -22 (Invalid argument) | [out#0/mp4 @ 000001d4fa3cfc40] Nothing was written into output file, because at least one of its streams received no packets. | Conversion failed!",
+    "srcFps": 119.88,
+    "realtimeFactor": null,
+    "output": "enc_8k_h264.mp4",
+    "bytes": 0,
+    "mbps": null
+  },
+  {
+    "label": "8K30 syn decode -> HEVC NVENC p4 (8K->8K)",
+    "ok": true,
+    "fps": 23.6,
+    "runsFps": [
+      23.6,
+      23.5
+    ],
+    "frames": 150,
+    "wallSeconds": 6.36,
+    "gpu": {
+      "n": 32,
+      "memMiB": {
+        "min": 1524,
+        "max": 4654,
+        "avg": 4219.9
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 35,
+        "avg": 11.1
+      },
+      "encPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 84.6
+      },
+      "decPct": {
+        "min": 0,
+        "max": 100,
+        "avg": 27.8
+      }
+    },
+    "srcFps": 30,
+    "realtimeFactor": 0.79,
+    "output": "enc_8k30_hevc.mp4",
+    "bytes": 31362963,
+    "mbps": 50.2
+  },
+  {
+    "label": "CPU reference: 4K real -> libx264 medium (300 frames)",
+    "ok": true,
+    "fps": 18.2,
+    "runsFps": [
+      16.8,
+      18.2
+    ],
+    "frames": 300,
+    "wallSeconds": 16.51,
+    "gpu": {
+      "n": 82,
+      "memMiB": {
+        "min": 1539,
+        "max": 1548,
+        "avg": 1544.2
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 52,
+        "avg": 9.3
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.15,
+    "output": "enc_4k_x264_cpu.mp4",
+    "bytes": 46284792,
+    "mbps": 148
+  },
+  {
+    "label": "CPU reference: 4K real -> libx265 fast (120 frames)",
+    "ok": true,
+    "fps": 11.3,
+    "runsFps": [
+      10.2,
+      11.3
+    ],
+    "frames": 120,
+    "wallSeconds": 10.66,
+    "gpu": {
+      "n": 53,
+      "memMiB": {
+        "min": 1677,
+        "max": 1680,
+        "avg": 1679.8
+      },
+      "gpuPct": {
+        "min": 0,
+        "max": 55,
+        "avg": 9
+      },
+      "encPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      },
+      "decPct": {
+        "min": 0,
+        "max": 0,
+        "avg": 0
+      }
+    },
+    "srcFps": 119.88,
+    "realtimeFactor": 0.09,
+    "output": "enc_4k_x265_cpu.mp4",
+    "bytes": 9427149,
+    "mbps": 75.3
+  }
+]
