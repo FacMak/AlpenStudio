@@ -1,0 +1,551 @@
+{
+  "node": "v24.21.0",
+  "date": "2026-11-25T15:42:09.262Z",
+  "gopro": {
+    "file": "D:/x Ski bearbeitung/GX010257.MP4",
+    "fileSizeBytes": 2260443604,
+    "device": {
+      "manufacturer": "GoPro",
+      "model": "HERO10 Black",
+      "firmware": "H21.01.01.50.00",
+      "serial": "C346…(masked)"
+    },
+    "timing": {
+      "method": "STMP",
+      "stmpVsMp4FirstMs": 22.287,
+      "utcMethod": "GPSU-nofix",
+      "utcOffsetSpreadMs": 18.526346630859376,
+      "lockedPayloads": 0
+    },
+    "parseRunsMs": [
+      194.7,
+      163,
+      130.3,
+      151.5,
+      101.9
+    ],
+    "breakdownMs": {
+      "mp4": 4.03,
+      "read": 1.908,
+      "decode": 94.855
+    },
+    "gpmd": {
+      "samples": 182,
+      "bytes": 1625484,
+      "timescale": 1000,
+      "firstDuration": 1001
+    },
+    "accounting": {
+      "leaves": 25272,
+      "decodedLeaves": 3458,
+      "descriptorLeaves": 15470,
+      "rawLeaves": 6344,
+      "failedLeaves": 0
+    },
+    "rawRecords": 6757,
+    "streams": [
+      {
+        "key": "accl",
+        "native": "ACCL",
+        "n": 35832,
+        "hz": 197.417,
+        "comps": "Z,X,Y",
+        "units": "m/s²,m/s²,m/s²",
+        "stnm": "Accelerometer"
+      },
+      {
+        "key": "temperature",
+        "native": "ACCL/TMPC",
+        "n": 182,
+        "hz": null,
+        "comps": "temp",
+        "units": "°C"
+      },
+      {
+        "key": "gyro",
+        "native": "GYRO",
+        "n": 35832,
+        "hz": 197.417,
+        "comps": "Z,X,Y",
+        "units": "rad/s,rad/s,rad/s",
+        "stnm": "Gyroscope"
+      },
+      {
+        "key": "native.GYRO.TMPC",
+        "native": "GYRO/TMPC",
+        "n": 182,
+        "hz": null,
+        "comps": "temp",
+        "units": "°C"
+      },
+      {
+        "key": "native.SHUT",
+        "native": "SHUT",
+        "n": 5439,
+        "hz": 29.97,
+        "comps": "0",
+        "units": "s",
+        "stnm": "Exposure time (shutter speed)"
+      },
+      {
+        "key": "native.WBAL",
+        "native": "WBAL",
+        "n": 1813,
+        "hz": 9.99,
+        "comps": "0",
+        "units": "",
+        "stnm": "White Balance temperature (Kelvin)"
+      },
+      {
+        "key": "native.WRGB",
+        "native": "WRGB",
+        "n": 1813,
+        "hz": 9.99,
+        "comps": "0,1,2",
+        "units": ",,",
+        "stnm": "White Balance RGB gains"
+      },
+      {
+        "key": "native.ISOE",
+        "native": "ISOE",
+        "n": 5439,
+        "hz": 29.97,
+        "comps": "0",
+        "units": "",
+        "stnm": "Sensor ISO"
+      },
+      {
+        "key": "native.YAVG",
+        "native": "YAVG",
+        "n": 1812,
+        "hz": 9.99,
+        "comps": "0",
+        "units": "",
+        "stnm": "Average luminance"
+      },
+      {
+        "key": "native.UNIF",
+        "native": "UNIF",
+        "n": 1813,
+        "hz": 9.99,
+        "comps": "0",
+        "units": "",
+        "stnm": "Image uniformity"
+      },
+      {
+        "key": "native.HUES",
+        "native": "HUES",
+        "n": 546,
+        "hz": 2.997,
+        "comps": "0,1",
+        "units": ",",
+        "stnm": "Predominant hue[[hue, weight], ...]"
+      },
+      {
+        "key": "native.FACE",
+        "native": "FACE",
+        "n": 2,
+        "hz": 0.333,
+        "comps": "0,1,2,3,4,5,6,7,8",
+        "units": ",,,,,,,,",
+        "stnm": "Face Coordinates and details"
+      },
+      {
+        "key": "position",
+        "native": "GPS5",
+        "n": 1814,
+        "hz": 9.999,
+        "comps": "lat,lon,alt",
+        "units": "deg,deg,m",
+        "stnm": "GPS (Lat., Long., Alt., 2D speed, 3D speed)"
+      },
+      {
+        "key": "speed",
+        "native": "GPS5[3]",
+        "n": 1814,
+        "hz": 9.999,
+        "comps": "speed2d",
+        "units": "m/s",
+        "stnm": "GPS (Lat., Long., Alt., 2D speed, 3D speed)"
+      },
+      {
+        "key": "speed3d",
+        "native": "GPS5[4]",
+        "n": 1814,
+        "hz": 9.999,
+        "comps": "speed3d",
+        "units": "m/s",
+        "stnm": "GPS (Lat., Long., Alt., 2D speed, 3D speed)"
+      },
+      {
+        "key": "gps.fix",
+        "native": "GPSF",
+        "n": 182,
+        "hz": null,
+        "comps": "fix",
+        "units": "",
+        "stnm": "GPS (Lat., Long., Alt., 2D speed, 3D speed)"
+      },
+      {
+        "key": "gps.dop",
+        "native": "GPSP",
+        "n": 182,
+        "hz": null,
+        "comps": "dop",
+        "units": "",
+        "stnm": "GPS (Lat., Long., Alt., 2D speed, 3D speed)"
+      },
+      {
+        "key": "native.GPSU",
+        "native": "GPSU",
+        "n": 182,
+        "hz": null,
+        "comps": "utc_ms",
+        "units": "ms",
+        "stnm": "GPS (Lat., Long., Alt., 2D speed, 3D speed)"
+      },
+      {
+        "key": "cori",
+        "native": "CORI",
+        "n": 21757,
+        "hz": 119.882,
+        "comps": "w,x,y,z",
+        "units": ",,,",
+        "stnm": "CameraOrientation"
+      },
+      {
+        "key": "iori",
+        "native": "IORI",
+        "n": 21757,
+        "hz": 119.882,
+        "comps": "w,x,y,z",
+        "units": ",,,",
+        "stnm": "ImageOrientation"
+      },
+      {
+        "key": "grav",
+        "native": "GRAV",
+        "n": 21757,
+        "hz": 119.882,
+        "comps": "0,1,2",
+        "units": ",,",
+        "stnm": "Gravity Vector"
+      },
+      {
+        "key": "native.WNDM",
+        "native": "WNDM",
+        "n": 1815,
+        "hz": 10,
+        "comps": "0,1",
+        "units": ",",
+        "stnm": "Wind Processing[wind_enable, meter_value(0 - 100)]"
+      },
+      {
+        "key": "native.MWET",
+        "native": "MWET",
+        "n": 1815,
+        "hz": 10,
+        "comps": "0,1,2",
+        "units": ",,",
+        "stnm": "Microphone Wet[mic_wet, all_mics, confidence]"
+      },
+      {
+        "key": "native.AALP",
+        "native": "AALP",
+        "n": 1815,
+        "hz": 10,
+        "comps": "0,1",
+        "units": "dBFS,dBFS",
+        "stnm": "AGC audio level[rms_level ,peak_level]"
+      },
+      {
+        "key": "native.MSKP",
+        "native": "MSKP",
+        "n": 21757,
+        "hz": 119.882,
+        "comps": "0",
+        "units": "",
+        "stnm": "MRV Frame Skip"
+      },
+      {
+        "key": "native.LSKP",
+        "native": "LSKP",
+        "n": 21757,
+        "hz": 119.882,
+        "comps": "0",
+        "units": "",
+        "stnm": "LRV Frame Skip"
+      }
+    ],
+    "gps": {
+      "fixHistogram": {
+        "0": 182
+      },
+      "dopMinMax": [
+        99.99,
+        99.99
+      ],
+      "firstSampleUtc": "2024-02-04T13:51:13.154Z",
+      "lastSampleUtc": "2024-02-04T13:54:14.497Z",
+      "utcOffsetSpreadMs": 18.526346630859376,
+      "firstPayloadGpsuMinusDerivedMs": -955.962158203125,
+      "latRange": [
+        47.3388124,
+        47.3761908
+      ],
+      "altRange": [
+        1014.291,
+        1283.592
+      ],
+      "maxSpeed2d": 0
+    },
+    "clockCheck": {
+      "mp4CreationTimeRaw": "2024-02-04T14:51:43.000Z",
+      "creationMinusGnssStartMin": 60.497,
+      "inferredTimezoneMin": 60,
+      "cameraClockErrorS": 29.845
+    }
+  },
+  "ffmpegPath": {
+    "extractMs": 464.5,
+    "ffprobePacketsMs": 67.7,
+    "bytes": 1625484,
+    "identicalToSampleTable": true,
+    "devcCount": 182,
+    "ffprobePackets": 182,
+    "ffprobeFirst": "0.000000,1.001000,8876"
+  },
+  "gpxCrossCheck": {
+    "gpxPoints": 1431,
+    "gpmfGps5Samples": 1814,
+    "gpmfConsecutiveDuplicatePositions": 112,
+    "exactCoordinateMatches": 1431,
+    "maxPosErrOfMatchesM": 0,
+    "timeDiffGpxMinusOwnMs": {
+      "min": -998.962,
+      "p05": -99.6,
+      "median": 0.536,
+      "p95": 17.132,
+      "max": 50.676
+    },
+    "gpxFirst": "2024-02-04T13:51:12.156Z",
+    "ownFirst": "2024-02-04T13:51:13.154Z",
+    "gpmfNativeSpeedValidSamples": 0,
+    "xcorrGpxDerivedVsGpmfSpeed2d": {
+      "lagMs": null,
+      "corr": null
+    },
+    "xcorrGpxDerivedVsGpmfDerived": {
+      "lagMs": -381.031,
+      "corr": 0.648
+    },
+    "gpxRawExtensions": 4
+  },
+  "realFallback": {
+    "notifications": [
+      {
+        "reason": "no-fix",
+        "used": null,
+        "durationS": 181.4,
+        "message": "GoPro-Daten (position) 13:51:13–13:54:14 UTC nicht nutzbar (kein GPS-Fix). Keine Ersatzquelle verfügbar – Werte fehlen."
+      }
+    ],
+    "usage": {
+      "none": 1.0000000000000278
+    },
+    "note": "no Garmin/Slopes file of 2024-02-04 available -> no replacement; positions jump up to km (derived speed p95 >800 m/s), correctly rejected via GPSF=0"
+  },
+  "storage": {
+    "unknownRaw": {
+      "streams": 26,
+      "samples": 210923,
+      "values": 543383,
+      "rawRecords": 6757,
+      "tlmy:none": {
+        "bytes": 7362176,
+        "writeMs": 15.5,
+        "readMs": 34.3,
+        "bitExact": true,
+        "diffs": []
+      },
+      "tlmy:zstd": {
+        "bytes": 2038392,
+        "writeMs": 60.6,
+        "readMs": 64.5,
+        "bitExact": true,
+        "diffs": []
+      },
+      "tlmy:shuffle+zstd": {
+        "bytes": 3009368,
+        "writeMs": 42.3,
+        "readMs": 56.3,
+        "bitExact": true,
+        "diffs": []
+      },
+      "json": {
+        "bytes": 14848117,
+        "gzipBytes": 3264311,
+        "writeMs": 237.8,
+        "readMs": 677.4,
+        "bitExact": true
+      },
+      "ndjson": {
+        "bytes": 21083733,
+        "gzipBytes": 3735571,
+        "writeMs": 811.8
+      }
+    },
+    "fullPayloadRaw": {
+      "streams": 26,
+      "samples": 210923,
+      "values": 543383,
+      "rawRecords": 6939,
+      "tlmy:none": {
+        "bytes": 9545440,
+        "writeMs": 17.8,
+        "readMs": 39.1,
+        "bitExact": true,
+        "diffs": []
+      },
+      "tlmy:zstd": {
+        "bytes": 3053200,
+        "writeMs": 74.9,
+        "readMs": 70.1,
+        "bitExact": true,
+        "diffs": []
+      },
+      "tlmy:shuffle+zstd": {
+        "bytes": 4024168,
+        "writeMs": 51.4,
+        "readMs": 77.9,
+        "bitExact": true,
+        "diffs": []
+      },
+      "json": {
+        "bytes": 17031384,
+        "gzipBytes": 4424676,
+        "writeMs": 253.4,
+        "readMs": 610.5,
+        "bitExact": true
+      },
+      "ndjson": {
+        "bytes": 23268456,
+        "gzipBytes": 4896051,
+        "writeMs": 804.2
+      }
+    }
+  },
+  "synthetic": {
+    "truth": {
+      "samples10Hz": 61591,
+      "hours": 1.711,
+      "actions": 12
+    },
+    "daySyncSpeed": {
+      "trueDriftPpm": 40,
+      "trueOffsetMs": 3400,
+      "estDriftPpm": 29.114,
+      "estB": 3447.695,
+      "maxModelErrMs": 47.815,
+      "windowResidualRmsMs": 34.079,
+      "windows": 23,
+      "ms": 31.9
+    },
+    "daySyncAltitude": {
+      "estDriftPpm": 44.513,
+      "maxModelErrMs": 43.304,
+      "windowResidualRmsMs": 78.057
+    },
+    "daySyncOffsetOnly": {
+      "lagMs": 3542.744,
+      "maxModelErrMs": 142.864
+    },
+    "goproClipVsDriftingGarmin": [
+      {
+        "clipStartMin": 12.145,
+        "lagMs": 3419.25,
+        "expectedMs": 3429.148,
+        "errMs": -9.898,
+        "corr": 1
+      },
+      {
+        "clipStartMin": 47.075,
+        "lagMs": 3525.818,
+        "expectedMs": 3512.98,
+        "errMs": 12.838,
+        "corr": 1
+      },
+      {
+        "clipStartMin": 80.515,
+        "lagMs": 3640.939,
+        "expectedMs": 3593.236,
+        "errMs": 47.702,
+        "corr": 1
+      }
+    ],
+    "fallback": {
+      "ms": 10.6,
+      "notifications": [
+        {
+          "reason": "no-fix",
+          "used": "garmin",
+          "durationS": 35,
+          "startErrMs": 0,
+          "message": "GoPro-Daten (speed) 08:43:28–08:44:03 UTC nicht nutzbar (kein GPS-Fix). Ersatzweise Garmin verwendet – bitte Vergleich prüfen und Quelle bestätigen."
+        }
+      ],
+      "coverage": {
+        "gopro": 0.854,
+        "garmin": 1,
+        "slopes": 1
+      },
+      "speedPairs": [
+        {
+          "pair": "gopro-garmin",
+          "n": 2050,
+          "bias": -0.004,
+          "rms": 0.228,
+          "max": 1.106
+        },
+        {
+          "pair": "gopro-slopes",
+          "n": 2050,
+          "bias": -0.006,
+          "rms": 0.3,
+          "max": 1.091
+        },
+        {
+          "pair": "garmin-slopes",
+          "n": 2400,
+          "bias": -0.006,
+          "rms": 0.257,
+          "max": 0.96
+        }
+      ],
+      "positionPairsM": [
+        {
+          "pair": "gopro-garmin",
+          "meanAbs": 2.153,
+          "rms": 2.428,
+          "max": 7.727
+        },
+        {
+          "pair": "gopro-slopes",
+          "meanAbs": 2.692,
+          "rms": 3.037,
+          "max": 8.093
+        },
+        {
+          "pair": "garmin-slopes",
+          "meanAbs": 2.792,
+          "rms": 3.203,
+          "max": 11.801
+        }
+      ],
+      "usage": {
+        "gopro": 0.854,
+        "garmin": 0.146
+      }
+    }
+  }
+}

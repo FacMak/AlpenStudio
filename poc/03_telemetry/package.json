@@ -1,0 +1,24 @@
+{
+  "name": "@telemyra/poc-03-telemetry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Telemyra PoC 3 - Telemetry engine (GPMF/FIT/GPX/KML/GeoJSON/Slopes), source fallback and drift sync",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p .",
+    "synth": "node scripts/generate_synthetic.ts",
+    "real": "node scripts/run_real.ts",
+    "crosscheck": "node scripts/crosscheck_libs.mjs"
+  },
+  "devDependencies": {
+    "@garmin/fitsdk": "^21.222.0",
+    "@types/node": "^24.19.4",
+    "gopro-telemetry": "^1.2.11",
+    "gpmf-extract": "^0.3.3",
+    "typescript": "5.9"
+  }
+}

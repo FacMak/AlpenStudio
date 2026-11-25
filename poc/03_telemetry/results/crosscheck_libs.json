@@ -1,0 +1,79 @@
+{
+  "saalbach_fenix8.fit": {
+    "sdkIsFit": true,
+    "sdkIntegrity": true,
+    "sdkErrors": [],
+    "sdkRecordCount": 6159,
+    "ownRecordCount": 6159,
+    "sdkLaps": 6,
+    "ownLaps": 6,
+    "sdkSessionSport": "alpineSkiing",
+    "ownSport": "alpine_skiing",
+    "sdkDevFieldsFirstRecord": {
+      "0": 50.25,
+      "1": -45
+    },
+    "ownDevStreams": [
+      "dev.ski_flow[score]=50.25",
+      "dev.snow_temp[C]=-4.5"
+    ],
+    "sdkUnknownMesgKeys": [],
+    "sdkFieldDescriptions": [
+      "ski_flow",
+      "snow_temp"
+    ],
+    "maxAbsDiffOwnVsSdk": {
+      "lat": 0,
+      "lon": 0,
+      "alt": 0,
+      "speed": 0,
+      "time": 0
+    }
+  },
+  "flachau_fenix8.fit": {
+    "sdkIsFit": true,
+    "sdkIntegrity": true,
+    "sdkErrors": [],
+    "sdkRecordCount": 5622,
+    "ownRecordCount": 5622,
+    "sdkLaps": 5,
+    "ownLaps": 5,
+    "sdkSessionSport": "alpineSkiing",
+    "ownSport": "alpine_skiing",
+    "sdkDevFieldsFirstRecord": {
+      "0": 50.25,
+      "1": -45
+    },
+    "ownDevStreams": [
+      "dev.ski_flow[score]=50.25",
+      "dev.snow_temp[C]=-4.5"
+    ],
+    "sdkUnknownMesgKeys": [],
+    "sdkFieldDescriptions": [
+      "ski_flow",
+      "snow_temp"
+    ],
+    "maxAbsDiffOwnVsSdk": {
+      "lat": 0,
+      "lon": 0,
+      "alt": 0,
+      "speed": 0,
+      "time": 0
+    }
+  },
+  "gopro": {
+    "file": "D:/x Ski bearbeitung/GX010257.MP4",
+    "goproTelemetryMs": 217,
+    "gtDevice": "HERO10 Black",
+    "gtGps5Samples": 1814,
+    "ownGps5Samples": 1814,
+    "maxAbsLatLonDiffDeg": 0,
+    "timeDiffGtMinusOwnMs": {
+      "min": -955.962158203125,
+      "median": -8.684814453125,
+      "max": 15.287841796875
+    },
+    "gtFirstDate": "2024-02-04T13:51:12.199Z",
+    "ownFirst": "2024-02-04T13:51:13.154Z"
+  }
+}
