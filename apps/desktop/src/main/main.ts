@@ -11,19 +11,34 @@ import { Engine } from '@telemyra/engine/service/engine.ts';
 import { toolchainStatus } from '@telemyra/engine/service/probe.ts';
 import { makeDemoData } from '@telemyra/engine/service/demo.ts';
 import { Settings } from './settings.ts';
+import { trackTarget } from '@telemyra/engine/x360/service.ts';
 import { ProxyService } from './proxy.ts';
-import { createRenderExecutor } from './render.ts';
+import { createRenderExecutor, setMapJobRunner } from './render.ts';
+import { registerMapProtocols, registerMapIpc, runMapJob } from './maps.ts';
 import { HostBridge, newBridgeToken } from './bridge.ts';
 import { aiService } from './ai.ts';
+import { renderFramePNG, providerFor, sequenceTimeMapper } from '@telemyra/engine/render/widgetRender.ts';
+import { presetWidgets, validateWidgetDefinition, type WidgetDefinition } from '@telemyra/engine/widgets/model.ts';
+import type { TelemetryDataProvider } from '@telemyra/engine/widgets/data.ts';
+
 
 const isDev = process.argv.includes('--dev');
 const engine = new Engine();
 const settings = new Settings(path.join(app.getPath('userData'), 'settings.json'));
 const proxies = new ProxyService(engine);
+const providers = new Map<string, TelemetryDataProvider>();
+function provider(projectId: string): TelemetryDataProvider {
+  let p = providers.get(projectId);
+  if (!p) { p = providerFor(engine, projectId); providers.set(projectId, p); }
+  return p;
+}
+engine.on('projects-changed', () => providers.clear());
+engine.on('library', () => providers.clear());
 let win: BrowserWindow | null = null;
 let bridge: HostBridge | null = null;
 
 engine.setRenderExecutor(createRenderExecutor({ ai: aiService, onLog: (m) => send('log', m) }));
+setMapJobRunner(runMapJob);
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'tmedia', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, bypassCSP: true } },
@@ -122,6 +137,54 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
         return { ok: true, result: await aiService.status() };
       case 'ai.generateWidget':
         return { ok: true, result: await aiService.generateWidget(args[0] as string, args[1] as string | undefined) };
+      case 'widgets.preview': {
+        const [projectId, defs, W, H, tUtcMs, tSec] = args as [string, WidgetDefinition[], number, number, number, number];
+        const png = renderFramePNG(defs, W, H, provider(projectId), tUtcMs, tSec);
+        return { ok: true, result: `data:image/png;base64,${png.toString('base64')}` };
+      }
+      case 'widgets.validate':
+        return { ok: true, result: validateWidgetDefinition(args[0]) };
+      case 'widgets.presets':
+        return { ok: true, result: presetWidgets() };
+      case 'widgets.dataRange':
+        return { ok: true, result: provider(args[0] as string).range() };
+      case 'widgets.values': {
+        const prov = provider(args[0] as string);
+        const t = args[1] as number;
+        const out: Record<string, unknown> = {};
+        for (const s of ['speed', 'altitude', 'heart_rate', 'gforce', 'vertical_speed', 'distance'] as const) out[s] = prov.value(s, t);
+        return { ok: true, result: out };
+      }
+      case 'sequence.utcAt':
+        return { ok: true, result: sequenceTimeMapper(engine, args[0] as string)(args[1] as number) };
+      case 'x360.track': {
+        const [assetId, target, corrections] = args as [string, { t: number; yaw: number; pitch: number; sizeDeg: number }, { t: number; yaw: number; pitch: number }[]];
+        const m = engine.getMedia(assetId);
+        const fps = m.fpsNum && m.fpsDen ? m.fpsNum / m.fpsDen : 30;
+        const file = fs.existsSync(engine.proxyPath(assetId)) ? engine.proxyPath(assetId) : engine.mediaAbsPath(assetId);
+        const res = await trackTarget(file, { fps, target, corrections, durationMs: m.durationMs ?? 0, onProgress: (p) => send('x360-progress', { assetId, progress: p }) });
+        return { ok: true, result: res.map((r) => ({ t: r.t, yaw: r.yaw, pitch: r.pitch, conf: r.conf, state: r.state })) };
+      }
+      case 'plugins.install': {
+        const script = pluginsDir('install.ps1');
+        const target = (args[0] as string) ?? 'all';
+        const { execFile } = await import('node:child_process');
+        const out = await new Promise<string>((ok, fail) => execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Target', target, ...(args[1] === 'uninstall' ? ['-Uninstall'] : [])], { windowsHide: true }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))));
+        return { ok: true, result: { installed: [target], notes: out.trim().split(/\r?\n/) } };
+      }
+      case 'plugins.status': {
+        const ex = (p: string) => fs.existsSync(p);
+        const appdata = process.env.APPDATA ?? '';
+        const pd = process.env.ProgramData ?? 'C:\\ProgramData';
+        return { ok: true, result: {
+          afterEffectsPanel: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.telemyra.panel')),
+          resolveWorkflowIntegration: ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.telemyra.workflow')),
+          resolveOGrafTitle: ex(path.join(appdata, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles', 'Telemyra')),
+          pocTestPluginsPresent: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.telemyra.poc')) || ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.telemyra.poc')),
+          bridgePort: settings.get('bridgeActivePort') ?? null,
+          source: pluginsDir(''),
+        } };
+      }
       case 'bridge.status':
         return { ok: true, result: { ...(bridge?.status() ?? { running: false }), handoffs: bridge?.handoffs() ?? [] } };
       case 'bridge.completeHandoff':
@@ -136,6 +199,11 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
     return { ok: false, error: (err as Error).message };
   }
 });
+
+function pluginsDir(f: string): string {
+  const packaged = path.join(process.resourcesPath, 'plugins', f);
+  return app.isPackaged && fs.existsSync(path.dirname(packaged)) ? packaged : path.join(__dirname, '..', '..', '..', '..', 'plugins', f);
+}
 
 export function renderOutputDir(): string {
   const d = (settings.get('renderOutputDir') as string | undefined) ?? path.join(app.getPath('videos'), 'Telemyra');
@@ -186,12 +254,24 @@ async function restartBridge(): Promise<void> {
   const mcp = (settings.get('mcp') as { enabled?: boolean; port?: number; allowWrite?: boolean } | undefined) ?? {};
   let token = settings.get('bridgeToken') as string | undefined;
   if (!token) { token = newBridgeToken(); settings.set('bridgeToken', token); }
-  bridge = new HostBridge(engine, {
-    port: mcp.port ?? 47831, mcpEnabled: mcp.enabled ?? true, allowWrite: mcp.allowWrite ?? false, token, version: app.getVersion(),
-    onLog: (m) => send('log', m),
-    onHandoff: (h) => { send('handoff', h); win?.show(); win?.focus(); },
-  });
-  try { await bridge.start(); } catch (e) { send('log', `Bridge/MCP konnte nicht starten: ${(e as Error).message}`); bridge = null; }
+  const base = mcp.port ?? 47831;
+  for (let port = base; port < base + 10; port++) {
+    bridge = new HostBridge(engine, {
+      port, mcpEnabled: mcp.enabled ?? true, allowWrite: mcp.allowWrite ?? false, token, version: app.getVersion(),
+      onLog: (m) => send('log', m),
+      onHandoff: (h) => { send('handoff', h); win?.show(); win?.focus(); },
+    });
+    try {
+      await bridge.start();
+      settings.set('bridgeActivePort', port);
+      if (port !== base) send('log', `Port ${base} belegt – Bridge/MCP läuft auf ${port}`);
+      return;
+    } catch (e) {
+      bridge = null;
+      if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE') { send('log', `Bridge/MCP konnte nicht starten: ${(e as Error).message}`); return; }
+    }
+  }
+  send('log', 'Bridge/MCP: keine freien Ports');
 }
 
 function createWindow(): void {
@@ -209,6 +289,8 @@ function createWindow(): void {
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   registerMediaProtocol();
+  registerMapProtocols(engine);
+  registerMapIpc(engine, path.join(__dirname, '..', 'renderer', 'index.html'), path.join(__dirname, '..', 'preload', 'preload.cjs'));
   createWindow();
   await restartBridge();
   const last = settings.get('lastLibrary') as string | undefined;
@@ -241,6 +323,32 @@ async function runSmoke(): Promise<void> {
     const vid = engine.listMedia({ kind: 'video' })[0]!;
     report.proxy = await proxies.ensure(vid.id);
     report.bridge = bridge?.status();
+    if (process.env.TELEMYRA_SMOKE_FULL) {
+      const pid = day.projectIds[0]!;
+      const slopes = engine.listTelemetrySources(pid).find((x) => x.format === 'slopes')!;
+      const runs = engine.detectRuns(pid, slopes.id);
+      report.runs = runs.length;
+      const vids = engine.listMedia({ kind: 'video' });
+      const seq = engine.createSequence(pid, 'Smoke');
+      engine.setSequenceItems(seq.id, vids.map((v) => ({ assetId: v.id, inMs: 200, outMs: 2600 })));
+      const ws = presetWidgets().map((p) => engine.saveWidget({ projectId: pid, name: p.name, type: p.type, definition: p.definition as unknown as Record<string, unknown> }));
+      const setId = engine.saveWidgetSet({ projectId: pid, name: 'Smoke', items: ws.map((w, z) => ({ widgetId: w.id, z, layout: {} })) });
+      const run = runs.find((r) => r.kind === 'run')!;
+      const jobs = [
+        engine.queueRender({ projectId: pid, sequenceId: seq.id, preset: { kind: 'montage+widgets', widgetSetId: setId, codec: 'hevc' } }),
+        engine.queueRender({ projectId: pid, preset: { kind: 'widget-alpha', widgetIds: ws.map((w) => w.id), startUtcMs: run.startUtcMs, endUtcMs: run.startUtcMs + 3000, width: 1920, height: 1080, fpsNum: 30, fpsDen: 1, format: 'prores4444' } }),
+        engine.queueRender({ projectId: pid, preset: { kind: 'map', runId: run.id, resortId: 'saalbach', style: 'topo-light', speedup: 16, width: 1280, height: 720, fps: 30 } }),
+      ];
+      const t0 = Date.now();
+      while (Date.now() - t0 < 900_000) {
+        const st = jobs.map((j) => engine.getRenderJob(j.id));
+        if (st.every((j) => ['done', 'failed', 'cancelled'].includes(j.status))) break;
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      report.jobs = jobs.map((j) => { const x = engine.getRenderJob(j.id); return { kind: x.preset.kind, status: x.status, error: x.error, out: x.outputName, s: x.finishedUtcMs && x.startedUtcMs ? (x.finishedUtcMs - x.startedUtcMs) / 1000 : null }; });
+      const port = settings.get('bridgeActivePort');
+      report.bridgeHttp = await (await fetch(`http://127.0.0.1:${port}/api/status`)).json();
+    }
     await new Promise((r) => setTimeout(r, 1000));
     report.uiText = await win!.webContents.executeJavaScript('document.body.innerText.slice(0, 400)');
     const img = await win!.webContents.capturePage();

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telemyra – Actioncam-Medien-, Telemetrie- und Produktionsplattform",
+  "description": "Telemyra \u00e2\u20ac\u201c Actioncam-Medien-, Telemetrie- und Produktionsplattform",
   "author": "Telemyra",
   "main": "dist/main/main.cjs",
   "scripts": {
@@ -27,5 +27,50 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  },
+  "build": {
+    "appId": "app.telemyra.desktop",
+    "productName": "Telemyra",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/node_modules/@napi-rs/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../../plugins",
+        "to": "plugins",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Telemyra"
+    },
+    "npmRebuild": false
   }
 }

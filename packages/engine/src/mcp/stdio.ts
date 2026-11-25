@@ -19,7 +19,7 @@ import { createTelemyraMcpServer } from './server.ts';
 
 const argv = process.argv.slice(2);
 const arg = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-const port = Number(arg('--port') ?? process.env.TELEMYRA_BRIDGE_PORT ?? 47831);
+let port = Number(arg('--port') ?? process.env.TELEMYRA_BRIDGE_PORT ?? 0);
 const log = (m: string) => process.stderr.write(`[telemyra-mcp] ${m}\n`);
 
 async function appBridgeAvailable(): Promise<boolean> {
@@ -90,5 +90,6 @@ async function direct(): Promise<void> {
   process.stdin.on('close', shutdown);
 }
 
+if (!port) port = Number(appSettings().bridgeActivePort ?? 47831);
 if (!argv.includes('--direct') && (await appBridgeAvailable())) await relay();
 else await direct();

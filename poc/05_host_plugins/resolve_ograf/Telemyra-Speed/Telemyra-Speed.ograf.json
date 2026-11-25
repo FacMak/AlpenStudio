@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "telemyra-speed-poc",
+  "version": "0.0.1",
+  "name": "Telemyra Speed (PoC)",
+  "description": "Telemyra telemetry speed widget. Telemetry samples are embedded as a parameter (no network at render time).",
+  "author": { "name": "Telemyra PoC 5" },
+  "main": "Telemyra-Speed.js",
+  "supportsRealTime": false,
+  "supportsNonRealTime": true,
+  "stepCount": 1,
+  "actionDurations": [
+    { "type": "playAction", "duration": 400 },
+    { "type": "updateAction", "duration": 0 },
+    { "type": "stopAction", "duration": 300 }
+  ],
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "label": { "type": "string", "title": "Label", "default": "SPEED" },
+      "unit": { "type": "string", "title": "Unit", "default": "km/h" },
+      "speedSeries": { "type": "string", "title": "Telemetry speed samples (csv, km/h)", "default": "0,8,15,24,33,41,48,53,57,58,56,52,47,44,46,50,55,60,62,61" },
+      "sampleRateHz": { "type": "number", "title": "Sample rate (Hz)", "minimum": 0.1, "maximum": 1000, "default": 2 },
+      "offsetS": { "type": "number", "title": "Sync offset (s)", "minimum": -3600, "maximum": 3600, "default": 0 },
+      "accentColor": { "type": "string", "title": "Accent Color", "gddType": "color-rrggbb", "pattern": "^#[0-9a-f]{6}$", "default": "#00c8ff" },
+      "scale": { "type": "number", "title": "Size", "minimum": 0.25, "maximum": 4, "default": 1 },
+      "posX": { "type": "number", "title": "Position X (0-1)", "minimum": 0, "maximum": 1, "default": 0.04 },
+      "posY": { "type": "number", "title": "Position Y (0-1)", "minimum": 0, "maximum": 1, "default": 0.72 },
+      "showGauge": { "type": "boolean", "title": "Show bar gauge", "default": true },
+      "maxSpeed": { "type": "number", "title": "Gauge max (km/h)", "minimum": 10, "maximum": 300, "default": 100 },
+      "sceneId": { "type": "string", "title": "Telemyra scene id (read-only link)", "default": "" }
+    },
+    "required": []
+  },
+  "renderRequirements": [
+    { "resolution": { "width": { "ideal": 1920 }, "height": { "ideal": 1080 } }, "frameRate": { "ideal": 30 }, "accessToPublicInternet": false }
+  ],
+  "v_bmd": { "duration": 10 }
+}

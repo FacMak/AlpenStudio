@@ -1,0 +1,6 @@
+{
+  "name": "com.telemyra.poc",
+  "version": "0.0.1",
+  "description": "Telemyra PoC 5 Resolve Workflow Integration",
+  "main": "main.js"
+}

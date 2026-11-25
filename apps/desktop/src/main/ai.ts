@@ -7,10 +7,10 @@
 import fs from 'node:fs';
 import { WIDGET_JSON_SCHEMA, validateWidgetDefinition, type WidgetDefinition } from '@telemyra/engine/widgets/model.ts';
 
-const HOST = process.env.OLLAMA_HOST?.replace(/\/$/, '') || 'http://127.0.0.1:11434';
-if (!/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(HOST)) {
-  throw new Error('OLLAMA_HOST muss lokal sein (nur lokale KI erlaubt)');
-}
+// Only loopback is accepted (rule 7). OLLAMA_HOST is deliberately ignored: it configures the Ollama
+// *server* bind address (on this machine 0.0.0.0:11434) and is not a client URL.
+const RAW = process.env.TELEMYRA_OLLAMA_URL?.replace(/\/$/, '') || 'http://127.0.0.1:11434';
+const HOST = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(RAW) ? RAW : 'http://127.0.0.1:11434';
 
 let paused = 0;
 let current: AbortController | null = null;

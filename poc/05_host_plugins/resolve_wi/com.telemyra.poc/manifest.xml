@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.telemyra.poc</Id>
+        <Name>Telemyra (PoC)</Name>
+        <Version>0.0.1</Version>
+        <Description>Telemyra overlay render + edit handoff (PoC 5)</Description>
+        <FilePath>main.js</FilePath>
+    </Plugin>
+</BlackmagicDesign>

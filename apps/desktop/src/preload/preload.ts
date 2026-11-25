@@ -17,4 +17,11 @@ contextBridge.exposeInMainWorld('telemyra', {
     return () => ipcRenderer.removeListener('engine:event', h);
   },
   pathForFile: (f: File) => webUtils.getPathForFile(f),
+  map: (method: string, ...args: unknown[]) => unwrap(ipcRenderer.invoke('map:call', method, args)),
+  mapExport: {
+    getJob: () => ipcRenderer.invoke('mapexport:job'),
+    sendFrame: (meta: unknown, buf: ArrayBuffer) => ipcRenderer.invoke('mapexport:frame', meta, buf),
+    done: (info: unknown) => ipcRenderer.invoke('mapexport:done', info),
+    log: (m: string) => ipcRenderer.invoke('mapexport:log', m),
+  },
 });

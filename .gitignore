@@ -18,3 +18,8 @@ poc/sample_data/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# local smoke runs / release builds
+.smoke/
+apps/desktop/release/
+apps/desktop/dist/

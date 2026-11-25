@@ -12,8 +12,9 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import type { Engine, RenderExecutor, RenderJobDto } from '@telemyra/engine/service/engine.ts';
 import { ffmpegBin, toolchainStatus } from '@telemyra/engine/service/probe.ts';
 import { buildMontageArgs, type MontageClip } from '@telemyra/engine/render/montage.ts';
-import { renderWidgetJob, type WidgetJobPreset } from '@telemyra/engine/render/widgetRender.ts';
+import { renderWidgetJob, pipeFrames, widgetDefsFor, providerFor, renderFrameRGBA, sequenceTimeMapper, type WidgetJobPreset } from '@telemyra/engine/render/widgetRender.ts';
 import { verifyAlpha } from '@telemyra/engine/render/verify.ts';
+import { exportReframe, type ReframeState } from '@telemyra/engine/x360/service.ts';
 
 export interface AiPauser { pauseForRender(): Promise<void>; resumeAfterRender(): void }
 export interface MapJobRunner { (engine: Engine, job: RenderJobDto, out: string, onProgress: (p: number) => void, signal: AbortSignal): Promise<string> }
@@ -65,13 +66,34 @@ export function createRenderExecutor(opts: { ai: AiPauser; onLog: (m: string) =>
           });
           const out = path.join(outputDir(), `${base}.mp4`);
           const codec = (preset.codec as string) ?? 'hevc';
+          const W = ((preset.width as number) ?? fmt.width);
+          const H = ((preset.height as number) ?? fmt.height);
+          const fpsNum = (preset.fpsNum as number) ?? fmt.fpsNum;
+          const fpsDen = (preset.fpsDen as number) ?? fmt.fpsDen;
+          const withWidgets = kind === 'montage+widgets';
+          const ow = W - (W % 2);
+          const oh = H - (H % 2);
           const { args, durationMs } = buildMontageArgs(clips, {
-            width: (preset.width as number) ?? fmt.width, height: (preset.height as number) ?? fmt.height,
-            fpsNum: (preset.fpsNum as number) ?? fmt.fpsNum, fpsDen: (preset.fpsDen as number) ?? fmt.fpsDen,
+            width: W, height: H, fpsNum, fpsDen,
             codec: codec === 'h264' ? 'h264' : 'hevc', nvenc: nvenc!, quality: (preset.quality as 'fast' | 'quality') ?? 'fast',
-            overlay: kind === 'montage+widgets' ? await widgetOverlayFor(engine, job, seq) : undefined,
+            overlay: withWidgets ? { width: ow, height: oh, x: 0, y: 0 } : undefined,
           }, out);
-          await runFfmpeg(args, durationMs, onProgress, (c) => { procs.get(job.id)!.child = c; }, abort.signal);
+          if (!withWidgets) {
+            await runFfmpeg(args, durationMs, onProgress, (c) => { procs.get(job.id)!.child = c; }, abort.signal);
+            return out;
+          }
+          // Burn-in: one RGBA overlay frame per output frame, time-mapped through clip capture time + sync.
+          const defs = widgetDefsFor(engine, job.projectId, { widgetSetId: preset.widgetSetId as string | undefined, widgetIds: preset.widgetIds as string[] | undefined });
+          if (!defs.length) throw new Error('Keine Widgets für die Montage');
+          const prov = providerFor(engine, job.projectId);
+          const mapT = sequenceTimeMapper(engine, seq.id);
+          const frames = Math.round((durationMs / 1000) * fpsNum / fpsDen);
+          const empty = Buffer.alloc(ow * oh * 4);
+          await pipeFrames(['-hide_banner', '-loglevel', 'error', ...args], frames, (i) => {
+            const tOut = (i * fpsDen * 1000) / fpsNum;
+            const utc = mapT(tOut);
+            return utc === null ? empty : renderFrameRGBA(defs, ow, oh, prov, utc, tOut / 1000);
+          }, onProgress, abort.signal);
           return out;
         }
         if (kind === 'widget-alpha') {
@@ -84,6 +106,17 @@ export function createRenderExecutor(opts: { ai: AiPauser; onLog: (m: string) =>
             if (!v.hasAlpha) throw new Error(`Alpha-Prüfung fehlgeschlagen: ${v.pixFmt}`);
           }
           return out;
+        }
+        if (kind === 'reframe') {
+          const assetId = preset.assetId as string;
+          const m = engine.getMedia(assetId);
+          const st = preset.state as ReframeState;
+          const portrait = preset.aspect === '9:16';
+          const W = (preset.width as number) ?? (portrait ? 1080 : 1920);
+          const H = (preset.height as number) ?? (portrait ? 1920 : 1080);
+          const fps = m.fpsNum && m.fpsDen ? m.fpsNum / m.fpsDen : 30;
+          const out = path.join(outputDir(), `${base}_${portrait ? '9x16' : '16x9'}.mp4`);
+          return await exportReframe(engine.mediaAbsPath(assetId), st, { width: W, height: H, fps, durationMs: m.durationMs ?? 0, out, nvenc: nvenc!, onProgress, signal: abort.signal });
         }
         if (kind === 'map') {
           if (!mapRunner) throw new Error('Karten-Renderer nicht verfügbar');
@@ -98,11 +131,6 @@ export function createRenderExecutor(opts: { ai: AiPauser; onLog: (m: string) =>
       }
     },
   };
-}
-
-async function widgetOverlayFor(engine: Engine, job: RenderJobDto, seq: { id: string }): Promise<{ widgetSetId: string } | undefined> {
-  const preset = job.preset as Record<string, unknown>;
-  return preset.widgetSetId ? { widgetSetId: preset.widgetSetId as string } : undefined;
 }
 
 export function runFfmpeg(args: string[], durationMs: number, onProgress: (p: number) => void, onSpawn: (c: ChildProcess) => void, signal?: AbortSignal): Promise<void> {
