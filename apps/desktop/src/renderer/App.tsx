@@ -54,10 +54,12 @@ export function App() {
   useEngineEvent(['handoff'], () => { toast('Bearbeitungsanfrage aus Schnittprogramm empfangen'); setView('widgets'); });
 
   const { data: project } = useLoad(() => (projectId && status.open ? engine.getProject(projectId) : Promise.resolve(null)), [projectId, status.open], ['projects-changed']);
+  const { data: allProjects } = useLoad(() => (status.open ? engine.listProjects() : Promise.resolve([])), [status.open, status.id], ['projects-changed']);
   useEffect(() => {
     if (!status.open) { setProjectId(null); return; }
-    if (!projectId) engine.listProjects().then((p) => p[0] && setProjectId(p[0].id)).catch(() => undefined);
-  }, [status.open, status.id]);
+    const list = allProjects ?? [];
+    if (!projectId || !list.some((p) => p.id === projectId)) setProjectId(list[0]?.id ?? null);
+  }, [status.open, status.id, allProjects]);
 
   function toast(msg: string, kind: 'ok' | 'err' = 'ok') {
     const id = Date.now() + Math.random();

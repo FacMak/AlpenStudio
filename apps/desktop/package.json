@@ -14,7 +14,8 @@
     "start": "npm run build && electron .",
     "dev": "npm run build:main && electron . --dev",
     "dist": "npm run build && electron-builder --win --x64",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/**/*.test.ts\"",
+    "smoke": "npm run build && electron . "
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
@@ -38,7 +39,9 @@
       "output": "release"
     },
     "files": [
-      "dist/**",
+      "dist/main/**",
+      "dist/preload/**",
+      "dist/renderer/**",
       "package.json"
     ],
     "asarUnpack": [
@@ -51,6 +54,14 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "dist/mcp",
+        "to": "mcp"
+      },
+      {
+        "from": "build/telemyra-mcp.cmd",
+        "to": "telemyra-mcp.cmd"
       }
     ],
     "win": {
@@ -71,6 +82,7 @@
       "createDesktopShortcut": true,
       "shortcutName": "Telemyra"
     },
-    "npmRebuild": false
+    "npmRebuild": false,
+    "electronVersion": "45.5.0"
   }
 }

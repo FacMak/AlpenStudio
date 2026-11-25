@@ -351,6 +351,22 @@ async function runSmoke(): Promise<void> {
     }
     await new Promise((r) => setTimeout(r, 1000));
     report.uiText = await win!.webContents.executeJavaScript('document.body.innerText.slice(0, 400)');
+    if (process.env.TELEMYRA_SMOKE_UI) {
+      const errors: string[] = [];
+      win!.webContents.on('console-message', (e) => { const ev = e as unknown as { level: string; message: string }; if (ev.level === 'error') errors.push(ev.message.slice(0, 300)); });
+      const views = ['Übersicht', 'Import-Center', 'Medienpool', 'Skitage & Projekte', 'Telemetrie & Sync', 'Clip-Montage', 'Widgets & KI', '3D-Skikarten', '360° Reframing', 'Render-Queue', 'Einstellungen'];
+      const shots: Record<string, string> = {};
+      for (const v of views) {
+        await win!.webContents.executeJavaScript(`[...document.querySelectorAll('button.nav')].find(b => b.textContent.includes(${JSON.stringify(v)}))?.click()`);
+        await new Promise((r) => setTimeout(r, v === '3D-Skikarten' ? 9000 : 2500));
+        const img = await win!.webContents.capturePage();
+        const f = path.join(dir, `view-${views.indexOf(v)}.png`);
+        fs.writeFileSync(f, img.toPNG());
+        shots[v] = (await win!.webContents.executeJavaScript('document.querySelector(".content")?.innerText.slice(0, 160) ?? ""')) as string;
+      }
+      report.views = shots;
+      report.consoleErrors = errors;
+    }
     const img = await win!.webContents.capturePage();
     fs.writeFileSync(path.join(dir, 'screenshot.png'), img.toPNG());
     report.ok = true;
