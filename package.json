@@ -1,0 +1,16 @@
+{
+  "name": "telemyra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "npm run test -w @telemyra/engine",
+    "typecheck": "npm run typecheck -w @telemyra/engine"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

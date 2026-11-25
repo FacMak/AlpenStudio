@@ -1,0 +1,13 @@
+{
+  "name": "@telemyra/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Telemyra production engine: portable library, telemetry, sync, montage, widgets, maps, 360, render pipeline, MCP",
+  "engines": { "node": ">=24" },
+  "exports": { ".": "./src/index.ts", "./*": "./src/*" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
