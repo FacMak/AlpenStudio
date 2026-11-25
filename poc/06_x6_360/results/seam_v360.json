@@ -1,0 +1,19 @@
+{
+ "seamSmoothField": {
+  "node": {
+   "seamColStep": 0.0025,
+   "neighbourMean": 0.0378,
+   "globalMax": 0.3333
+  },
+  "v360": {
+   "seamColStep": 0.0105,
+   "neighbourMean": 0.0378,
+   "globalMax": 0.3364
+  }
+ },
+ "sendcmd": {
+  "framesOut": 3,
+  "madVsAbsolute100": 0.05,
+  "madVsCumulative200": 52.826
+ }
+}

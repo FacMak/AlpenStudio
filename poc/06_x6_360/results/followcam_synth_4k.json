@@ -1,0 +1,32 @@
+{
+ "smoothing": {
+  "raw": {
+   "rmsAccelDegS2": 463.8,
+   "meanOffsetToGT": 0.32,
+   "maxOffsetToGT": 7.43
+  },
+  "oneEuro": {
+   "rmsAccelDegS2": 49.9,
+   "meanOffsetToGT": 1.97,
+   "maxOffsetToGT": 5.84
+  },
+  "spring": {
+   "rmsAccelDegS2": 11.3,
+   "meanOffsetToGT": 4.35,
+   "maxOffsetToGT": 6.27
+  }
+ },
+ "chosen": "oneEuro",
+ "16x9": {
+  "file": "F:\\Telemyra\\poc\\sample_data\\06_x6_360\\synth_4k_follow_16x9.mp4",
+  "hfov": 75,
+  "vfov": 46.69,
+  "renderFps": 22.1
+ },
+ "9x16": {
+  "file": "F:\\Telemyra\\poc\\sample_data\\06_x6_360\\synth_4k_follow_9x16.mp4",
+  "hfov": 55,
+  "vfov": 85.57,
+  "renderFps": 22.2
+ }
+}

@@ -1,0 +1,1 @@
+{"summary": {"tracker": "csrt", "opencv": "5.1.0", "frames": 450, "meanErrDeg": 7.729, "medianErrDeg": 0.155, "maxErrDeg": 53.048, "pctWithin3deg_all": 71.56, "pctWithin3deg_visible": 75.92, "msPerFrame_incl_reprojection": 20.29, "seamMaxErrPm15": [0.204], "errLast30": 46.926}}

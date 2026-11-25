@@ -1,0 +1,45 @@
+{
+ "cpu": "AMD Ryzen 9 5900X 12-Core Processor            ",
+ "threads": 24,
+ "v360ConventionMAD": {
+  "yaw+pitch+": 0.384,
+  "yaw-pitch+": 22.593,
+  "yaw+pitch-": 36.425,
+  "yaw-pitch-": 44.889
+ },
+ "seamView180": {
+  "nodeRemap": {
+   "seamCol960": 3.253,
+   "medianCol": 0.278,
+   "maxCol": 46.227
+  },
+  "v360": {
+   "seamCol960": 4.99,
+   "medianCol": 0.272,
+   "maxCol": 46.204
+  },
+  "madNodeVsV360": 0.814
+ },
+ "ffmpegFps": {
+  "4k_decodeOnly_cuda": 305.7,
+  "4k_v360_static_16x9_null": 173.4,
+  "4k_v360_static_9x16_null": 176.3,
+  "4k_v360_sendcmd_perFrame_16x9_null": 112.7,
+  "4k_v360_static_16x9_h264nvenc": 142.3,
+  "8k_decodeOnly_cuda": 74.6,
+  "8k_v360_static_16x9_null": 55.5,
+  "8k_v360_static_9x16_null": 54.7,
+  "8k_v360_sendcmd_perFrame_16x9_null": 37.6,
+  "8k_v360_static_16x9_h264nvenc": 50.6
+ },
+ "nodeRemapFps": {
+  "4k_singleThread_16x9": 7.1,
+  "4k_workers8_16x9": 49.1,
+  "4k_workers16_16x9": 93.6,
+  "4k_workers22_16x9": 122.6,
+  "8k_singleThread_16x9": 7.4,
+  "8k_workers8_16x9": 50.1,
+  "8k_workers16_16x9": 95.2,
+  "8k_workers22_16x9": 123.7
+ }
+}

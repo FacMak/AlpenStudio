@@ -1,0 +1,45 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "maxTex": 16384,
+ "seam": {
+  "seamColStep": 0.0025,
+  "neighbourMean": 0.0378,
+  "globalMax": 0.3333
+ },
+ "4k_renderOnly_fps": 10204,
+ "4k_upload_render_readback_fps": 95,
+ "8k_renderOnly_fps": 2522,
+ "8k_upload_render_readback_fps": 30.9,
+ "video_synth_4k.mp4": {
+  "size": "3840x1920",
+  "renderedFps_at2xRate": 58.8,
+  "framesRendered": 354,
+  "dropped": 4,
+  "total": 362
+ },
+ "video_synth_8k.mp4": {
+  "size": "7680x3840",
+  "renderedFps_at2xRate": 37.9,
+  "framesRendered": 85,
+  "dropped": 35,
+  "total": 120
+ },
+ "gpu": {
+  "2d_canvas": "enabled",
+  "direct_rendering_display_compositor": "disabled_off_ok",
+  "gpu_compositing": "enabled",
+  "multiple_raster_threads": "enabled_on",
+  "opengl": "enabled_on",
+  "rasterization": "enabled",
+  "raw_draw": "disabled_off_ok",
+  "skia_graphite": "disabled_off",
+  "trees_in_viz": "disabled_off",
+  "video_decode": "enabled",
+  "video_encode": "enabled",
+  "vulkan": "disabled_off",
+  "webgl": "enabled",
+  "webgl2": "enabled",
+  "webgpu": "enabled",
+  "webnn": "disabled_off"
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@telemyra/poc-06-x6-360",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Telemyra PoC 6 - Insta360 X6 equirect reframing, virtual camera, local object tracking",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p .",
+    "synth": "node scripts/synth.ts",
+    "track": "node scripts/track.ts",
+    "bench": "node scripts/bench_reframe.ts"
+  },
+  "devDependencies": {
+    "electron": "^38.8.6"
+  }
+}
