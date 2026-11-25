@@ -1,0 +1,18 @@
+{
+  "cpu": "AMD Ryzen 9 5900X 12-Core Processor            ",
+  "cores": 24,
+  "node": "v24.21.0",
+  "mem": {
+    "sha256 node:crypto (OpenSSL)": 2019,
+    "sha256 hash-wasm": 238,
+    "blake3 hash-wasm (WASM)": 580,
+    "blake3 @napi-rs/blake-hash (native)": 3647
+  },
+  "file": {
+    "read only (warm-ish)": 373,
+    "sha256 node:crypto (OpenSSL)": 1951,
+    "sha256 hash-wasm": 322,
+    "blake3 hash-wasm (WASM)": 548,
+    "blake3 @napi-rs/blake-hash (native)": 2468
+  }
+}

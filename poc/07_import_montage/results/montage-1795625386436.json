@@ -1,0 +1,475 @@
+{
+  "libRoot": "F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427",
+  "results": [
+    {
+      "sequence": "mixed-59.94",
+      "strategy": "filter",
+      "encode": "h264_nvenc",
+      "format": "1920x1080@59.940",
+      "renderMs": 5176,
+      "progressEnd": 100,
+      "segments": [
+        {
+          "clip": "s60",
+          "inMs": 1234,
+          "outMs": 4321,
+          "audio": "original",
+          "srcFrames": "74..259@59.94",
+          "outFrames": 185,
+          "outSamples": 148148
+        },
+        {
+          "clip": "s120",
+          "inMs": 500,
+          "outMs": 3700,
+          "audio": "original",
+          "srcFrames": "60..444@119.88",
+          "outFrames": 192,
+          "outSamples": 153754
+        },
+        {
+          "clip": "s30",
+          "inMs": 1500,
+          "outMs": 5555,
+          "audio": "original",
+          "srcFrames": "45..166@29.97",
+          "outFrames": 242,
+          "outSamples": 193793
+        },
+        {
+          "clip": "s30",
+          "inMs": 0,
+          "outMs": 3000,
+          "audio": "mute",
+          "srcFrames": "0..90@29.97",
+          "outFrames": 180,
+          "outSamples": 144144
+        },
+        {
+          "clip": "s120",
+          "inMs": 4000,
+          "outMs": 6100,
+          "audio": "original",
+          "srcFrames": "480..731@119.88",
+          "outFrames": 126,
+          "outSamples": 100901
+        },
+        {
+          "clip": "s60",
+          "inMs": 100,
+          "outMs": 2100,
+          "audio": "original",
+          "srcFrames": "6..126@59.94",
+          "outFrames": 120,
+          "outSamples": 96096
+        }
+      ],
+      "warnings": [],
+      "expected": {
+        "frames": 1045,
+        "samples": 836836,
+        "durationS": 17.434083333333334
+      },
+      "got": {
+        "videoFrames": 1045,
+        "fps": {
+          "num": 60000,
+          "den": 1001
+        },
+        "videoDurationS": 17.434083333333334,
+        "audioSamples": 836837,
+        "sampleRate": 48000,
+        "audioDurationS": 17.434104166666668
+      },
+      "frameDiff": 0,
+      "audioMinusVideoMs": 0.02,
+      "sync": {
+        "flashes": 17,
+        "beeps": 14,
+        "pairs": 14,
+        "maxAbsOffsetMs": 0.66,
+        "meanOffsetMs": -0.33,
+        "frameMs": 16.68,
+        "unmatchedBeeps": 0
+      },
+      "flashPositions": {
+        "expected": 17,
+        "detected": 17,
+        "maxErrMs": 0,
+        "withinOneFrame": true
+      },
+      "pass": true,
+      "command": [
+        "ffmpeg -hwaccel cuda -ss 1.234567 -t 3.119783 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s60.mp4 -hwaccel cuda -ss 0.500500 -t 3.219883 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s120.mp4 -hwaccel cuda -ss 1.501500 -t 4.104100 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s30.mp4 -hwaccel cuda -ss 0.000000 -t 3.069733 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s30.mp4 -hwaccel cuda -ss 4.004000 -t 2.110442 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s120.mp4 -hwaccel cuda -ss 0.100100 -t 2.035367 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s60.mp4 -filter_complex [0:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=185,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=148148,asetpts=PTS-STARTPTS[a0];[1:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=192,setpts=PTS-STARTPTS[v1];[1:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=153754,asetpts=PTS-STARTPTS[a1];[2:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=242,setpts=PTS-STARTPTS[v2];[2:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=193793,asetpts=PTS-STARTPTS[a2];[3:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=180,setpts=PTS-STARTPTS[v3];anullsrc=r=48000:cl=stereo,atrim=end_sample=144144,asetpts=PTS-STARTPTS[a3];[4:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=126,setpts=PTS-STARTPTS[v4];[4:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=100901,asetpts=PTS-STARTPTS[a4];[5:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=120,setpts=PTS-STARTPTS[v5];[5:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=96096,asetpts=PTS-STARTPTS[a5];[v0][a0][v1][a1][v2][a2][v3][a3][v4][a4][v5][a5]concat=n=6:v=1:a=1[vout][aout] -map [vout] -map [aout] -c:v h264_nvenc -preset p5 -tune hq -rc vbr -cq 20 -b:v 0 -g 120 -pix_fmt yuv420p -r 60000/1001 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -progress pipe:2 -stats_period 0.5 F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\mixed-59.94.filter.mp4"
+      ]
+    },
+    {
+      "sequence": "mixed-59.94",
+      "strategy": "segments",
+      "encode": "h264_nvenc",
+      "format": "1920x1080@59.940",
+      "renderMs": 11200,
+      "progressEnd": 100,
+      "segments": [
+        {
+          "clip": "s60",
+          "inMs": 1234,
+          "outMs": 4321,
+          "audio": "original",
+          "srcFrames": "74..259@59.94",
+          "outFrames": 185,
+          "outSamples": 148148
+        },
+        {
+          "clip": "s120",
+          "inMs": 500,
+          "outMs": 3700,
+          "audio": "original",
+          "srcFrames": "60..444@119.88",
+          "outFrames": 192,
+          "outSamples": 153754
+        },
+        {
+          "clip": "s30",
+          "inMs": 1500,
+          "outMs": 5555,
+          "audio": "original",
+          "srcFrames": "45..166@29.97",
+          "outFrames": 242,
+          "outSamples": 193793
+        },
+        {
+          "clip": "s30",
+          "inMs": 0,
+          "outMs": 3000,
+          "audio": "mute",
+          "srcFrames": "0..90@29.97",
+          "outFrames": 180,
+          "outSamples": 144144
+        },
+        {
+          "clip": "s120",
+          "inMs": 4000,
+          "outMs": 6100,
+          "audio": "original",
+          "srcFrames": "480..731@119.88",
+          "outFrames": 126,
+          "outSamples": 100901
+        },
+        {
+          "clip": "s60",
+          "inMs": 100,
+          "outMs": 2100,
+          "audio": "original",
+          "srcFrames": "6..126@59.94",
+          "outFrames": 120,
+          "outSamples": 96096
+        }
+      ],
+      "warnings": [],
+      "expected": {
+        "frames": 1045,
+        "samples": 836836,
+        "durationS": 17.434083333333334
+      },
+      "got": {
+        "videoFrames": 1045,
+        "fps": {
+          "num": 60000,
+          "den": 1001
+        },
+        "videoDurationS": 17.434083333333334,
+        "audioSamples": 836836,
+        "sampleRate": 48000,
+        "audioDurationS": 17.434083333333334
+      },
+      "frameDiff": 0,
+      "audioMinusVideoMs": 0,
+      "sync": {
+        "flashes": 17,
+        "beeps": 14,
+        "pairs": 14,
+        "maxAbsOffsetMs": 0.83,
+        "meanOffsetMs": -0.39,
+        "frameMs": 16.68,
+        "unmatchedBeeps": 0
+      },
+      "flashPositions": {
+        "expected": 17,
+        "detected": 17,
+        "maxErrMs": 0,
+        "withinOneFrame": true
+      },
+      "pass": true,
+      "command": [
+        "ffmpeg -hwaccel cuda -ss 1.234567 -t 3.119783 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s60.mp4 -filter_complex [0:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=185,setpts=PTS-STARTPTS[v];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=148148,asetpts=PTS-STARTPTS[a] -map [v] -map [a] -c:v h264_nvenc -preset p5 -tune hq -rc vbr -cq 20 -b:v 0 -g 120 -pix_fmt yuv420p -r 60000/1001 -c:a pcm_s16le -ar 48000 -f matroska F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\.mixed-59.94.segments.mp4.segments\\seg0000.mkv",
+        "ffmpeg -hwaccel cuda -ss 0.500500 -t 3.219883 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s120.mp4 -filter_complex [0:v:0]fps=60000/1001:round=near,scale=1920:1080:force_original_aspect_ratio=decrease:flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=192,setpts=PTS-STARTPTS[v];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=153754,asetpts=PTS-STARTPTS[a] -map [v] -map [a] -c:v h264_nvenc -preset p5 -tune hq -rc vbr -cq 20 -b:v 0 -g 120 -pix_fmt yuv420p -r 60000/1001 -c:a pcm_s16le -ar 48000 -f matroska F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\.mixed-59.94.segments.mp4.segments\\seg0001.mkv"
+      ]
+    },
+    {
+      "sequence": "mixed-29.97",
+      "strategy": "filter",
+      "encode": "libx264",
+      "format": "640x360@29.970",
+      "renderMs": 643,
+      "progressEnd": 100,
+      "segments": [
+        {
+          "clip": "s30",
+          "inMs": 333,
+          "outMs": 3333,
+          "audio": "original",
+          "srcFrames": "10..100@29.97",
+          "outFrames": 90,
+          "outSamples": 144144
+        },
+        {
+          "clip": "s120",
+          "inMs": 1001,
+          "outMs": 5005,
+          "audio": "original",
+          "srcFrames": "120..600@119.88",
+          "outFrames": 120,
+          "outSamples": 192192
+        },
+        {
+          "clip": "s60",
+          "inMs": 2000,
+          "outMs": 4100,
+          "audio": "original",
+          "srcFrames": "120..246@59.94",
+          "outFrames": 63,
+          "outSamples": 100901
+        }
+      ],
+      "warnings": [],
+      "expected": {
+        "frames": 273,
+        "samples": 437237,
+        "durationS": 9.1091
+      },
+      "got": {
+        "videoFrames": 273,
+        "fps": {
+          "num": 30000,
+          "den": 1001
+        },
+        "videoDurationS": 9.1091,
+        "audioSamples": 437237,
+        "sampleRate": 48000,
+        "audioDurationS": 9.109104166666667
+      },
+      "frameDiff": 0,
+      "audioMinusVideoMs": 0,
+      "sync": {
+        "flashes": 9,
+        "beeps": 9,
+        "pairs": 9,
+        "maxAbsOffsetMs": 0.97,
+        "meanOffsetMs": -0.41,
+        "frameMs": 33.37,
+        "unmatchedBeeps": 0
+      },
+      "flashPositions": {
+        "expected": 9,
+        "detected": 9,
+        "maxErrMs": 0,
+        "withinOneFrame": true
+      },
+      "pass": true,
+      "command": [
+        "ffmpeg -ss 0.333667 -t 3.069733 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s30.mp4 -ss 1.001000 -t 4.020683 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s120.mp4 -ss 2.002000 -t 2.135467 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s60.mp4 -filter_complex [0:v:0]fps=30000/1001:round=near,scale=640:360:force_original_aspect_ratio=decrease:flags=bicubic,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=90,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=144144,asetpts=PTS-STARTPTS[a0];[1:v:0]fps=30000/1001:round=near,scale=640:360:force_original_aspect_ratio=decrease:flags=bicubic,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=120,setpts=PTS-STARTPTS[v1];[1:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=192192,asetpts=PTS-STARTPTS[a1];[2:v:0]fps=30000/1001:round=near,scale=640:360:force_original_aspect_ratio=decrease:flags=bicubic,pad=640:360:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=63,setpts=PTS-STARTPTS[v2];[2:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=100901,asetpts=PTS-STARTPTS[a2];[v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[vout][aout] -map [vout] -map [aout] -c:v libx264 -preset medium -crf 20 -g 120 -pix_fmt yuv420p -r 30000/1001 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -progress pipe:2 -stats_period 0.5 F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\mixed-29.97.filter.mp4"
+      ]
+    },
+    {
+      "sequence": "real-4k119.88",
+      "strategy": "filter",
+      "encode": "hevc_nvenc",
+      "format": "3840x2160@119.880",
+      "renderMs": 19600,
+      "progressEnd": 100,
+      "segments": [
+        {
+          "clip": "real",
+          "inMs": 0,
+          "outMs": 2500,
+          "audio": "original",
+          "srcFrames": "0..300@119.88",
+          "outFrames": 300,
+          "outSamples": 120120
+        },
+        {
+          "clip": "s60",
+          "inMs": 400,
+          "outMs": 3400,
+          "audio": "original",
+          "srcFrames": "24..204@59.94",
+          "outFrames": 360,
+          "outSamples": 144144
+        },
+        {
+          "clip": "s30",
+          "inMs": 0,
+          "outMs": 2002,
+          "audio": "original",
+          "srcFrames": "0..60@29.97",
+          "outFrames": 240,
+          "outSamples": 96096
+        },
+        {
+          "clip": "real",
+          "inMs": 1000,
+          "outMs": 2000,
+          "audio": "mute",
+          "srcFrames": "120..240@119.88",
+          "outFrames": 120,
+          "outSamples": 48048
+        },
+        {
+          "clip": "s120",
+          "inMs": 0,
+          "outMs": 2600,
+          "audio": "original",
+          "srcFrames": "0..312@119.88",
+          "outFrames": 312,
+          "outSamples": 124925
+        }
+      ],
+      "warnings": [],
+      "expected": {
+        "frames": 1332,
+        "samples": 533333,
+        "durationS": 11.1111
+      },
+      "got": {
+        "videoFrames": 1332,
+        "fps": {
+          "num": 120000,
+          "den": 1001
+        },
+        "videoDurationS": 11.1111,
+        "audioSamples": 533333,
+        "sampleRate": 48000,
+        "audioDurationS": 11.111104166666667
+      },
+      "frameDiff": 0,
+      "audioMinusVideoMs": 0,
+      "sync": {
+        "flashes": 14,
+        "beeps": 8,
+        "pairs": 7,
+        "maxAbsOffsetMs": 0.99,
+        "meanOffsetMs": -0.61,
+        "frameMs": 8.34,
+        "unmatchedBeeps": 0
+      },
+      "flashPositions": {
+        "expected": 8,
+        "detected": 8,
+        "maxErrMs": 0,
+        "withinOneFrame": true
+      },
+      "pass": true,
+      "command": [
+        "ffmpeg -hwaccel cuda -ss 0.000000 -t 2.519183 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2024-02-04\\GX010102.MP4 -hwaccel cuda -ss 0.400400 -t 3.036367 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s60.mp4 -hwaccel cuda -ss 0.000000 -t 2.068733 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s30.mp4 -hwaccel cuda -ss 1.001000 -t 1.017683 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2024-02-04\\GX010102.MP4 -hwaccel cuda -ss 0.000000 -t 2.619283 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s120.mp4 -filter_complex [0:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=300,setpts=PTS-STARTPTS[v0];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=120120,asetpts=PTS-STARTPTS[a0];[1:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=360,setpts=PTS-STARTPTS[v1];[1:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=144144,asetpts=PTS-STARTPTS[a1];[2:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=240,setpts=PTS-STARTPTS[v2];[2:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=96096,asetpts=PTS-STARTPTS[a2];[3:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=120,setpts=PTS-STARTPTS[v3];anullsrc=r=48000:cl=stereo,atrim=end_sample=48048,asetpts=PTS-STARTPTS[a3];[4:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=312,setpts=PTS-STARTPTS[v4];[4:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=124925,asetpts=PTS-STARTPTS[a4];[v0][a0][v1][a1][v2][a2][v3][a3][v4][a4]concat=n=5:v=1:a=1[vout][aout] -map [vout] -map [aout] -c:v hevc_nvenc -preset p5 -tune hq -rc vbr -cq 24 -b:v 0 -g 120 -pix_fmt yuv420p -r 120000/1001 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -progress pipe:2 -stats_period 0.5 F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\real-4k119.88.filter.mp4"
+      ]
+    },
+    {
+      "sequence": "real-4k119.88",
+      "strategy": "segments",
+      "encode": "hevc_nvenc",
+      "format": "3840x2160@119.880",
+      "renderMs": 20054,
+      "progressEnd": 100,
+      "segments": [
+        {
+          "clip": "real",
+          "inMs": 0,
+          "outMs": 2500,
+          "audio": "original",
+          "srcFrames": "0..300@119.88",
+          "outFrames": 300,
+          "outSamples": 120120
+        },
+        {
+          "clip": "s60",
+          "inMs": 400,
+          "outMs": 3400,
+          "audio": "original",
+          "srcFrames": "24..204@59.94",
+          "outFrames": 360,
+          "outSamples": 144144
+        },
+        {
+          "clip": "s30",
+          "inMs": 0,
+          "outMs": 2002,
+          "audio": "original",
+          "srcFrames": "0..60@29.97",
+          "outFrames": 240,
+          "outSamples": 96096
+        },
+        {
+          "clip": "real",
+          "inMs": 1000,
+          "outMs": 2000,
+          "audio": "mute",
+          "srcFrames": "120..240@119.88",
+          "outFrames": 120,
+          "outSamples": 48048
+        },
+        {
+          "clip": "s120",
+          "inMs": 0,
+          "outMs": 2600,
+          "audio": "original",
+          "srcFrames": "0..312@119.88",
+          "outFrames": 312,
+          "outSamples": 124925
+        }
+      ],
+      "warnings": [],
+      "expected": {
+        "frames": 1332,
+        "samples": 533333,
+        "durationS": 11.1111
+      },
+      "got": {
+        "videoFrames": 1332,
+        "fps": {
+          "num": 120,
+          "den": 1
+        },
+        "videoDurationS": 11.1,
+        "audioSamples": 533333,
+        "sampleRate": 48000,
+        "audioDurationS": 11.111104166666667
+      },
+      "frameDiff": 0,
+      "audioMinusVideoMs": 11.1,
+      "sync": {
+        "flashes": 12,
+        "beeps": 8,
+        "pairs": 7,
+        "maxAbsOffsetMs": 0.99,
+        "meanOffsetMs": -0.63,
+        "frameMs": 8.34,
+        "unmatchedBeeps": 0
+      },
+      "flashPositions": {
+        "expected": 8,
+        "detected": 8,
+        "maxErrMs": 0,
+        "withinOneFrame": true
+      },
+      "pass": true,
+      "command": [
+        "ffmpeg -hwaccel cuda -ss 0.000000 -t 2.519183 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2024-02-04\\GX010102.MP4 -filter_complex [0:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=300,setpts=PTS-STARTPTS[v];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=120120,asetpts=PTS-STARTPTS[a] -map [v] -map [a] -c:v hevc_nvenc -preset p5 -tune hq -rc vbr -cq 24 -b:v 0 -g 120 -pix_fmt yuv420p -r 120000/1001 -c:a pcm_s16le -ar 48000 -f matroska F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\.real-4k119.88.segments.mp4.segments\\seg0000.mkv",
+        "ffmpeg -hwaccel cuda -ss 0.400400 -t 3.036367 -i F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\montage-1795625244427\\originals\\2026-11-25\\s60.mp4 -filter_complex [0:v:0]fps=120000/1001:round=near,scale=3840:2160:force_original_aspect_ratio=decrease:flags=bicubic,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,trim=end_frame=360,setpts=PTS-STARTPTS[v];[0:a:0]aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=end_sample=144144,asetpts=PTS-STARTPTS[a] -map [v] -map [a] -c:v hevc_nvenc -preset p5 -tune hq -rc vbr -cq 24 -b:v 0 -g 120 -pix_fmt yuv420p -r 120000/1001 -c:a pcm_s16le -ar 48000 -f matroska F:\\Telemyra\\poc\\sample_data\\07_import_montage\\renders\\.real-4k119.88.segments.mp4.segments\\seg0001.mkv"
+      ]
+    }
+  ],
+  "originals": 11,
+  "unchanged": 11,
+  "changed": []
+}

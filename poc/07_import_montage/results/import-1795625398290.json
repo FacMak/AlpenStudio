@@ -1,0 +1,490 @@
+{
+  "libRoot": "F:\\Telemyra\\poc\\sample_data\\07_import_montage\\libs\\lib-1795625394454",
+  "steps": [
+    {
+      "step": "cardA(crash+resume)",
+      "batchId": "01a2139d-23b4-71bf-97a9-2ff1369c04a9",
+      "items": 6,
+      "imported": 6,
+      "duplicate": 0,
+      "sameEssence": 0,
+      "dedupe": [
+        {
+          "key": "5447861a51983adb",
+          "files": [
+            "DCIM/100GOPRO/GX010102.MP4",
+            "DCIM/100GOPRO/GL010102.LRV"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "6976480925aaf169",
+          "files": [
+            "DCIM/100GOPRO/GH010101.MP4",
+            "DCIM/100GOPRO/GH020101.MP4",
+            "DCIM/100GOPRO/GH010101.THM",
+            "DCIM/100GOPRO/GL010101.LRV",
+            "DCIM/100GOPRO/GL020101.LRV"
+          ],
+          "status": "imported",
+          "hits": [
+            "duplicate@3:same size,same name,partial hash equal,SHA-256 equal",
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "bff355965f0d035b",
+          "files": [
+            "DCIM/100GOPRO/GOPR0103.MP4",
+            "DCIM/100GOPRO/GP010103.MP4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size",
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "3cc2ec4508f98b1e",
+          "files": [
+            "DCIM/100GOPRO/GX010201.MP4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "2aee67e1d417bdf1",
+          "files": [
+            "DCIM/100GOPRO/GX010202.MP4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "e8a83c0f05c2cfb6",
+          "files": [
+            "DCIM/100GOPRO/GOPR0104.JPG"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        }
+      ],
+      "importingRowsAfterCrash": 1,
+      "recovery": {
+        "rolledBack": [
+          "originals/2026-11-25/GH020101.MP4"
+        ],
+        "removedPartials": [],
+        "quarantined": [],
+        "ok": true
+      },
+      "progressSamples": 22,
+      "progressTail": [
+        {
+          "phase": "dedupe",
+          "pct": 99.9,
+          "rate": 473.8
+        },
+        {
+          "phase": "copy",
+          "pct": 99.9,
+          "rate": 473.4
+        },
+        {
+          "phase": "done",
+          "pct": 100,
+          "rate": 438.1
+        }
+      ],
+      "card": {
+        "safeToFormat": true,
+        "checkedFiles": 12,
+        "reasons": [],
+        "notInLibrary": [],
+        "ignoredOnCard": [
+          "Get_started_with_GoPro.url"
+        ],
+        "unknownOnCard": [],
+        "verifyMs": 135.79669999999987
+      }
+    },
+    {
+      "step": "gopro_B",
+      "batchId": "01a2139d-26e7-7710-b50f-92b3fb4ed887",
+      "items": 4,
+      "imported": 3,
+      "duplicate": 0,
+      "sameEssence": 1,
+      "dedupe": [
+        {
+          "key": "3cc2ec4508f98b1e",
+          "files": [
+            "DCIM/100GOPRO/GX010201.MP4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "2aee67e1d417bdf1",
+          "files": [
+            "DCIM/100GOPRO/GX010202.MP4"
+          ],
+          "status": "same_essence_imported",
+          "hits": [
+            "same_essence@4:same size,same name,same duration,partial hash differs,identical A/V packets, different container bytes – NOT auto-skipped"
+          ]
+        },
+        {
+          "key": "9785243abe49b151",
+          "files": [
+            "DCIM/100GOPRO/GX010203.MP4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "305033d29b114bb5",
+          "files": [
+            "DCIM/100GOPRO/GX010204.MP4",
+            "DCIM/100GOPRO/GX030204.MP4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size",
+            "new@1:no file with identical size"
+          ]
+        }
+      ],
+      "ms": 736,
+      "card": {
+        "safeToFormat": true,
+        "reasons": []
+      }
+    },
+    {
+      "step": "insta360_x6",
+      "batchId": "01a2139d-2a98-7477-85b0-6bd9be30b8a8",
+      "items": 2,
+      "imported": 2,
+      "duplicate": 0,
+      "sameEssence": 0,
+      "dedupe": [
+        {
+          "key": "a09316ef94f4bbca",
+          "files": [
+            "DCIM/Camera01/VID_20261125_101500_00_001.insv",
+            "DCIM/Camera01/LRV_20261125_101500_01_001.lrv"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "c5eb67f6adc3797c",
+          "files": [
+            "Export/VID_20261125_101500_00_001(1).mp4"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        }
+      ],
+      "ms": 190,
+      "card": {
+        "safeToFormat": true,
+        "reasons": []
+      }
+    },
+    {
+      "step": "misc_folder",
+      "batchId": "01a2139d-2bf7-779e-8ddc-76715eceeacb",
+      "items": 10,
+      "imported": 9,
+      "duplicate": 1,
+      "sameEssence": 0,
+      "dedupe": [
+        {
+          "key": "faba5e6f302c48e4",
+          "files": [
+            "slopes/saalbach.gpx"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "5be1a00859645a8f",
+          "files": [
+            "fonts/consola.ttf"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "c3fdcd389fb4b5c7",
+          "files": [
+            "renamed/ski_run_A.MP4"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same duration,partial hash equal,SHA-256 equal"
+          ]
+        },
+        {
+          "key": "63f4fed51e63cebd",
+          "files": [
+            "GARMIN/Activity/2026-11-25-09-30-00.fit"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "e8bc9f784aa47cf4",
+          "files": [
+            "slopes/saalbach.slopes"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "a8222112e5cc0574",
+          "files": [
+            "slopes/saalbach.kmz"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "0508657b85a885b4",
+          "files": [
+            "GARMIN/Activity/broken.fit"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "7421b07c9076339e",
+          "files": [
+            "audio/ZOOM0001.WAV"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "7b88c23e6bb99c20",
+          "files": [
+            "graphics/logo.svg"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        },
+        {
+          "key": "92a4558e714fda7c",
+          "files": [
+            "overlay_template.json"
+          ],
+          "status": "imported",
+          "hits": [
+            "new@1:no file with identical size"
+          ]
+        }
+      ],
+      "ms": 172,
+      "card": {
+        "safeToFormat": true,
+        "reasons": []
+      }
+    },
+    {
+      "step": "cardA(re-insert)",
+      "batchId": "01a2139d-2eb3-7a6c-b757-32f87de630b6",
+      "items": 6,
+      "imported": 0,
+      "duplicate": 6,
+      "sameEssence": 0,
+      "dedupe": [
+        {
+          "key": "5447861a51983adb",
+          "files": [
+            "DCIM/100GOPRO/GX010102.MP4",
+            "DCIM/100GOPRO/GL010102.LRV"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same name,same duration,partial hash equal,SHA-256 equal"
+          ]
+        },
+        {
+          "key": "6976480925aaf169",
+          "files": [
+            "DCIM/100GOPRO/GH010101.MP4",
+            "DCIM/100GOPRO/GH020101.MP4",
+            "DCIM/100GOPRO/GH010101.THM",
+            "DCIM/100GOPRO/GL010101.LRV",
+            "DCIM/100GOPRO/GL020101.LRV"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same name,partial hash equal,SHA-256 equal",
+            "duplicate@3:same size,same name,partial hash equal,SHA-256 equal"
+          ]
+        },
+        {
+          "key": "bff355965f0d035b",
+          "files": [
+            "DCIM/100GOPRO/GOPR0103.MP4",
+            "DCIM/100GOPRO/GP010103.MP4"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same name,partial hash equal,SHA-256 equal",
+            "duplicate@3:same size,same name,partial hash equal,SHA-256 equal"
+          ]
+        },
+        {
+          "key": "3cc2ec4508f98b1e",
+          "files": [
+            "DCIM/100GOPRO/GX010201.MP4"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same name,same duration,partial hash equal,SHA-256 equal"
+          ]
+        },
+        {
+          "key": "2aee67e1d417bdf1",
+          "files": [
+            "DCIM/100GOPRO/GX010202.MP4"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same name,same duration,partial hash equal,SHA-256 equal"
+          ]
+        },
+        {
+          "key": "e8a83c0f05c2cfb6",
+          "files": [
+            "DCIM/100GOPRO/GOPR0104.JPG"
+          ],
+          "status": "duplicate",
+          "hits": [
+            "duplicate@3:same size,same name,partial hash equal,SHA-256 equal"
+          ]
+        }
+      ],
+      "ms": 83,
+      "card": {
+        "safeToFormat": true,
+        "reasons": []
+      }
+    }
+  ],
+  "sourceUnchanged": true,
+  "changed": [],
+  "libCounts": [
+    {
+      "kind": "audio",
+      "n": 1
+    },
+    {
+      "kind": "font",
+      "n": 1
+    },
+    {
+      "kind": "graphic",
+      "n": 1
+    },
+    {
+      "kind": "image",
+      "n": 1
+    },
+    {
+      "kind": "telemetry",
+      "n": 5
+    },
+    {
+      "kind": "template",
+      "n": 1
+    },
+    {
+      "kind": "video",
+      "n": 11
+    }
+  ],
+  "libFiles": [
+    {
+      "role": "low_res",
+      "n": 4
+    },
+    {
+      "role": "original",
+      "n": 24
+    },
+    {
+      "role": "thumbnail",
+      "n": 1
+    }
+  ],
+  "devices": [
+    {
+      "kind": "gopro",
+      "model": "HERO10 Black",
+      "serial": null
+    },
+    {
+      "kind": "gopro",
+      "model": null,
+      "serial": null
+    },
+    {
+      "kind": "insta360",
+      "model": null,
+      "serial": null
+    },
+    {
+      "kind": "garmin",
+      "model": null,
+      "serial": null
+    },
+    {
+      "kind": "slopes",
+      "model": null,
+      "serial": null
+    }
+  ],
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ]
+}
