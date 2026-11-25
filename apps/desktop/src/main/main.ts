@@ -13,7 +13,7 @@ import { makeDemoData } from '@telemyra/engine/service/demo.ts';
 import { Settings } from './settings.ts';
 import { ProxyService } from './proxy.ts';
 import { createRenderExecutor } from './render.ts';
-import { HostBridge } from './bridge.ts';
+import { HostBridge, newBridgeToken } from './bridge.ts';
 import { aiService } from './ai.ts';
 
 const isDev = process.argv.includes('--dev');
@@ -123,7 +123,10 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
       case 'ai.generateWidget':
         return { ok: true, result: await aiService.generateWidget(args[0] as string, args[1] as string | undefined) };
       case 'bridge.status':
-        return { ok: true, result: bridge?.status() ?? { running: false } };
+        return { ok: true, result: { ...(bridge?.status() ?? { running: false }), handoffs: bridge?.handoffs() ?? [] } };
+      case 'bridge.completeHandoff':
+        if (!bridge) throw new Error('Bridge läuft nicht');
+        return { ok: true, result: bridge.completeHandoff(args[0] as string, args[1] as Record<string, unknown>) };
       case 'renderOutputDir':
         return { ok: true, result: renderOutputDir() };
       default:
@@ -181,8 +184,14 @@ async function restartBridge(): Promise<void> {
   await bridge?.stop();
   bridge = null;
   const mcp = (settings.get('mcp') as { enabled?: boolean; port?: number; allowWrite?: boolean } | undefined) ?? {};
-  bridge = new HostBridge(engine, { port: mcp.port ?? 47831, mcpEnabled: mcp.enabled ?? true, allowWrite: mcp.allowWrite ?? false, onLog: (m) => send('log', m) });
-  try { await bridge.start(); } catch (e) { send('log', `Bridge/MCP konnte nicht starten: ${(e as Error).message}`); }
+  let token = settings.get('bridgeToken') as string | undefined;
+  if (!token) { token = newBridgeToken(); settings.set('bridgeToken', token); }
+  bridge = new HostBridge(engine, {
+    port: mcp.port ?? 47831, mcpEnabled: mcp.enabled ?? true, allowWrite: mcp.allowWrite ?? false, token, version: app.getVersion(),
+    onLog: (m) => send('log', m),
+    onHandoff: (h) => { send('handoff', h); win?.show(); win?.focus(); },
+  });
+  try { await bridge.start(); } catch (e) { send('log', `Bridge/MCP konnte nicht starten: ${(e as Error).message}`); bridge = null; }
 }
 
 function createWindow(): void {
