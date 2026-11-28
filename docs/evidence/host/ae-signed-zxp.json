@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-28T19:01:42.6887370+01:00",
+  "host": "After Effects 2026 (26.5)",
+  "panelSignedZxp": true,
+  "debugFilePresent": false,
+  "registry": [
+    {
+      "key": "CSXS.11",
+      "PlayerDebugMode": null
+    },
+    {
+      "key": "CSXS.12",
+      "PlayerDebugMode": null
+    }
+  ],
+  "zxpVerify": "*********** Certificate Information *********** | CN: Telemyra Private | OU:  | DN: /C=AT/ST=Salzburg/O=Telemyra/CN=Telemyra Private | OS Trusted: false | Revoked: false | Timestamp: None | Signing Certificate: Valid (from 2026-11-25 until 2036-11-22) | *********************************************** | Signature verified successfully",
+  "bridgeClient": {
+    "lastSeenUtcMs": 1795888870468,
+    "authed": true
+  },
+  "result": "Signiertes Panel lädt ohne PlayerDebugMode und authentifiziert sich an der Telemyra-Bridge"
+}

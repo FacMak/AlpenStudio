@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let token = '';
 
 async function api(method, p, body) {
-  const r = await fetch(BRIDGE + p, { method, headers: { 'content-type': 'application/json', 'x-telemyra-token': token },
+  const r = await fetch(BRIDGE + p, { method, headers: { 'content-type': 'application/json', 'x-telemyra-token': token, 'x-telemyra-client': 'aftereffects-panel' },
     body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${j.error || ''}`);

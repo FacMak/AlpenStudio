@@ -12,6 +12,30 @@ import { EventEmitter } from 'node:events';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Engine } from '../service/engine.ts';
 import { createTelemyraMcpServer } from '../mcp/server.ts';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { providerFor } from '../render/widgetRender.ts';
+import { speedSeries, makeFusionSpeedTitle } from '../hosts/fusionTitle.ts';
+
+/** Per-user Resolve Fusion title folder (Edit page → Effects → Titles → Telemyra). */
+export function resolveTitleDir(): string {
+  const base = process.platform === 'win32' ? (process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming'))
+    : process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : path.join(os.homedir(), '.local', 'share');
+  return process.platform === 'linux' ? path.join(base, 'DaVinciResolve', 'Fusion', 'Templates', 'Edit', 'Titles', 'Telemyra')
+    : path.join(base, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles', 'Telemyra');
+}
+
+export function installResolveSpeedTitle(engine: Engine, o: { projectId: string; startUtcMs: number; endUtcMs: number; name?: string; unit?: 'km/h' | 'mph' | 'm/s'; label?: string }): { file: string; name: string; samples: number; missing: number } {
+  const name = (o.name ?? 'Telemyra Speed').replace(/[<>:"/\\|?*]/g, '_').slice(0, 60);
+  const opts = { name, startUtcMs: o.startUtcMs, endUtcMs: o.endUtcMs, unit: o.unit, label: o.label };
+  const series = speedSeries(providerFor(engine, o.projectId), opts);
+  const dir = resolveTitleDir();
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${name}.setting`);
+  fs.writeFileSync(file, makeFusionSpeedTitle(series, opts));
+  return { file, name, samples: series.length, missing: series.filter((v) => v < 0).length };
+}
 
 export interface BridgeOptions {
   port: number;
@@ -43,12 +67,14 @@ const LOCAL_HOSTS = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/;
 export class BridgeServer extends EventEmitter {
   private srv: http.Server | null = null;
   readonly handoffs = new Map<string, Handoff>();
+  /** host plugins that talked to the bridge (x-telemyra-client header) */
+  readonly clients = new Map<string, { lastSeenUtcMs: number; authed: boolean }>();
   private engine: Engine;
   private o: BridgeOptions;
   constructor(engine: Engine, o: BridgeOptions) { super(); this.engine = engine; this.o = o; }
 
   status() {
-    return { running: this.srv !== null, port: this.o.port, mcp: this.o.mcpEnabled, allowWrite: this.o.allowWrite, handoffs: [...this.handoffs.values()].filter((h) => h.status !== 'done' && h.status !== 'cancelled').length };
+    return { running: this.srv !== null, port: this.o.port, clients: Object.fromEntries(this.clients), mcp: this.o.mcpEnabled, allowWrite: this.o.allowWrite, handoffs: [...this.handoffs.values()].filter((h) => h.status !== 'done' && h.status !== 'cancelled').length };
   }
 
   start(): Promise<void> {
@@ -84,9 +110,11 @@ export class BridgeServer extends EventEmitter {
       if (origin && origin !== 'null' && !/^file:/.test(origin) && !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) return this.send(res, 403, { error: 'origin not allowed' });
       const url = new URL(req.url ?? '/', `http://127.0.0.1:${this.o.port}`);
       const authed = req.headers['x-telemyra-token'] === this.o.token;
+      const client = String(req.headers['x-telemyra-client'] ?? '').slice(0, 40);
+      if (client && /^[a-z0-9-]+$/.test(client)) this.clients.set(client, { lastSeenUtcMs: Date.now(), authed });
 
       if (url.pathname === '/api/status' && req.method === 'GET') {
-        return this.send(res, 200, { app: 'telemyra', version: this.o.version ?? '0.1.0', mcp: this.o.mcpEnabled, library: this.engine.status() });
+        return this.send(res, 200, { app: 'telemyra', version: this.o.version ?? '0.1.0', mcp: this.o.mcpEnabled, library: this.engine.status(), clients: Object.fromEntries(this.clients) });
       }
 
       if (url.pathname === '/mcp') {
@@ -153,6 +181,13 @@ export class BridgeServer extends EventEmitter {
         const h = this.handoffs.get(parts[2]!);
         if (h) { h.status = 'cancelled'; h.updatedUtcMs = Date.now(); }
         return this.send(res, 200, h ?? {});
+      }
+      if (req.method === 'POST' && url.pathname === '/api/resolve-title') {
+        const b = (await this.body(req)) as { projectId?: string; startUtcMs?: number; endUtcMs?: number; name?: string; unit?: 'km/h'; label?: string };
+        if (!b.projectId || !Number.isFinite(b.startUtcMs) || !Number.isFinite(b.endUtcMs) || b.endUtcMs! <= b.startUtcMs! || b.endUtcMs! - b.startUtcMs! > 4 * 3600_000) return this.send(res, 400, { error: 'projectId, startUtcMs < endUtcMs (max. 4 h) erforderlich' });
+        const r = installResolveSpeedTitle(this.engine, b as Required<typeof b>);
+        this.engine.audit('resolve.title', { name: r.name, samples: r.samples });
+        return this.send(res, 201, r);
       }
       if (req.method === 'GET' && url.pathname === '/api/handoffs') {
         return this.send(res, 200, [...this.handoffs.values()].sort((a, b) => b.createdUtcMs - a.createdUtcMs));

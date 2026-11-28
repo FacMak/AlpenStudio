@@ -27,3 +27,4 @@ apps/desktop/dist/
 .smoke-installed/
 .hosttest/
 *.zxp
+.rnd

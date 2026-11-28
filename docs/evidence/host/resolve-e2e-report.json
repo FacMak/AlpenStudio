@@ -1,0 +1,72 @@
+{
+ "startedAt": "2026-11-28T19:12:12",
+ "steps": [
+  {
+   "name": "Telemyra renders ProRes 4444 overlay",
+   "ok": true,
+   "path": "C:\\Users\\43681\\Videos\\Telemyra\\Host-Test_widget-alpha_2026-11-28T18-12-12.mov"
+  },
+  {
+   "name": "connected to Resolve",
+   "ok": true,
+   "product": "DaVinci Resolve Studio",
+   "version": "21.1.1.10"
+  },
+  {
+   "name": "throwaway project created",
+   "ok": true,
+   "project": "TelemyraE2E_20261128_191214",
+   "previous": null
+  },
+  {
+   "name": "overlay imported, alpha recognised",
+   "ok": true,
+   "codec": "Apple ProRes 4444",
+   "alphaMode": "Straight",
+   "resolution": "1920x1080",
+   "fps": 30.0,
+   "frames": "120"
+  },
+  {
+   "name": "background on V1, overlay on V2 at frame 0",
+   "ok": true,
+   "v1Start": 108000,
+   "v2Start": 108000,
+   "timelineStart": 108000
+  },
+  {
+   "name": "Telemyra Fusion title on its own track V3 at frame 0",
+   "ok": true,
+   "title": "Telemyra Speed E2E",
+   "titleStart": 108000,
+   "tracks": {
+    "1": [
+     "GX010301.MP4"
+    ],
+    "2": [
+     "Host-Test_widget-alpha_2026-11-28T18-12-12.mov"
+    ],
+    "3": [
+     "Telemyra Speed E2E"
+    ]
+   }
+  },
+  {
+   "name": "timeline rendered by Resolve",
+   "ok": true,
+   "status": {
+    "JobStatus": "Complete",
+    "CompletionPercentage": 100
+   },
+   "file": "F:\\Telemyra\\.hosttest\\evidence\\resolve-e2e-render.mp4"
+  },
+  {
+   "name": "throwaway project deleted",
+   "ok": true,
+   "project": "TelemyraE2E_20261128_191214",
+   "reloaded": null,
+   "remaining": []
+  }
+ ],
+ "ok": true
+}

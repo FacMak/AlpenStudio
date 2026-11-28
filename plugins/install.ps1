@@ -25,9 +25,20 @@ if ($Target -in 'all', 'aftereffects') {
   Remove-Dir $cep
   if (-not $Uninstall) {
     New-Item -ItemType Directory -Force $cep | Out-Null
-    Copy-Item (Join-Path $src 'aftereffects\com.telemyra.panel\*') $cep -Recurse -Force
-    foreach ($v in 11, 12) { & reg.exe add "HKCU\Software\Adobe\CSXS.$v" /v PlayerDebugMode /t REG_SZ /d 1 /f | Out-Null }
-    $done += "After Effects: Panel installiert ($cep), PlayerDebugMode=1 (CSXS.11/12)"
+    $zxp = Join-Path $src 'aftereffects\com.telemyra.panel.zxp'
+    if (Test-Path $zxp) {
+      # signed build: unpack the ZXP (zip incl. META-INF signature) – no CEP debug mode needed
+      $zip = Join-Path $env:TEMP ("telemyra-panel-" + [guid]::NewGuid() + '.zip')
+      Copy-Item $zxp $zip
+      Expand-Archive -Path $zip -DestinationPath $cep -Force
+      Remove-Item $zip -Force
+      foreach ($v in 11, 12) { & reg.exe delete "HKCU\Software\Adobe\CSXS.$v" /v PlayerDebugMode /f 2>$null | Out-Null }
+      $done += "After Effects: signiertes Panel installiert ($cep), PlayerDebugMode entfernt (Originalzustand)"
+    } else {
+      Copy-Item (Join-Path $src 'aftereffects\com.telemyra.panel\*') $cep -Recurse -Force
+      foreach ($v in 11, 12) { & reg.exe add "HKCU\Software\Adobe\CSXS.$v" /v PlayerDebugMode /t REG_SZ /d 1 /f | Out-Null }
+      $done += "After Effects: unsigniertes Entwickler-Panel installiert ($cep), PlayerDebugMode=1 (CSXS.11/12)"
+    }
   } else {
     foreach ($v in 11, 12) { & reg.exe delete "HKCU\Software\Adobe\CSXS.$v" /v PlayerDebugMode /f 2>$null | Out-Null }
     $done += 'After Effects: PlayerDebugMode entfernt'

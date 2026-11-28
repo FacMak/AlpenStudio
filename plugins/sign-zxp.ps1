@@ -2,8 +2,9 @@
   Signs the After Effects CEP panel as a self-signed ZXP (Adobe ZXPSignCmd).
     pwsh -File sign-zxp.ps1 -ZXPSignCmd <path\ZXPSignCmd.exe> [-Out <file.zxp>]
   The self-signed certificate (.p12) and its random password are created once and kept locally in
-  %LOCALAPPDATA%\Telemyra\signing (never committed). Timestamping via DigiCert TSA so the signature
-  stays valid after the certificate expires.
+  %LOCALAPPDATA%\Telemyra\signing (never committed).
+  No RFC-3161 timestamp: ZXPSignCmd 4.1.103 crashes (0xC0000005) with every -tsa server on this system
+  (cf. Adobe CEP-Resources KnownIssue2024). The self-signed certificate is valid for 10 years; re-sign before.
 #>
 param(
   [Parameter(Mandatory)] [string] $ZXPSignCmd,
@@ -26,7 +27,10 @@ $stage = Join-Path $env:TEMP ("telemyra-zxp-" + [guid]::NewGuid())
 Copy-Item (Join-Path $PSScriptRoot 'aftereffects\com.telemyra.panel') $stage -Recurse
 Get-ChildItem $stage -Force -Filter '.debug' | Remove-Item -Force
 if (Test-Path $Out) { Remove-Item $Out -Force }
-& $ZXPSignCmd -sign $stage $Out $p12 $pw -tsa http://timestamp.digicert.com | Out-Host
+Push-Location $env:TEMP   # ZXPSignCmd writes an OpenSSL .rnd seed file into the working directory
+& $ZXPSignCmd -sign $stage $Out $p12 $pw | Out-Host
+if ($LASTEXITCODE -ne 0) { Pop-Location; throw "ZXP signing failed ($LASTEXITCODE)" }
 & $ZXPSignCmd -verify $Out -certinfo | Out-Host
+Pop-Location
 Remove-Item $stage -Recurse -Force
 Write-Output $Out

@@ -100,6 +100,7 @@ export const app = {
   aiWidget: (prompt: string, image?: string) => T().app('ai.generateWidget', prompt, image) as Promise<{ definition: WidgetDefinition; model: string; ms: number }>,
   widgetPreview: (projectId: string, defs: WidgetDefinition[], W: number, H: number, tUtcMs: number, tSec: number) => T().app('widgets.preview', projectId, defs, W, H, tUtcMs, tSec) as Promise<string>,
   importTemplate: (projectId: string, file: string) => T().app('widgets.importTemplate', projectId, file) as Promise<{ source: string; format: string; widgets: { name: string }[]; mapped: string[]; approximated: string[]; notImported: string[]; created: string[] }>,
+  installResolveTitle: (o: { projectId: string; startUtcMs: number; endUtcMs: number; name?: string }) => T().app('resolve.installTitle', o) as Promise<{ file: string; name: string; samples: number; missing: number }>,
   scriptExample: () => T().app('widgets.scriptExample') as Promise<string>,
   widgetValidate: (d: unknown) => T().app('widgets.validate', d) as Promise<{ ok: boolean; errors?: string[] }>,
   widgetPresets: () => T().app('widgets.presets') as Promise<{ name: string; type: string; definition: WidgetDefinition }[]>,

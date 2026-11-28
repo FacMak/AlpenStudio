@@ -21,7 +21,7 @@ let resolveObj = null;
 
 function readToken() { return appSettings().bridgeToken || ''; }
 async function api(method, p, body) {
-  const r = await fetch(bridgeUrl() + p, { method, headers: { 'content-type': 'application/json', 'x-telemyra-token': readToken() },
+  const r = await fetch(bridgeUrl() + p, { method, headers: { 'content-type': 'application/json', 'x-telemyra-token': readToken(), 'x-telemyra-client': 'resolve-workflow' },
     body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${j.error || ''}`);
