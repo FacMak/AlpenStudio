@@ -30,7 +30,8 @@
     "vite": "^8.3.8"
   },
   "dependencies": {
-    "@napi-rs/canvas": "^1.2.1"
+    "@napi-rs/canvas": "^1.2.1",
+    "quickjs-emscripten": "^0.32.0"
   },
   "build": {
     "appId": "app.telemyra.desktop",
@@ -45,7 +46,9 @@
       "package.json"
     ],
     "asarUnpack": [
-      "**/node_modules/@napi-rs/**"
+      "**/node_modules/@napi-rs/**",
+      "**/node_modules/@jitl/**",
+      "**/node_modules/quickjs-emscripten*/**"
     ],
     "extraResources": [
       {

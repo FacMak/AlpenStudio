@@ -64,10 +64,10 @@ Export 1080p 16:9 (hFOV 75°) und 9:16 (hFOV 55°) mit NVENC.
 ## 6. Abnahmekriterien
 | Kriterium | Status |
 |---|---|
-| Sphärische Transformation ohne Naht-Riss | **BESTANDEN** (synthetisch, numerisch) |
-| Tracker hält Ziel über ±180°-Naht | **BESTANDEN** (synthetisch) |
-| Verdeckung + Wiederaufnahme | **BESTANDEN** (synthetisch) |
-| Manuelle Korrektur | **BESTANDEN** |
+| Sphärische Transformation ohne Naht-Riss | **TEILWEISE** (korr. 28.11.: nur synthetisch, numerisch) |
+| Tracker hält Ziel über ±180°-Naht | **TEILWEISE** (korr. 28.11.: nur synthetisch) |
+| Verdeckung + Wiederaufnahme | **TEILWEISE** (korr. 28.11.: nur synthetisch) |
+| Manuelle Korrektur | **TEILWEISE** (korr. 28.11.: nur synthetisch) |
 | Gesamt inkl. realer X6-Stitching-Naht | **TEILWEISE** – reale Dateien fehlen |
 
 ## 7. Risiken / Grenzen
@@ -92,3 +92,6 @@ Export 1080p 16:9 (hFOV 75°) und 9:16 (hFOV 55°) mit NVENC.
 
 ## 10. Dateien
 `src/` sphere, quat, remap, remapPool/remapWorker, synth, ffio, tracker, smooth, v360 · `test/core.test.ts` (7 Tests grün) · `scripts/` synth, track, track_opencv.py, bench_reframe, seam_v360, followcam, webgl/ · `results/*.json` · `screens/`.
+
+## Status-Korrektur 28.11.2026 (Haupt-Agent, Folgeauftrag Punkt 1)
+Regel CLAUDE.md §1.1/5: Ein Kriterium ist nur **BESTANDEN**, wenn es mit realen Dateien/Hosts nachgewiesen ist. Rein synthetisch belegte Kriterien stehen auf **TEILWEISE**. Geänderte Zeilen sind mit „(korr. 28.11.)“ markiert; Nachweise siehe `docs/STATUS.md`.

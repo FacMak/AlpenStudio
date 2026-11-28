@@ -47,10 +47,10 @@ Stand 25.11.2026 · Windows 11 Pro 26340 · RTX 3060 · Node 24 · FFmpeg (prore
 ## 6. Abnahmekriterien
 | Kriterium | Status |
 |---|---|
-| Beide Hosts laden das Test-Plugin stabil | **TEILWEISE** – AE-Panel geladen + API-Kommunikation; Resolve OGraf geladen/gerendert, WI-Start manuell offen |
-| Frames aus der gemeinsamen Engine | **BESTANDEN** mit Stub-Engine (ProRes 4444 Straight, Replace-Roundtrip in beiden Hosts) |
+| Beide Hosts laden das Test-Plugin stabil | **TEILWEISE** (korr. 28.11.: AE **echt** – Panel gegen echte App bedient, signiertes ZXP lädt ohne PlayerDebugMode; Resolve **echt** über Scripting-API + Telemyra-Fusion-Titel; Start des Workflow-Integration-Panels in der Resolve-UI weiterhin nur manuell prüfbar) |
+| Frames aus der gemeinsamen Engine | **BESTANDEN** (korr. 28.11.: jetzt mit der echten Telemyra-App in AE 26.5 und Resolve Studio 21.1 nachgewiesen, `docs/evidence/host/`) |
 | Editiergrad dokumentiert | **BESTANDEN** |
-| „In Hauptanwendung bearbeiten“ + Rückgabe | **BESTANDEN** gegen API-Emulation (AE + Resolve-Script) |
+| „In Hauptanwendung bearbeiten“ + Rückgabe | **TEILWEISE** (korr. 28.11.: AE **echt BESTANDEN** gegen echte App inkl. erhaltener Host-Transformation; Resolve-Rückgabe (`ReplaceClip`) nur gegen API-Emulation des PoC) |
 | Dynamic Link AE → Premiere | **NICHT GETESTET** |
 
 ## 7. Empfehlung
@@ -69,3 +69,6 @@ Standard in beiden Hosts: gerendertes Overlay (ProRes 4444 straight) + Handoff/R
 
 ## 8. Offen
 Lauf mit echter App in den Hosts (UI-Klicks), manueller WI-Start, OGraf-Inspector-Test, Premiere-Dynamic-Link, ZXP-Signierung.
+
+## Status-Korrektur 28.11.2026 (Haupt-Agent, Folgeauftrag Punkt 1)
+Regel CLAUDE.md §1.1/5: Ein Kriterium ist nur **BESTANDEN**, wenn es mit realen Dateien/Hosts nachgewiesen ist. Rein synthetisch belegte Kriterien stehen auf **TEILWEISE**. Geänderte Zeilen sind mit „(korr. 28.11.)“ markiert; Nachweise siehe `docs/STATUS.md`.

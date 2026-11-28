@@ -85,3 +85,14 @@ test('Slopes CSV heuristics: shuffled columns, ISO time, unknown text column', (
   assert.ok(s.raw.some((r) => r.path === 'raw.csv/4'));
   assert.equal(parseSlopesTime('2026-02-14 09:30:00 +0100'), Date.UTC(2026, 1, 14, 8, 30));
 });
+
+test('GPX <fix>none</fix> marks positions invalid (rule 9)', async () => {
+  const { parseGpx } = await import('../../src/telemetry/parsers/gpx.ts');
+  const { getStream } = await import('../../src/telemetry/model.ts');
+  const xml = `<?xml version="1.0"?><gpx version="1.1" creator="t" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>
+    <trkpt lat="47.39" lon="12.64"><ele>1000</ele><time>2026-01-17T08:00:00Z</time><fix>none</fix></trkpt>
+    <trkpt lat="47.391" lon="12.641"><ele>1001</ele><time>2026-01-17T08:00:01Z</time><fix>3d</fix></trkpt>
+  </trkseg></trk></gpx>`;
+  const pos = getStream(parseGpx(xml), 'position')!;
+  assert.deepEqual(Array.from(pos.quality), [4, 0]);
+});

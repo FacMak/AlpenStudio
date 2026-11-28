@@ -71,7 +71,7 @@ Real: `GX010257.MP4` (HEVC 8-bit 4K 119,88, yuvj420p/pc, 99 Mbit/s), nur gelesen
 |---|---|
 | Reproduzierbare Frame-Zeiten/VRAM dokumentiert | **BESTANDEN** |
 | Proxy-Vorschau flüssig | **TEILWEISE** (Decode-Reserve belegt, UI-Wiedergabe offen) |
-| Alpha in AE/Resolve erkannt | **TEILWEISE** (FFmpeg-Roundtrip bestanden, Host-Test manuell offen) |
+| Alpha in AE/Resolve erkannt | **BESTANDEN** (korr. 28.11.: echt – AE 26.5 `hasAlpha=true`/straight, Resolve Studio 21.1 „Alpha mode: Straight“; `docs/evidence/host/ae-e2e-report.json`, `resolve-e2e-report.json`) |
 | HW-Decode/-Encode 4K60/120/8K/10-bit | BESTANDEN (mit Grenzen) |
 | DNxHR 444 Alpha | GESCHEITERT (technisch unmöglich → ProRes 4444/PNG) |
 | KI-Ressourcenfreigabe | BESTANDEN (Prototyp, reales Modell) |
@@ -88,3 +88,6 @@ Real: `GX010257.MP4` (HEVC 8-bit 4K 119,88, yuvj420p/pc, 99 Mbit/s), nur gelesen
 
 ## 8. Offene Tests
 Echter HERO13-10-bit-Clip, X6-8K-Export, USB-SSD, manueller AE-Test (Pref aktivieren), Resolve-Check (External Scripting = Local), Electron-Proxy-Wiedergabe.
+
+## Status-Korrektur 28.11.2026 (Haupt-Agent, Folgeauftrag Punkt 1)
+Regel CLAUDE.md §1.1/5: Ein Kriterium ist nur **BESTANDEN**, wenn es mit realen Dateien/Hosts nachgewiesen ist. Rein synthetisch belegte Kriterien stehen auf **TEILWEISE**. Geänderte Zeilen sind mit „(korr. 28.11.)“ markiert; Nachweise siehe `docs/STATUS.md`.

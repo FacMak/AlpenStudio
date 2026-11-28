@@ -55,7 +55,7 @@ stdio + Streamable HTTP nur 127.0.0.1 (DNS-Rebinding-Schutz, Token, 4-MB-Body-Li
 ## Abnahmekriterien
 | Kriterium | Status |
 |---|---|
-| Widgets skalieren 16:9 ↔ 9:16, FPS-unabhängig | **BESTANDEN** |
+| Widgets skalieren 16:9 ↔ 9:16, FPS-unabhängig | **TEILWEISE** (korr. 28.11.: Renderer/Skalierung nachgewiesen, Telemetrie nur synthetisch) |
 | Lokale KI offline im VRAM-Budget + Pause bei Render | **BESTANDEN** |
 | MCP-Client liest Status, legt/ändert Widget validiert | **BESTANDEN** |
 | Import realer TO-/AE-Vorlage | **TEILWEISE** (Parameter/Platzierung, nicht Optik) |
@@ -71,3 +71,6 @@ stdio + Streamable HTTP nur 127.0.0.1 (DNS-Rebinding-Schutz, Token, 4-MB-Body-Li
 
 ## Dateien
 `src/widget/*` · `src/sandbox/{displaylist,sandbox,runner}.ts` · `src/templates/{rifx,aep,toptrn}.ts` · `src/ai/{generate,pause}.ts` · `src/mcp/{store,server,main}.ts` · `scripts/*` · `test/*`.
+
+## Status-Korrektur 28.11.2026 (Haupt-Agent, Folgeauftrag Punkt 1)
+Regel CLAUDE.md §1.1/5: Ein Kriterium ist nur **BESTANDEN**, wenn es mit realen Dateien/Hosts nachgewiesen ist. Rein synthetisch belegte Kriterien stehen auf **TEILWEISE**. Geänderte Zeilen sind mit „(korr. 28.11.)“ markiert; Nachweise siehe `docs/STATUS.md`.

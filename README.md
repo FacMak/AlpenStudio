@@ -2,7 +2,7 @@
 
 Actioncam-Medien-, Telemetrie- und Produktionsplattform für GoPro HERO13, Insta360 X6, Garmin Fenix 8 und Slopes – mit portabler Bibliothek, Telemetrie-Sync, linearer Clip-Montage, Widgets, lokaler KI, 3D-Skikarten, 360°-Reframing, MCP-Schnittstelle und Integrationen für After Effects und DaVinci Resolve Studio.
 
-Spezifikation: [`CLAUDE.md`](CLAUDE.md) · Architekturentscheidungen: [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
+Spezifikation: [`CLAUDE.md`](CLAUDE.md) · **Status-Matrix: [`docs/STATUS.md`](docs/STATUS.md)** · Entscheidungen: [`docs/DECISIONS_SUMMARY.md`](docs/DECISIONS_SUMMARY.md) (Kurz) / [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Klick-Checkliste Hosts: [`docs/HOST_CHECKLIST.md`](docs/HOST_CHECKLIST.md) · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
 
 ## Starten
 
@@ -14,7 +14,7 @@ Spezifikation: [`CLAUDE.md`](CLAUDE.md) · Architekturentscheidungen: [`docs/ARC
 cd F:\Telemyra
 npm install                      # einmalig
 npm run start                    # baut und startet die App
-npm test                         # Engine-Tests (67)
+npm test                         # Engine-Tests (77)
 npm run dist                     # Windows-Installer nach apps\desktop\release\
 ```
 
@@ -43,14 +43,21 @@ Telemyra muss laufen (lokale Bridge auf `127.0.0.1:47831`, Token wird automatisc
 **After Effects 2026:** AE starten → **Fenster → Erweiterungen → Telemyra**.
 - „Overlay rendern & importieren“: Projekt + Widgets wählen → Telemyra rendert ProRes 4444 (Alpha) passend zu Comp-Größe/-Framerate und legt die Ebene in die aktive Comp.
 - Ebene markieren → „In Telemyra bearbeiten“ → in Telemyra unter **Widgets & KI → „Rendern & zurückgeben“** → AE ersetzt das Footage (Position/Effekte bleiben).
-- Hinweis: Das Panel ist unsigniert; der Installer setzt dafür `PlayerDebugMode=1` (HKCU, CSXS.11/12).
+- Das Panel wird als **selbstsigniertes ZXP** installiert – kein CEP-Debug-Modus nötig (`PlayerDebugMode` bleibt unverändert). Neu signieren: `plugins\sign-zxp.ps1 -ZXPSignCmd "$env:LOCALAPPDATA\Telemyra\signing\ZXPSignCmd.exe"` (Adobe ZXPSignCmd 4.1.103; das selbstsignierte Zertifikat liegt lokal im selben Ordner und wird nie committet).
 
 **DaVinci Resolve Studio 21:** Resolve starten → **Arbeitsbereich → Workflow Integrations → Telemyra**.
 - Overlay rendern → wird in den Media Pool importiert und an die Timeline angehängt; Handoff → `ReplaceClip`.
-- Zusätzlich: Edit-Seite → **Effects → Titles → Telemyra → „Telemyra Speed“** (OGraf-Titel, Parameter direkt im Inspector).
+- **Telemyra-Titel:** In Telemyra unter *Widgets & KI* → „Als Resolve-Titel installieren“ → nach Resolve-Neustart Edit-Seite → **Effects → Titles → Telemyra → „Telemyra Speed …“** (Geschwindigkeit eingebettet; Schrift/Farbe/Position im Inspector editierbar). Zusätzlich der OGraf-Titel „Telemyra Speed (PoC)“.
 - Ein offener modaler Resolve-Dialog (z. B. Update-Hinweis) blockiert die Scripting-API – vorher schließen.
 
 **Editiergrad (ehrlich):** Im Schnittprogramm ist ein Widget ein gerenderter Overlay-Clip (Transform/Timing/Effekte editierbar). Der Inhalt wird in Telemyra geändert und zurückgegeben. Nur der Resolve-OGraf-Titel hat native Parameter.
+
+## Echtdaten-Lauf (nach einem Aufnahmetag)
+Reale Dateien (HERO13-Clips, X6-2:1-Export, Fenix-8-`.fit`, Slopes `.slopes`/KMZ/GPX) nach `poc\sample_data\real\` legen und ausführen:
+```powershell
+npm run echtdaten
+```
+Parser-, Verlustfreiheits-, Fallback- und Sync/Drift-Prüfung; Ergebnis in `docs\evidence\echtdaten\latest.json` und automatisch in `docs\STATUS.md`.
 
 ## MCP (Model Context Protocol)
 - Läuft automatisch mit der App (Einstellungen → MCP; Schreibzugriff standardmäßig **aus**).

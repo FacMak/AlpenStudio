@@ -1,6 +1,6 @@
 # PoC 7 – Import-Center, Duplikaterkennung & lineare Montage – FINDINGS
 
-**Stand:** 2026-11-25 · **Gesamt: BESTANDEN** (synthetisch + 1 reale HERO10-Datei); reale HERO13/X6-Karten ausstehend. *(Vom Sub-Agenten erstellt, vom Haupt-Agenten gespeichert und leicht gekürzt.)*
+**Stand:** 2026-11-25 · **Gesamt: TEILWEISE** (korr. 28.11.; synthetisch + 1 reale HERO10-Datei); reale HERO13/X6-Karten ausstehend. *(Vom Sub-Agenten erstellt, vom Haupt-Agenten gespeichert und leicht gekürzt.)*
 
 ## 1. System, Tools, Testdaten
 - Win 11 Pro 10.0.26340, Ryzen 9 5900X, RTX 3060 12 GB (610.88), Node 24.21, FFmpeg/ffprobe 9.0.2.
@@ -46,10 +46,10 @@ Originale 11/11 SHA-256-identisch und read-only. 4K120-Export ≈ 0,57× Echtzei
 ## 5. Abnahmekriterien
 | Kriterium | Status |
 |---|---|
-| 0 falsch-positive Duplikate bei zeitgleichen Kameras | **BESTANDEN** |
+| 0 falsch-positive Duplikate bei zeitgleichen Kameras | **TEILWEISE** (korr. 28.11.: nur synthetische Multi-Cam-Zwillinge; echte zeitgleiche Kameras fehlen) |
 | Lineare Sequenz bild- und tonsynchron | **BESTANDEN** (≤ 1 ms, Frames exakt, inkl. echtem 4K120) |
 | Quelldateien unverändert | **BESTANDEN** |
-| Copy-first, Fortschritt, Resume, formatierbar erst nach Verifikation | **BESTANDEN** |
+| Copy-first, Fortschritt, Resume, formatierbar erst nach Verifikation | **TEILWEISE** (korr. 28.11.: Copy-first + Verifikation echt mit 2,26-GB-HERO10-Clip; Resume/Abbruch nur synthetisch) |
 | GoPro-Cloud-Vergleich | **TEILWEISE** (nur Recherche) |
 | Reale Karten HERO13 / X6 / Fenix 8 | **AUSSTEHEND** |
 
@@ -64,3 +64,6 @@ HERO13-Karte (Kapitel > 4 GB, LRV/THM, GPS-Fix); zweite zeitgleiche Kamera; X6-K
 
 ## 8. Module
 `src/{ffmpeg,detect,gopro_meta,scanner,dedupe,importer,sequence,montage,avsync,synth}.ts` · `scripts/{make_card,scan_cli,run_import_poc,run_montage_poc,bench_hash,paths}.ts` · `test/{detect,sequence,dedupe,import,montage}.test.ts` (18/18 grün) · `results/*.json`.
+
+## Status-Korrektur 28.11.2026 (Haupt-Agent, Folgeauftrag Punkt 1)
+Regel CLAUDE.md §1.1/5: Ein Kriterium ist nur **BESTANDEN**, wenn es mit realen Dateien/Hosts nachgewiesen ist. Rein synthetisch belegte Kriterien stehen auf **TEILWEISE**. Geänderte Zeilen sind mit „(korr. 28.11.)“ markiert; Nachweise siehe `docs/STATUS.md`.

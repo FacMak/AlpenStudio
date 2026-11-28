@@ -16,6 +16,13 @@ $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
 $done = @()
 
+function Remove-DebugMode {
+  # restore the original state (value absent) without failing when it is already absent
+  foreach ($v in 11, 12) {
+    $k = "HKCU:\Software\Adobe\CSXS.$v"
+    if ((Test-Path $k) -and ($null -ne (Get-ItemProperty $k -ErrorAction SilentlyContinue).PlayerDebugMode)) { Remove-ItemProperty -Path $k -Name PlayerDebugMode }
+  }
+}
 function Remove-Dir($p) { if (Test-Path $p) { Remove-Item $p -Recurse -Force; $script:done += "entfernt: $p" } }
 
 if ($Target -in 'all', 'aftereffects') {
@@ -32,7 +39,7 @@ if ($Target -in 'all', 'aftereffects') {
       Copy-Item $zxp $zip
       Expand-Archive -Path $zip -DestinationPath $cep -Force
       Remove-Item $zip -Force
-      foreach ($v in 11, 12) { & reg.exe delete "HKCU\Software\Adobe\CSXS.$v" /v PlayerDebugMode /f 2>$null | Out-Null }
+      Remove-DebugMode
       $done += "After Effects: signiertes Panel installiert ($cep), PlayerDebugMode entfernt (Originalzustand)"
     } else {
       Copy-Item (Join-Path $src 'aftereffects\com.telemyra.panel\*') $cep -Recurse -Force
@@ -40,7 +47,7 @@ if ($Target -in 'all', 'aftereffects') {
       $done += "After Effects: unsigniertes Entwickler-Panel installiert ($cep), PlayerDebugMode=1 (CSXS.11/12)"
     }
   } else {
-    foreach ($v in 11, 12) { & reg.exe delete "HKCU\Software\Adobe\CSXS.$v" /v PlayerDebugMode /f 2>$null | Out-Null }
+    Remove-DebugMode
     $done += 'After Effects: PlayerDebugMode entfernt'
   }
 }
@@ -51,7 +58,8 @@ if ($Target -in 'all', 'resolve') {
   $wi = Join-Path $wiRoot 'com.telemyra.workflow'
   Remove-Dir $wi
   $og = Join-Path $env:APPDATA 'Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles\Telemyra'
-  Remove-Dir $og
+  # only the shipped OGraf files – user-generated "Telemyra Speed …" titles (.setting) in the same folder stay
+  foreach ($f in 'Telemyra-Speed.js', 'Telemyra-Speed.ograf.json') { $fp = Join-Path $og $f; if (Test-Path $fp) { Remove-Item $fp -Force } }
   if (-not $Uninstall) {
     New-Item -ItemType Directory -Force $wi | Out-Null
     Copy-Item (Join-Path $src 'resolve\com.telemyra.workflow\*') $wi -Recurse -Force

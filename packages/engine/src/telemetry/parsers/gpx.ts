@@ -70,6 +70,8 @@ export function parseGpx(xml: string, fileName = 'track.gpx'): TelemetrySource {
       else if (ln !== 'ele' && ln !== 'time') take(c, path);
     }
     if (!Number.isFinite(r.t)) warnings.push(`point without time at ${path}`);
+    // GPX 1.1: <fix>none</fix> = receiver had no fix → position must not be presented as measured (rule 9)
+    if (r.vals['gps.fix|fix'] === 0) r.q = Q.INVALID;
     rows.push(r);
     return r;
   };

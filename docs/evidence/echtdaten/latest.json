@@ -1,0 +1,93 @@
+{
+ "at": "2026-11-28T18:17:10.979Z",
+ "dropFolder": "poc\\sample_data\\real",
+ "extraPaths": [
+  "D:\\x Ski bearbeitung"
+ ],
+ "files": [
+  {
+   "file": "D:\\x Ski bearbeitung\\GX010257.MP4",
+   "kind": "video",
+   "ok": true,
+   "video": {
+    "w": 3840,
+    "h": 2160,
+    "fps": 119.88011988011988,
+    "codec": "hevc",
+    "projection": "flat",
+    "gpmf": true
+   },
+   "parseMs": 149,
+   "format": "gpmf",
+   "device": "GoPro HERO10 Black H21.01.01.50.00",
+   "streams": 26,
+   "samples": 210923,
+   "positionRateHz": 10,
+   "invalidGpsShare": 1,
+   "hasGps9": false,
+   "rawRecords": 6757,
+   "events": 0,
+   "warnings": [
+    "GPSU used without GPS fix (GPSF<2 in all 182 payloads) – UTC mapping lower confidence"
+   ],
+   "range": [
+    "2024-02-04T13:51:13.132Z",
+    "2024-02-04T13:54:14.947Z"
+   ],
+   "lossless": true,
+   "key": "gpmf"
+  },
+  {
+   "file": "D:\\x Ski bearbeitung\\GX010257_1_GPS5.gpx",
+   "kind": "telemetry",
+   "ok": true,
+   "parseMs": 14,
+   "format": "gpx",
+   "device": "HERO10 Black",
+   "streams": 3,
+   "samples": 4293,
+   "positionRateHz": 10,
+   "invalidGpsShare": 1,
+   "hasGps9": false,
+   "rawRecords": 4,
+   "events": 1,
+   "warnings": [],
+   "range": [
+    "2024-02-04T13:51:12.156Z",
+    "2024-02-04T13:54:14.499Z"
+   ],
+   "lossless": true,
+   "key": "gpx"
+  }
+ ],
+ "days": [
+  {
+   "day": "2024-02-04",
+   "sources": [
+    "gopro: GX010257.MP4",
+    "gpx: GX010257_1_GPS5.gpx"
+   ],
+   "fallback": {
+    "ok": true,
+    "notifications": [
+     "GoPro-Daten (speed) 13:51:13–13:54:15 UTC nicht nutzbar (kein GPS-Fix). Keine Ersatzquelle verfügbar – Werte fehlen."
+    ],
+    "usage": {
+     "none": 0.9999999999999974
+    },
+    "pairs": []
+   },
+   "sync": [
+    {
+     "ref": "GX010257.MP4",
+     "target": "GX010257_1_GPS5.gpx",
+     "ok": false,
+     "offsetMs": null,
+     "driftPpm": 0,
+     "residualRmsMs": null,
+     "corr": null
+    }
+   ]
+  }
+ ]
+}

@@ -52,6 +52,7 @@ Proxys, Thumbnails, Render-Temp liegen in `%LOCALAPPDATA%\Telemyra\cache\<librar
 ## ADR-06 Telemetrie
 Eigene Parser: GoPro GPMF (MP4-Sample-Table, GPS5/GPS9, IMU, alle FourCCs verlustfrei), Garmin FIT (inkl. Developer-Fields, Compressed Timestamps), GPX 1.1, KML/KMZ, GeoJSON, Slopes. Einheitliches Modell (UTC-ms, Qualitätsflags measured/interpolated/estimated/fallback/invalid). Speicherung als `.tlmy` (zstd-Spalten, bitgleich verifiziert); SQLite hält nur Metadaten, Sync-Modelle, Overrides, Hinweise.
 Quellenpriorität „GoPro verwenden“ mit Fallback-Hinweis + Vergleichsdatensatz + Overrides pro Intervall. Drift-Sync: Kreuzkorrelation + robuste lineare Drift (Fehler 43–48 ms über 1,7 h synthetisch) + manuelle Anker/Video-Sync-Editor.
+**Nachtrag 28.11.2026:** GPX-Punkte mit `<fix>none</fix>` werden jetzt als ungültig markiert (vorher als gemessen).
 **Wichtige Realbefunde:** Der vorhandene Clip `GX010257.MP4` stammt von einer HERO10 und hat **keinen GPS-Fix** (GPSF=0, DOP 99,99) – Telemyra markiert diese Positionen als ungültig, während die mitgelieferte Telemetry-Overlay-GPX sie ungeprüft enthält. Kamerauhr/`creation_time` ist Lokalzeit ohne Zeitzone → nie Referenz.
 **Lizenz:** Garmin-FIT-SDK nur als Test-Orakel, nicht ausgeliefert.
 
@@ -76,13 +77,16 @@ Ollama über `http://127.0.0.1:11434` (Client ignoriert `OLLAMA_HOST`, nur Loopb
 
 ## ADR-12 3D-Skikarten
 MapLibre GL JS 6 mit Stil-Builder für 5 Stile (Topo hell/dunkel, Satellit, Schematisch hell/dunkel). Daten: basemap.at (CC BY 4.0), AWS Terrain Tiles (Terrarium), OSM-Pisten/Lifte via Overpass (ODbL; Mirrors + Retry), Wetter Open-Meteo (CC BY 4.0, als „modelliert“). Alle https-Anfragen aus Renderern laufen über einen Allow-List-Tile-Cache, der **im Projekt** liegt (`projects/<id>/maps/snapshot`) → reproduzierbares, offline-fähiges Re-Rendering. Export in verstecktem Offscreen-Fenster mit Determinismus-Profil (kein MSAA, 2× Supersampling, Warm-up, Settle-Schleife; PoC 4: 360/360 Frames bitgleich online/offline). Attribution wird eingebrannt.
-**Risiken:** eingebrannte Raster-Labels stehen bei Drehung schräg/kopf; basemap.at nur Österreich; Lizenz-Terms noch nicht online gegengeprüft.
+**Nachtrag 28.11.2026:** Topo-Stile nutzen jetzt beschriftungsfreie Vektordaten (OpenFreeMap) plus eigene, immer aufrechte Label-Ebene (Nachweis `docs/evidence/map-labels/`).
+**Risiken:** basemap.at nur Österreich; Lizenz-Terms noch nicht online gegengeprüft.
 
 ## ADR-13 360° / Insta360 X6
 Import des 2:1-Exports aus Insta360 Studio (kein `.insv`-Rohformat). Gleiche Projektionskonvention in Shader, Tracker und FFmpeg v360 (`reset_rot=1`, absolute Kommandos). Vorschau WebGL2 (nahtlos über ±180°), Tracking mit eigenem NCC+Kalman-Tracker auf Analyseauflösung (synthetisch: 0,33° mittlerer Fehler, Wiederaufnahme nach Verdeckung, Korrektur-Keyframes), Follow-Cam One-Euro/Feder, Export 16:9 und 9:16.
 **Offen:** reale X6-Stitching-Naht, Skalenwechsel des Ziels.
 
 ## ADR-14 Host-Integration
+*Nachtrag 28.11.2026:* AE-Panel jetzt als selbstsigniertes ZXP ohne `PlayerDebugMode` (in AE 26.5 nachgewiesen). Resolve: zusätzlich ein Telemyra-**Fusion-Titel** (Text+-Vorlage mit eingebetteter Telemetrie, per Script/Effektbibliothek einfügbar, im Inspector editierbar) – in Resolve Studio 21.1 per Scripting eingefügt und gerendert. Beide Hosts end-to-end gegen die echte App getestet (`docs/evidence/host/`).
+
 Ehrlicher Editiergrad (Regel 8): In AE/Resolve ist das Widget ein **gerenderter Overlay-Clip** (Transform/Timing/Effekte im Host editierbar), der Inhalt wird über „In Telemyra bearbeiten“ → Handoff → Re-Render → `replace`/`ReplaceClip` geändert. Zusätzlich Resolve-OGraf-Titel mit nativen Inspector-Parametern. AE-C++-Effekt und Premiere-Dynamic-Link nicht umgesetzt. CEP ist Legacy, aber in AE 26.5 funktionsfähig; unsigniert → `PlayerDebugMode=1` (HKCU).
 
 ## ADR-15 Import
