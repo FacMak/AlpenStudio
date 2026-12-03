@@ -16,7 +16,7 @@ import path from 'node:path';
 import { uuidv7 } from './ids.ts';
 
 export interface LockInfo {
-  format: 'telemyra-lock';
+  format: 'alpenstudio-lock';
   version: 1;
   lockId: string;
   libraryId: string;
@@ -77,7 +77,8 @@ export function readLock(libraryRoot: string): LockInfo | null | 'corrupt' {
   }
   try {
     const j = JSON.parse(raw) as LockInfo;
-    if (j.format !== 'telemyra-lock' || typeof j.hostname !== 'string') return 'corrupt';
+    // 'telemyra-lock': Locks von Versionen vor der Umbenennung (03.12.2026)
+    if ((j.format !== 'alpenstudio-lock' && (j.format as string) !== 'telemyra-lock') || typeof j.hostname !== 'string') return 'corrupt';
     return j;
   } catch {
     return 'corrupt'; // e.g. truncated by an unclean disconnect while being rewritten
@@ -177,7 +178,7 @@ export function acquireLock(libraryRoot: string, libraryId: string, opts: LockOp
   fs.mkdirSync(dir, { recursive: true });
   const now = new Date().toISOString();
   const info: LockInfo = {
-    format: 'telemyra-lock',
+    format: 'alpenstudio-lock',
     version: 1,
     lockId: uuidv7(),
     libraryId,

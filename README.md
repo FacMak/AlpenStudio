@@ -1,20 +1,100 @@
-# Telemyra
+# AlpenStudio
 
 Actioncam-Medien-, Telemetrie- und Produktionsplattform für GoPro HERO13, Insta360 X6, Garmin Fenix 8 und Slopes – mit portabler Bibliothek, Telemetrie-Sync, linearer Clip-Montage, Widgets, lokaler KI, 3D-Skikarten, 360°-Reframing, MCP-Schnittstelle und Integrationen für After Effects und DaVinci Resolve Studio.
 
 Spezifikation: [`CLAUDE.md`](CLAUDE.md) · **Status-Matrix: [`docs/STATUS.md`](docs/STATUS.md)** · Entscheidungen: [`docs/DECISIONS_SUMMARY.md`](docs/DECISIONS_SUMMARY.md) (Kurz) / [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Klick-Checkliste Hosts: [`docs/HOST_CHECKLIST.md`](docs/HOST_CHECKLIST.md) · **Weiterarbeiten auf anderem Rechner/Mac: [`docs/HANDOFF.md`](docs/HANDOFF.md)** · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
 
+## Weitermachen (Stand 03.12.2026)
+
+### 0. Umbenennung Telemyra → AlpenStudio (einmalig, am Windows-PC)
+Das Projekt hieß bis 03.12.2026 **Telemyra**. Bestehende Bibliotheken, Einstellungen (Bridge-Token, letzte Bibliothek,
+MCP), das ZXP-Zertifikat und alte Plugins werden weiter erkannt bzw. übernommen. Einmal zu tun:
+```powershell
+# 1. Ordner + Git-Adresse (nach dem Umbenennen des GitHub-Repos)
+cd F:\
+ren Telemyra AlpenStudio
+cd F:\AlpenStudio
+git remote set-url origin https://github.com/FacMak/AlpenStudio.git
+git pull
+npm ci
+# 2. Alte App deinstallieren: Windows-Einstellungen → Apps → „Telemyra“ → Deinstallieren
+# 3. Neue App bauen und installieren
+npm run dist
+& "apps\desktop\release\AlpenStudio Setup 0.1.0.exe"
+# 4. Plugins neu installieren (AE und Resolve vorher schließen; entfernt die alten Telemyra-Plugins)
+powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\plugins\install.ps1" -Target all
+# 5. MCP in Claude Code neu eintragen
+claude mcp remove telemyra
+claude mcp add alpenstudio -- "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\alpenstudio-mcp.cmd"
+```
+- Der lokale Cache liegt jetzt unter `%LOCALAPPDATA%\AlpenStudio\cache` und wird neu aufgebaut. Der alte Ordner
+  `%LOCALAPPDATA%\Telemyra` kann danach gelöscht werden (Zertifikat und `ZXPSignCmd.exe` werden beim nächsten
+  `sign-zxp.ps1` automatisch übernommen).
+- Selbst erzeugte Resolve-Titel „Telemyra Speed …“ bleiben unter *Titles → Telemyra* und funktionieren weiter.
+- Bewusst **nicht** umbenannt: `poc/` (Phase-0-Prototypen) und `docs/evidence/` (aufgezeichnete Nachweise). Dort steht
+  weiter „Telemyra“, damit die Nachweise unverändert bleiben.
+- Am Mac genügt: neu klonen (Abschnitt 1) oder im alten Ordner `git remote set-url` wie oben.
+
+### 1. Auf dem Mac einrichten (einmalig)
+```bash
+git clone https://github.com/FacMak/AlpenStudio.git && cd AlpenStudio   # oder im vorhandenen Ordner: git pull
+git switch alpenmesh-studio      # bis der Branch in main gemergt ist (enthält auch diese Anleitung)
+brew install node@24 ffmpeg go arduino-cli
+npm ci
+npm test && npm run typecheck    # 80 Engine-Tests (5 davon ohne Testmedien übersprungen), sollen auch am Mac grün sein
+npm run start                    # Electron-App (am Mac noch mit Windows-Annahmen, siehe docs/HANDOFF.md §4)
+```
+Dann im Repo-Ordner `claude` starten. Claude Code liest `CLAUDE.md` (Spezifikation + Regeln) selbst. Kurze Aufträge reichen,
+die Regeln müssen nicht mitgeschickt werden. Der erste Satz einer neuen Sitzung:
+> Lies docs/HANDOFF.md und docs/STATUS.md und sag mir, was als Nächstes dran ist.
+
+### 2. Was bei AlpenStudio als Nächstes dran ist (Reihenfolge laut `docs/HANDOFF.md` §5)
+| # | Aufgabe | Wo | Was du tun musst |
+|---|---|---|---|
+| 1 | **Echte Daten testen:** HERO13-Clip (GPS9), Insta360-X6-2:1-Export, Fenix-8-`.fit`, Slopes `.slopes` + KMZ (Slopes ist das größte Formatrisiko) | beide Rechner | Dateien nach `poc/sample_data/real/` legen, dann `npm run echtdaten` (trägt das Ergebnis selbst in `docs/STATUS.md` ein) |
+| 2 | **Klick-Test Resolve-Panel + OGraf-Titel** | nur Windows-PC (Resolve Studio) | Liste `docs/HOST_CHECKLIST.md` abarbeiten |
+| 3 | **Externe SSD:** echtes Abziehen, „Für anderen Rechner vorbereiten“, dieselbe Bibliothek am Mac öffnen | Windows → Mac | SSD am PC vorbereiten, am Mac öffnen, Ergebnis Claude Code sagen |
+| 4 | Funktionen, die nur im PoC belegt sind, in der App nachweisen: X6-Reframing-Export, Alpha-Kartenexport, Kamerafahrt, KI Text→Widget | Windows-PC | Claude Code: „Arbeite Punkt 4 aus HANDOFF ab“ |
+| 5 | Noch nicht umgesetzt: perspektivische 360°-Overlays, Premiere Dynamic Link | – | erst entscheiden, ob gewünscht |
+| 6 | **Sicherheit:** Ollama hört auf `0.0.0.0` (im LAN erreichbar) | Windows-PC | `OLLAMA_HOST` auf `127.0.0.1` stellen |
+
+**macOS-Version von AlpenStudio** (Phase 7): Laut Spezifikation erst nach stabiler Windows-Version. Was dafür fehlt, steht in
+`docs/HANDOFF.md` §4: VideoToolbox statt NVENC, Mac-Paket, Plugin-Installer für macOS, Pfade in der UI. Wenn du sie vorziehen
+willst, sag es Claude Code ausdrücklich. Das ist eine Grundsatzentscheidung (Regel 1).
+
+### 3. AlpenMesh Studio (eigenes Teilprojekt im Ordner `AlpenMesh Studio/`)
+Firmware für den Skihelm-MP3-Player AlpenMesh Light 2 und das PC-Programm dazu. Unabhängig vom AlpenStudio-Code, mit eigener
+`AlpenMesh Studio/CLAUDE.md`, Stand in `AlpenMesh Studio/docs/STATUS.md`.
+```bash
+cd "AlpenMesh Studio"
+firmware/build.sh                         # Firmware 2.0.2 bauen (--flash: aufs Gerät, + und − 3 s halten)
+app/build_all.sh                          # App für Mac + Windows nach dist/
+open "dist/mac_arm64/AlpenMesh Studio.app"
+test/run_tests.sh                         # alle Tests ohne Hardware
+```
+Nächste Schritte dort: Mac-App zum ersten Mal mit dem Gerät starten, Firmware 2.0.2 aufspielen (über die App: Gerät →
+Firmware aktualisieren), danach die offenen Punkte in `AlpenMesh Studio/docs/STATUS.md`. Am besten Claude Code direkt in
+diesem Ordner starten: `cd "AlpenMesh Studio" && claude`.
+
+### 4. Branch und Abgleich zwischen den Rechnern
+- `alpenmesh-studio` enthält alles aus `main` plus AlpenMesh Studio und diese Anleitung. Zusammenführen: Claude Code sagen
+  „merge alpenmesh-studio in main und push“, danach wieder auf `main` arbeiten.
+- Vor jedem Rechnerwechsel: am alten Rechner committen und pushen, am neuen `git pull`. Testmedien, Zertifikate und Installer
+  sind absichtlich nicht im Repo (`docs/HANDOFF.md` §3).
+- Ergebnisse, die nur am Windows-PC prüfbar sind (AE, Resolve, NVENC, Installer), trägt Claude Code am Mac als „nicht geprüft“
+  ein, bis du sie meldest.
+
 ## Starten
 
-**Installiert (empfohlen):** Startmenü oder Desktop → **Telemyra**
-(Installationsort: `%LOCALAPPDATA%\Programs\Telemyra\Telemyra.exe`; neu installieren mit `apps\desktop\release\Telemyra Setup 0.1.0.exe`, per Benutzer, keine Adminrechte).
+**Installiert (empfohlen):** Startmenü oder Desktop → **AlpenStudio**
+(Installationsort: `%LOCALAPPDATA%\Programs\AlpenStudio\AlpenStudio.exe`; neu installieren mit `apps\desktop\release\AlpenStudio Setup 0.1.0.exe`, per Benutzer, keine Adminrechte).
 
 **Aus dem Quellcode:**
 ```powershell
-cd F:\Telemyra
+cd F:\AlpenStudio                # bis 03.12.2026: F:\Telemyra (siehe Abschnitt 0)
 npm install                      # einmalig
 npm run start                    # baut und startet die App
-npm test                         # Engine-Tests (77)
+npm test                         # Engine-Tests (80)
 npm run dist                     # Windows-Installer nach apps\desktop\release\
 ```
 
@@ -32,25 +112,25 @@ Voraussetzungen: Windows 10/11 x64, **FFmpeg/ffprobe im PATH** (z. B. `winget in
 9. **Für anderen Rechner vorbereiten** (Übersicht) → prüft, konsolidiert und gibt die Bibliothek zum Auswerfen frei.
 
 ## Plugins in After Effects & DaVinci Resolve aktivieren
-Installation: Telemyra → **Einstellungen → Schnittprogramm-Integrationen → „… installieren“**
+Installation: AlpenStudio → **Einstellungen → Schnittprogramm-Integrationen → „… installieren“**
 oder manuell (AE/Resolve vorher schließen):
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\Telemyra\resources\plugins\install.ps1" -Target all
+powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\plugins\install.ps1" -Target all
 # Entfernen: ... install.ps1 -Target all -Uninstall
 ```
-Telemyra muss laufen (lokale Bridge auf `127.0.0.1:47831`, Token wird automatisch gelesen) und eine Bibliothek geöffnet sein.
+AlpenStudio muss laufen (lokale Bridge auf `127.0.0.1:47831`, Token wird automatisch gelesen) und eine Bibliothek geöffnet sein.
 
-**After Effects 2026:** AE starten → **Fenster → Erweiterungen → Telemyra**.
-- „Overlay rendern & importieren“: Projekt + Widgets wählen → Telemyra rendert ProRes 4444 (Alpha) passend zu Comp-Größe/-Framerate und legt die Ebene in die aktive Comp.
-- Ebene markieren → „In Telemyra bearbeiten“ → in Telemyra unter **Widgets & KI → „Rendern & zurückgeben“** → AE ersetzt das Footage (Position/Effekte bleiben).
-- Das Panel wird als **selbstsigniertes ZXP** installiert – kein CEP-Debug-Modus nötig (`PlayerDebugMode` bleibt unverändert). Neu signieren: `plugins\sign-zxp.ps1 -ZXPSignCmd "$env:LOCALAPPDATA\Telemyra\signing\ZXPSignCmd.exe"` (Adobe ZXPSignCmd 4.1.103; das selbstsignierte Zertifikat liegt lokal im selben Ordner und wird nie committet).
+**After Effects 2026:** AE starten → **Fenster → Erweiterungen → AlpenStudio**.
+- „Overlay rendern & importieren“: Projekt + Widgets wählen → AlpenStudio rendert ProRes 4444 (Alpha) passend zu Comp-Größe/-Framerate und legt die Ebene in die aktive Comp.
+- Ebene markieren → „In AlpenStudio bearbeiten“ → in AlpenStudio unter **Widgets & KI → „Rendern & zurückgeben“** → AE ersetzt das Footage (Position/Effekte bleiben).
+- Das Panel wird als **selbstsigniertes ZXP** installiert – kein CEP-Debug-Modus nötig (`PlayerDebugMode` bleibt unverändert). Neu signieren: `plugins\sign-zxp.ps1 -ZXPSignCmd "$env:LOCALAPPDATA\AlpenStudio\signing\ZXPSignCmd.exe"` (Adobe ZXPSignCmd 4.1.103; das selbstsignierte Zertifikat liegt lokal im selben Ordner und wird nie committet).
 
-**DaVinci Resolve Studio 21:** Resolve starten → **Arbeitsbereich → Workflow Integrations → Telemyra**.
+**DaVinci Resolve Studio 21:** Resolve starten → **Arbeitsbereich → Workflow Integrations → AlpenStudio**.
 - Overlay rendern → wird in den Media Pool importiert und an die Timeline angehängt; Handoff → `ReplaceClip`.
-- **Telemyra-Titel:** In Telemyra unter *Widgets & KI* → „Als Resolve-Titel installieren“ → nach Resolve-Neustart Edit-Seite → **Effects → Titles → Telemyra → „Telemyra Speed …“** (Geschwindigkeit eingebettet; Schrift/Farbe/Position im Inspector editierbar). Zusätzlich der OGraf-Titel „Telemyra Speed (PoC)“.
+- **AlpenStudio-Titel:** In AlpenStudio unter *Widgets & KI* → „Als Resolve-Titel installieren“ → nach Resolve-Neustart Edit-Seite → **Effects → Titles → AlpenStudio → „AlpenStudio Speed …“** (Geschwindigkeit eingebettet; Schrift/Farbe/Position im Inspector editierbar). Zusätzlich der OGraf-Titel „AlpenStudio Speed (PoC)“.
 - Ein offener modaler Resolve-Dialog (z. B. Update-Hinweis) blockiert die Scripting-API – vorher schließen.
 
-**Editiergrad (ehrlich):** Im Schnittprogramm ist ein Widget ein gerenderter Overlay-Clip (Transform/Timing/Effekte editierbar). Der Inhalt wird in Telemyra geändert und zurückgegeben. Nur der Resolve-OGraf-Titel hat native Parameter.
+**Editiergrad (ehrlich):** Im Schnittprogramm ist ein Widget ein gerenderter Overlay-Clip (Transform/Timing/Effekte editierbar). Der Inhalt wird in AlpenStudio geändert und zurückgegeben. Nur der Resolve-OGraf-Titel hat native Parameter.
 
 ## Echtdaten-Lauf (nach einem Aufnahmetag)
 Reale Dateien (HERO13-Clips, X6-2:1-Export, Fenix-8-`.fit`, Slopes `.slopes`/KMZ/GPX) nach `poc\sample_data\real\` legen und ausführen:
@@ -63,10 +143,10 @@ Parser-, Verlustfreiheits-, Fallback- und Sync/Drift-Prüfung; Ergebnis in `docs
 - Läuft automatisch mit der App (Einstellungen → MCP; Schreibzugriff standardmäßig **aus**).
 - Claude Code einbinden:
   ```powershell
-  claude mcp add telemyra -- "$env:LOCALAPPDATA\Programs\Telemyra\resources\telemyra-mcp.cmd"
+  claude mcp add alpenstudio -- "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\alpenstudio-mcp.cmd"
   ```
   Der Launcher leitet an die laufende App weiter (ein Schreiber pro Bibliothek) oder öffnet ohne App die zuletzt genutzte Bibliothek nur lesend.
-- Tools: `library_status`, `list_media`, `list_skidays`, `list_projects`, `get_project_status`, `list_telemetry_sources`, `get_track`, `get_metric_summary`, `list_runs`, `list_sequences`, `list_widgets`, `list_render_jobs`, `get_widget_schema` (lesen) · `create_skiday`, `create_project`, `add_media_to_project`, `set_telemetry_preference`, `estimate_sync`, `set_sync_offset`, `detect_runs`, `create_sequence`, `create_widget`, `update_widget`, `configure_map_scene` (schreiben) · `queue_render` (erfordert `confirm=true`). Ressourcen: `telemyra://library/status`, `telemyra://projects`, `telemyra://widgets/schema`.
+- Tools: `library_status`, `list_media`, `list_skidays`, `list_projects`, `get_project_status`, `list_telemetry_sources`, `get_track`, `get_metric_summary`, `list_runs`, `list_sequences`, `list_widgets`, `list_render_jobs`, `get_widget_schema` (lesen) · `create_skiday`, `create_project`, `add_media_to_project`, `set_telemetry_preference`, `estimate_sync`, `set_sync_offset`, `detect_runs`, `create_sequence`, `create_widget`, `update_widget`, `configure_map_scene` (schreiben) · `queue_render` (erfordert `confirm=true`). Ressourcen: `alpenstudio://library/status`, `alpenstudio://projects`, `alpenstudio://widgets/schema`.
 
 ## Repository-Struktur
 ```
@@ -75,6 +155,7 @@ apps/desktop/        Electron-App (main, preload, React-Renderer), Paketierung (
 plugins/             After-Effects-CEP-Panel, Resolve-Workflow-Integration, OGraf-Titel, install.ps1
 poc/01…08/           Phase-0-Prototypen mit FINDINGS.md
 docs/                Architekturentscheidungen
+AlpenMesh Studio/     eigenes Teilprojekt: Firmware AlpenMesh Light 2 + PC-App (Go), eigene CLAUDE.md
 scripts/             Prüfskripte (z. B. MCP-stdio-Check)
 ```
 

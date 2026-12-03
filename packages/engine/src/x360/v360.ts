@@ -1,5 +1,5 @@
 // FFmpeg v360 helpers. Verified (scripts/seam_v360.ts, bench_reframe.ts):
-//  * Telemyra yaw/pitch == v360 yaw/pitch (rorder ypr), MAD 0.38 LSB vs Node remap.
+//  * AlpenStudio yaw/pitch == v360 yaw/pitch (rorder ypr), MAD 0.38 LSB vs Node remap.
 //  * v360 runtime commands are CUMULATIVE unless the filter is created with reset_rot=1.
 import { wrapDeg } from './sphere.ts';
 

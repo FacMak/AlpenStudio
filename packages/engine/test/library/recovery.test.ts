@@ -11,7 +11,7 @@ import { checkDbFile } from '../../src/library/recovery.ts';
 
 function setup() {
   const base = tmpDir('rec');
-  const root = path.join(base, 'Telemyra.library');
+  const root = path.join(base, 'AlpenStudio.library');
   createLibrary(root);
   const src = makeSourceFiles(path.join(base, 'card'), 4);
   return { base, root, src };
@@ -20,7 +20,7 @@ function setup() {
 /** Simulate "process died while holding the lock": leave a lock with a dead pid on this host. */
 function leaveDeadLock(root: string, libraryId: string) {
   fs.writeFileSync(lockPath(root), JSON.stringify({
-    format: 'telemyra-lock', version: 1, lockId: uuidv7(), libraryId, hostname: os.hostname(), pid: 999_999,
+    format: 'alpenstudio-lock', version: 1, lockId: uuidv7(), libraryId, hostname: os.hostname(), pid: 999_999,
     platform: process.platform, appVersion: 'x', acquiredAt: new Date().toISOString(), heartbeatAt: new Date().toISOString(), mode: 'rw',
   }));
 }

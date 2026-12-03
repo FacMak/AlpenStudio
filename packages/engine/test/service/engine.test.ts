@@ -8,8 +8,8 @@ import { Engine } from '../../src/service/engine.ts';
 import { makeDemoData } from '../../src/service/demo.ts';
 import { classifyFile } from '../../src/service/scan.ts';
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), 'telemyra-engine-'));
-process.env.TELEMYRA_CACHE_BASE = path.join(base, '_cache');
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'alpenstudio-engine-'));
+process.env.ALPENSTUDIO_CACHE_BASE = path.join(base, '_cache');
 
 function sha(p: string): string {
   return createHash('sha256').update(fs.readFileSync(p)).digest('hex');

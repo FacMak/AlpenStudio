@@ -251,12 +251,12 @@ function ExportAlpha({ pid, defs, runs, range, toast, go }: { pid: string; defs:
         <select value={fps} onChange={(e) => setFps(e.target.value)}>{['30000/1001', '60000/1001', '120000/1001', '25/1', '50/1'].map((s) => <option key={s}>{s}</option>)}</select>
         <select value={format} onChange={(e) => setFormat(e.target.value as 'png')}><option value="prores4444">ProRes 4444 (Alpha)</option><option value="png">PNG-Sequenz (Alpha)</option></select>
         <button className="btn primary" onClick={run}>Exportieren</button>
-        <button className="btn" title="Erzeugt einen DaVinci-Resolve-Fusion-Titel mit eingebetteten Geschwindigkeitswerten (Edit-Seite → Effekte → Titel → Telemyra); Schrift, Farbe und Position sind im Resolve-Inspector editierbar." onClick={async () => {
+        <button className="btn" title="Erzeugt einen DaVinci-Resolve-Fusion-Titel mit eingebetteten Geschwindigkeitswerten (Edit-Seite → Effekte → Titel → AlpenStudio); Schrift, Farbe und Position sind im Resolve-Inspector editierbar." onClick={async () => {
           const r = runs.find((x) => x.id === runId);
           const a = r?.startUtcMs ?? range?.[0];
           const b = r?.endUtcMs ?? Math.min(range?.[1] ?? 0, (range?.[0] ?? 0) + 60_000);
           if (!a || !b) { toast('Kein Zeitbereich mit Telemetrie', 'err'); return; }
-          const t = await guard(app.installResolveTitle({ projectId: pid, startUtcMs: a, endUtcMs: b, name: `Telemyra Speed ${r?.name ?? ''}`.trim() }), toast);
+          const t = await guard(app.installResolveTitle({ projectId: pid, startUtcMs: a, endUtcMs: b, name: `AlpenStudio Speed ${r?.name ?? ''}`.trim() }), toast);
           if (t) toast(`Resolve-Titel „${t.name}“ installiert (${t.samples} Werte${t.missing ? `, ${t.missing} ohne Daten → „--“` : ''}). Resolve neu starten, falls er nicht erscheint.`);
         }}>Als Resolve-Titel installieren</button>
       </div>

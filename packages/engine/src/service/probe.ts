@@ -1,6 +1,6 @@
 /**
  * ffprobe wrapper. Returns normalised metadata plus the complete raw probe JSON (kept lossless in
- * media_asset.probe_json). FFmpeg/ffprobe are located via TELEMYRA_FFPROBE / PATH.
+ * media_asset.probe_json). FFmpeg/ffprobe are located via ALPENSTUDIO_FFPROBE / PATH.
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -8,10 +8,10 @@ import { promisify } from 'node:util';
 const pexec = promisify(execFile);
 
 export function ffprobeBin(): string {
-  return process.env.TELEMYRA_FFPROBE || 'ffprobe';
+  return process.env.ALPENSTUDIO_FFPROBE || 'ffprobe';
 }
 export function ffmpegBin(): string {
-  return process.env.TELEMYRA_FFMPEG || 'ffmpeg';
+  return process.env.ALPENSTUDIO_FFMPEG || 'ffmpeg';
 }
 
 export interface ProbeInfo {

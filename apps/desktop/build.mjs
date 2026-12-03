@@ -6,6 +6,6 @@ const common = { bundle: true, platform: 'node', target: 'node24', sourcemap: 'l
 fs.rmSync('dist/main', { recursive: true, force: true });
 await build({ ...common, entryPoints: ['src/main/main.ts'], outfile: 'dist/main/main.cjs', format: 'cjs' });
 await build({ ...common, entryPoints: ['src/preload/preload.ts'], outfile: 'dist/preload/preload.cjs', format: 'cjs' });
-await build({ ...common, entryPoints: ['../../packages/engine/src/mcp/stdio.ts'], outfile: 'dist/mcp/telemyra-mcp.mjs', format: 'esm',
+await build({ ...common, entryPoints: ['../../packages/engine/src/mcp/stdio.ts'], outfile: 'dist/mcp/alpenstudio-mcp.mjs', format: 'esm',
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" } });
 console.log('main/preload/mcp built');

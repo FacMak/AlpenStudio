@@ -1,9 +1,9 @@
 /**
- * `telemyra-mcp` – stdio entry point for MCP clients (Claude Code, local agents).
+ * `alpenstudio-mcp` – stdio entry point for MCP clients (Claude Code, local agents).
  *
  *   node stdio.ts [--library <path>] [--allow-write] [--port 47831]
  *
- * 1. If the Telemyra app is running, its bridge (127.0.0.1:<port>/mcp) is the single writer: this
+ * 1. If the AlpenStudio app is running, its bridge (127.0.0.1:<port>/mcp) is the single writer: this
  *    process relays JSON-RPC between stdio and the app (stateless Streamable HTTP, JSON responses).
  * 2. Otherwise it opens the library itself (--library or last library from app settings) and serves
  *    MCP directly over stdio. Library locking prevents two writers.
@@ -15,24 +15,24 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { Engine } from '../service/engine.ts';
-import { createTelemyraMcpServer } from './server.ts';
+import { createAlpenStudioMcpServer } from './server.ts';
 
 const argv = process.argv.slice(2);
 const arg = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-let port = Number(arg('--port') ?? process.env.TELEMYRA_BRIDGE_PORT ?? 0);
-const log = (m: string) => process.stderr.write(`[telemyra-mcp] ${m}\n`);
+let port = Number(arg('--port') ?? process.env.ALPENSTUDIO_BRIDGE_PORT ?? 0);
+const log = (m: string) => process.stderr.write(`[alpenstudio-mcp] ${m}\n`);
 
 async function appBridgeAvailable(): Promise<boolean> {
   try {
     const r = await fetch(`http://127.0.0.1:${port}/api/status`, { signal: AbortSignal.timeout(800) });
     if (!r.ok) return false;
     const j = (await r.json()) as { app?: string; mcp?: boolean };
-    return j.app === 'telemyra' && j.mcp === true;
+    return (j.app === 'alpenstudio' || j.app === 'telemyra') && j.mcp === true;
   } catch { return false; }
 }
 
 async function relay(): Promise<void> {
-  log(`Relay zur laufenden Telemyra-App (127.0.0.1:${port}/mcp)`);
+  log(`Relay zur laufenden AlpenStudio-App (127.0.0.1:${port}/mcp)`);
   const token = readToken();
   const rl = readline.createInterface({ input: process.stdin });
   let chain = Promise.resolve();
@@ -42,7 +42,7 @@ async function relay(): Promise<void> {
       try {
         const r = await fetch(`http://127.0.0.1:${port}/mcp`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(token ? { 'x-telemyra-token': token } : {}) },
+          headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(token ? { 'x-alpenstudio-token': token } : {}) },
           body: line,
         });
         if (r.status === 202) return;
@@ -50,7 +50,7 @@ async function relay(): Promise<void> {
         if (text.trim()) process.stdout.write(text.trim() + '\n');
       } catch (e) {
         const msg = JSON.parse(line) as { id?: unknown };
-        if (msg.id !== undefined) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: msg.id, error: { code: -32000, message: `Telemyra-App nicht erreichbar: ${(e as Error).message}` } }) + '\n');
+        if (msg.id !== undefined) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: msg.id, error: { code: -32000, message: `AlpenStudio-App nicht erreichbar: ${(e as Error).message}` } }) + '\n');
       }
     });
   });
@@ -60,7 +60,7 @@ async function relay(): Promise<void> {
 function appSettings(): Record<string, unknown> {
   const base = process.platform === 'win32' ? process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming')
     : process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : path.join(os.homedir(), '.config');
-  for (const name of ['Telemyra', '@telemyra/desktop']) {
+  for (const name of ['AlpenStudio', '@alpenstudio/desktop', 'Telemyra', '@telemyra/desktop']) { // alte Namen: vor der Umbenennung (03.12.2026)
     try { return JSON.parse(fs.readFileSync(path.join(base, name, 'settings.json'), 'utf8')); } catch { /* next */ }
   }
   return {};
@@ -82,7 +82,7 @@ async function direct(): Promise<void> {
     } catch (e) { log(`Bibliothek konnte nicht geöffnet werden: ${(e as Error).message}`); }
   } else log('Keine Bibliothek angegeben (--library <Pfad>)');
   const mcp = (s.mcp as { allowWrite?: boolean } | undefined) ?? {};
-  const server = createTelemyraMcpServer(engine, { allowWrite: argv.includes('--allow-write') || mcp.allowWrite === true });
+  const server = createAlpenStudioMcpServer(engine, { allowWrite: argv.includes('--allow-write') || mcp.allowWrite === true });
   await server.connect(new StdioServerTransport());
   const shutdown = () => { try { engine.closeLibrary(); } catch { /* */ } process.exit(0); };
   process.on('SIGINT', shutdown);

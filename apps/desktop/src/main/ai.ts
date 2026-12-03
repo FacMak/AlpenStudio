@@ -5,11 +5,11 @@
  *   models reload lazily on the next AI request.
  */
 import fs from 'node:fs';
-import { WIDGET_JSON_SCHEMA, validateWidgetDefinition, type WidgetDefinition } from '@telemyra/engine/widgets/model.ts';
+import { WIDGET_JSON_SCHEMA, validateWidgetDefinition, type WidgetDefinition } from '@alpenstudio/engine/widgets/model.ts';
 
 // Only loopback is accepted (rule 7). OLLAMA_HOST is deliberately ignored: it configures the Ollama
 // *server* bind address (on this machine 0.0.0.0:11434) and is not a client URL.
-const RAW = process.env.TELEMYRA_OLLAMA_URL?.replace(/\/$/, '') || 'http://127.0.0.1:11434';
+const RAW = process.env.ALPENSTUDIO_OLLAMA_URL?.replace(/\/$/, '') || 'http://127.0.0.1:11434';
 const HOST = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(RAW) ? RAW : 'http://127.0.0.1:11434';
 
 let paused = 0;
@@ -38,7 +38,7 @@ export const aiService = {
       const tags = await j<{ models: { name: string; size: number }[] }>('/api/tags');
       const ps = await j<{ models: { name: string }[] }>('/api/ps');
       const models = tags.models.map((m) => ({ name: m.name, sizeGb: Math.round((m.size / 1e9) * 10) / 10, vision: VISION_HINT.test(m.name) }));
-      const pref = process.env.TELEMYRA_AI_MODEL;
+      const pref = process.env.ALPENSTUDIO_AI_MODEL;
       const def = models.find((m) => m.name === pref) ?? [...models].filter((m) => m.sizeGb <= 10).sort((a, b) => b.sizeGb - a.sizeGb)[0] ?? models[0];
       return { available: true, models, loaded: ps.models.map((m) => m.name), paused: paused > 0, defaultModel: def?.name ?? null };
     } catch (e) {

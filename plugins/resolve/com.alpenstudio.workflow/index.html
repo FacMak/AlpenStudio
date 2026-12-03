@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AlpenStudio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>body{background:#1e1e1e;color:#ddd;font:13px sans-serif}select,input{width:100%;box-sizing:border-box;margin:2px 0 6px}
+button{display:block;width:100%;margin:4px 0;padding:6px}#log{white-space:pre-wrap;font:11px monospace;color:#9c9}</style>
+</head><body>
+<div id="hdr">…</div><div id="st"></div>
+<label>Projekt</label><select id="project"></select>
+<label>Widget / Widget-Set</label><select id="widget"></select>
+<label>Start (UTC)</label><input id="start" type="datetime-local" step="0.001">
+<label>Dauer (s)</label><input id="dur" type="number" value="10" min="0.1" step="0.1">
+<button id="render">Overlay rendern → Timeline</button>
+<button id="edit">In AlpenStudio bearbeiten (Media-Pool-Auswahl)</button>
+<div id="log"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (m) => $('log').textContent = m + '\n' + $('log').textContent;
+const run = (p) => p.then((r) => log(JSON.stringify(r))).catch((e) => log('FEHLER ' + e.message));
+async function loadWidgets() {
+  const w = await window.tm.widgets($('project').value);
+  $('widget').innerHTML = (w.sets || []).map((s) => `<option value="set:${s.id}">Set: ${s.name}</option>`).join('') +
+    (w.widgets || []).map((x) => `<option value="w:${x.id}">${x.name || x.type || x.id}</option>`).join('');
+}
+async function init() {
+  try { const p = await window.tm.product(); $('hdr').textContent = p.product + ' ' + p.version; } catch (e) { log('Resolve: ' + e.message); }
+  try {
+    const s = await window.tm.status(); $('st').textContent = `AlpenStudio ${s.version}`;
+    const ps = await window.tm.projects(); $('project').innerHTML = ps.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+    await loadWidgets();
+  } catch (e) { $('st').textContent = 'AlpenStudio nicht erreichbar'; log(e.message); }
+}
+$('project').onchange = () => loadWidgets().catch((e) => log(e.message));
+$('render').onclick = () => {
+  const v = $('widget').value || ''; const start = Date.parse($('start').value + 'Z');
+  run(window.tm.render({ projectId: $('project').value, ...(v.startsWith('set:') ? { widgetSetId: v.slice(4) } : { widgetIds: [v.slice(2)] }),
+    startUtcMs: start, endUtcMs: start + Math.round(Number($('dur').value) * 1000) }));
+};
+$('edit').onclick = () => run(window.tm.edit());
+$('start').value = new Date().toISOString().slice(0, 23);
+init();
+</script>
+</body></html>

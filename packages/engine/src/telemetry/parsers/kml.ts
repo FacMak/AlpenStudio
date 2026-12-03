@@ -90,7 +90,7 @@ export function parseKml(xml: string, fileName = 'track.kml'): TelemetrySource {
     streams: rowsToStreams(timed, defs, 'kml:coord'),
     events,
     raw,
-    parser: { name: 'telemyra-kml', version: '0.1.0', warnings },
+    parser: { name: 'alpenstudio-kml', version: '0.1.0', warnings },
     meta: { placemarks: pmIdx, points: rows.length, untimedPoints: untimed.length },
   };
 }

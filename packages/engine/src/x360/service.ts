@@ -104,7 +104,7 @@ export function cameraPath(st: ReframeState, durationMs: number, fps: number): V
 export async function exportReframe(file: string, st: ReframeState, o: { width: number; height: number; fps: number; durationMs: number; out: string; nvenc: boolean; onProgress?: (p: number) => void; signal?: AbortSignal }): Promise<string> {
   const keys = cameraPath(st, o.durationMs, o.fps);
   const vfov = (h: number) => (2 * Math.atan(Math.tan((h * Math.PI) / 360) * (o.height / o.width)) * 180) / Math.PI;
-  const cmdFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'telemyra-v360-')), 'cmds.txt');
+  const cmdFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'alpenstudio-v360-')), 'cmds.txt');
   fs.writeFileSync(cmdFile, buildV360Commands(keys.map((k) => ({ ...k, vfov: vfov(k.hfov ?? st.hfov) }))));
   const k0 = keys[0]!;
   const esc = cmdFile.replace(/\\/g, '/').replace(/:/g, '\\:');

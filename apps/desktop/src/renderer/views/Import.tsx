@@ -44,7 +44,7 @@ export function ImportView() {
         className={`drop ${over ? 'over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); void addPaths([...e.dataTransfer.files].map((f) => window.telemyra.pathForFile(f))); }}
+        onDrop={(e) => { e.preventDefault(); setOver(false); void addPaths([...e.dataTransfer.files].map((f) => window.alpenstudio.pathForFile(f))); }}
       >
         <div style={{ fontSize: 28 }}>⇣</div>
         <div>Speicherkarte, Kamera-Ordner oder Dateien hierher ziehen</div>

@@ -1,9 +1,9 @@
 {
-  "name": "@telemyra/engine",
+  "name": "@alpenstudio/engine",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telemyra production engine: portable library, telemetry, sync, montage, widgets, maps, 360, render pipeline, MCP",
+  "description": "AlpenStudio production engine: portable library, telemetry, sync, montage, widgets, maps, 360, render pipeline, MCP",
   "engines": {
     "node": ">=24"
   },

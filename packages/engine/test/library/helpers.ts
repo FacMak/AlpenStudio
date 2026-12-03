@@ -3,11 +3,11 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 
 import os from 'node:os';
-export const SAMPLE_DIR = path.join(os.tmpdir(), 'telemyra-tests');
+export const SAMPLE_DIR = path.join(os.tmpdir(), 'alpenstudio-tests');
 export const TMP_ROOT = path.join(SAMPLE_DIR, 'test-tmp');
 
 // Per-machine cache for tests goes to a separate folder outside any library.
-process.env.TELEMYRA_CACHE_BASE = path.join(TMP_ROOT, '_localcache');
+process.env.ALPENSTUDIO_CACHE_BASE = path.join(TMP_ROOT, '_localcache');
 
 export function tmpDir(name: string): string {
   const d = path.join(TMP_ROOT, `${name}-${Date.now()}-${randomBytes(3).toString('hex')}`);

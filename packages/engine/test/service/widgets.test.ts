@@ -44,7 +44,7 @@ test('layout scales 16:9 ↔ 9:16 and stays inside frame', () => {
     const r = resolveLayout(d, W, H);
     assert.ok(r.x >= -1 && r.y >= -1 && r.x + r.w <= W + 1 && r.y + r.h <= H + 1, `${d.type} ${W}x${H} ${JSON.stringify(r)}`);
   }
-  const out = path.join(os.tmpdir(), 'telemyra-widgets');
+  const out = path.join(os.tmpdir(), 'alpenstudio-widgets');
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'landscape.png'), renderFramePNG(defs, 1920, 1080, prov, t, 0));
   fs.writeFileSync(path.join(out, 'portrait.png'), renderFramePNG(defs, 1080, 1920, prov, t, 0));

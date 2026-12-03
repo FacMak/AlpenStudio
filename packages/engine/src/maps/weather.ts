@@ -1,7 +1,7 @@
 /**
  * Open-Meteo Historical Weather API (ERA5/ERA5-Land reanalysis + IFS) – data are MODELLED,
  * not measured at the piste. Licence: CC BY 4.0, attribution "Weather data by Open-Meteo.com".
- * Free API is for non-commercial use (fits Telemyra's private scope).
+ * Free API is for non-commercial use (fits AlpenStudio's private scope).
  */
 
 export interface WeatherSample {

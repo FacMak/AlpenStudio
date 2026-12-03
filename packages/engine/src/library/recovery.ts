@@ -99,7 +99,7 @@ export function checkDbFile(dbFile: string, opts: CheckDbOptions = {}): string[]
     if (sizeNow % ps !== 0) issues.push(`file size ${sizeNow} is not a multiple of page size ${ps} (partial page – truncated?)`);
     if (pc * ps > sizeNow) issues.push(`header claims ${pc} pages but file holds only ${Math.floor(sizeNow / ps)}`);
     const uv = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (uv === 0) issues.push('schema version 0 – not an initialised Telemyra library DB');
+    if (uv === 0) issues.push('schema version 0 – not an initialised AlpenStudio library DB');
     else if (opts.expectLibraryId) {
       const r = db.prepare("SELECT value FROM meta WHERE key='library_id'").get() as { value: string } | undefined;
       if (r?.value !== opts.expectLibraryId) issues.push(`library_id mismatch (${r?.value} != ${opts.expectLibraryId})`);

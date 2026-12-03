@@ -1,4 +1,4 @@
-# Telemyra – Status-Matrix
+# AlpenStudio – Status-Matrix
 
 Stand: 28.11.2026 · Build 0.1.0 · Bezug: `CLAUDE.md` §3.1, §3.2, §4
 
@@ -6,8 +6,8 @@ Stand: 28.11.2026 · Build 0.1.0 · Bezug: `CLAUDE.md` §3.1, §3.2, §4
 **Regel:** Keine Zeile steht auf „echt“ ohne konkreten Nachweis (CLAUDE.md §1.1/5). Markierungen `⟨rt:…⟩` aktualisiert der Echtdaten-Befehl (`npm run echtdaten`, siehe unten) automatisch auf „echt ✓ (Datum)“, sobald eine passende reale Datei die Prüfung besteht.
 
 **Nachweis-Kürzel:**
-- **T:** Datei unter `packages/engine/test/…` (`npm test`, aktuell 77 Tests grün).
-- **SM:** App-Startlauf `TELEMYRA_SMOKE=<dir> [TELEMYRA_SMOKE_FULL=1] [TELEMYRA_SMOKE_UI=1] electron .` (Bericht `smoke-report.json`).
+- **T:** Datei unter `packages/engine/test/…` (`npm test`, aktuell 80 Tests, 75 grün, 5 ohne Testmedien übersprungen).
+- **SM:** App-Startlauf `ALPENSTUDIO_SMOKE=<dir> [ALPENSTUDIO_SMOKE_FULL=1] [ALPENSTUDIO_SMOKE_UI=1] electron .` (Bericht `smoke-report.json`).
 - **EV:** `docs/evidence/…`.
 - **RC:** `node scripts/real-clip-check.ts <Clip> <Ordner>` (echter HERO10-Clip `GX010257.MP4`).
 - **FD:** `poc/<nr>/FINDINGS.md`.
@@ -104,14 +104,14 @@ Stand: 28.11.2026 · Build 0.1.0 · Bezug: `CLAUDE.md` §3.1, §3.2, §4
 | Finalexport in Quellqualität (HEVC NVENC) | ja | synthetisch in App; Decoder/Encoder echt im PoC | SM; FD 02 | 4K120-Montage-Export in App |
 | Alpha: PNG-Sequenz, ProRes 4444; DNxHR ohne Alpha | ja | echt (Erkennung in AE + Resolve) | EV `host/ae-e2e-report.json`, `host/resolve-e2e-report.json` | – |
 | AE-Panel: Overlay rendern + importieren | ja | **echt** (AE 26.5 + echte App) | `node scripts/ae-e2e.mjs`; EV `host/ae-e2e-report.json`, `host/ae-panel.png` | – |
-| AE: „In Telemyra bearbeiten“ + Rückgabe | ja | **echt** (Footage ersetzt, Host-Transform bleibt) | EV `host/ae-e2e-report.json` | – |
+| AE: „In AlpenStudio bearbeiten“ + Rückgabe | ja | **echt** (Footage ersetzt, Host-Transform bleibt) | EV `host/ae-e2e-report.json` | – |
 | AE-Panel signiert (ZXP), ohne PlayerDebugMode | ja | **echt** | EV `host/ae-signed-zxp.json`; `plugins/sign-zxp.ps1` | Zeitstempel (ZXPSignCmd-Absturz mit TSA) |
 | Resolve Studio: Overlay-Import mit Alpha, Timeline, Rendern | ja | **echt** (Resolve Studio 21.1.1) | `scripts/resolve-e2e.py`; EV `host/resolve-e2e-report.json`, `host/resolve-render-frame.png` | – |
-| Resolve: Telemyra-Titel (Fusion, Telemetrie eingebettet) platzieren + rendern | ja | **echt** | dito | – |
-| Resolve: Workflow-Integration-Panel | ja | nicht automatisierbar (UI-Start) | `plugins/resolve/com.telemyra.workflow`; Checkliste `docs/HOST_CHECKLIST.md` | manueller Klick-Test |
+| Resolve: AlpenStudio-Titel (Fusion, Telemetrie eingebettet) platzieren + rendern | ja | **echt** | dito | – |
+| Resolve: Workflow-Integration-Panel | ja | nicht automatisierbar (UI-Start) | `plugins/resolve/com.alpenstudio.workflow`; Checkliste `docs/HOST_CHECKLIST.md` | manueller Klick-Test |
 | Resolve: OGraf-Titel | ja | nur PoC (Rendern ok, Parameter per API nicht steuerbar) | FD 05 | Inspector-Test manuell |
 | Premiere Dynamic Link | nein | nicht | – | – |
-| Windows-Installer (NSIS, per Benutzer) + installierte App | ja | echt (Neuinstallation 28.11.: Import, Montage+Widgets, Alpha, 3D-Karte, Skript-Sandbox, Bridge, MCP-stdio) | `npm run dist`; SM gegen `%LOCALAPPDATA%\Programs\Telemyra\Telemyra.exe`; `scripts/mcp-stdio-check.mjs` | Code-Signatur (SmartScreen) |
+| Windows-Installer (NSIS, per Benutzer) + installierte App | ja | echt (Neuinstallation 28.11.: Import, Montage+Widgets, Alpha, 3D-Karte, Skript-Sandbox, Bridge, MCP-stdio) | `npm run dist`; SM gegen `%LOCALAPPDATA%\Programs\AlpenStudio\AlpenStudio.exe`; `scripts/mcp-stdio-check.mjs` | Code-Signatur (SmartScreen) |
 
 ### 10 MCP-Schnittstelle
 | Funktion | umgesetzt | getestet mit | Nachweis | offen |
@@ -163,7 +163,7 @@ Was sich nicht automatisieren ließ: [`docs/HOST_CHECKLIST.md`](HOST_CHECKLIST.m
 Dateien (HERO13-Clips, X6-2:1-Export, Fenix-8-`.fit`, Slopes `.slopes`/KMZ/GPX) nach `poc/sample_data/real/` legen (beliebige Unterordner, wird nicht committet) und ausführen:
 
 ```powershell
-cd F:\Telemyra
+cd F:\AlpenStudio
 npm run echtdaten
 ```
 

@@ -1,7 +1,7 @@
 /**
  * Minimal FIT encoder (protocol 2.0, developer fields, compressed timestamp
  * headers, little/big endian definitions). Used to GENERATE realistic test
- * files – Telemyra itself never writes FIT files of the user.
+ * files – AlpenStudio itself never writes FIT files of the user.
  */
 import { fitCrc } from './crc.ts';
 import { BASE_INFO, FIT_EPOCH_MS } from './profile.ts';

@@ -171,7 +171,7 @@ function decimate(truth: TruthDay, hz: number): number[] {
 export function makeGpx(truth: TruthDay): string {
   const pts = decimate(truth, 1).map((i) => `      <trkpt lat="${truth.lat[i]!.toFixed(7)}" lon="${truth.lon[i]!.toFixed(7)}"><ele>${truth.alt[i]!.toFixed(1)}</ele><time>${new Date(truth.t[i]!).toISOString()}</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>${Math.round(truth.hr[i]!)}</gpxtpx:hr><gpxtpx:speed>${truth.speed[i]!.toFixed(2)}</gpxtpx:speed></gpxtpx:TrackPointExtension><tmy:snow depth="12">powder</tmy:snow></extensions></trkpt>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Telemyra synth" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2" xmlns:tmy="urn:telemyra:test">
+<gpx version="1.1" creator="AlpenStudio synth" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2" xmlns:tmy="urn:alpenstudio:test">
   <metadata><name>synthetic</name><time>${new Date(truth.t[0]!).toISOString()}</time></metadata>
   <wpt lat="${truth.resort.lat0}" lon="${truth.resort.lon0}"><time>${new Date(truth.t[0]!).toISOString()}</time><name>Talstation</name></wpt>
   <trk><name>${truth.resort.name}</name><type>alpine_skiing</type><trkseg>

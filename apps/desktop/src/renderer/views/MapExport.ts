@@ -5,14 +5,14 @@
  */
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { buildStyle, DIFFICULTY_COLORS } from '@telemyra/engine/maps/styles.ts';
-import { cameraFor, frameCount, frameToTrackMs, type RenderJob } from '@telemyra/engine/maps/scene.ts';
-import { sampleTrack, trackPrefix, runStats, type Track } from '@telemyra/engine/maps/camera.ts';
-import { drawRunCard } from '@telemyra/engine/maps/card.ts';
-import { weatherAt, type WeatherSnapshot } from '@telemyra/engine/maps/weather.ts';
+import { buildStyle, DIFFICULTY_COLORS } from '@alpenstudio/engine/maps/styles.ts';
+import { cameraFor, frameCount, frameToTrackMs, type RenderJob } from '@alpenstudio/engine/maps/scene.ts';
+import { sampleTrack, trackPrefix, runStats, type Track } from '@alpenstudio/engine/maps/camera.ts';
+import { drawRunCard } from '@alpenstudio/engine/maps/card.ts';
+import { weatherAt, type WeatherSnapshot } from '@alpenstudio/engine/maps/weather.ts';
 
 type Api = { getJob(): Promise<{ job: RenderJob; track: Track; pistes: unknown; lifts: unknown; weather: WeatherSnapshot | null; attribution: string[] }>; sendFrame(m: unknown, b: ArrayBuffer): Promise<void>; done(i: unknown): Promise<void>; log(m: string): Promise<void> };
-const api = (window as unknown as { telemyra: { mapExport: Api } }).telemyra.mapExport;
+const api = (window as unknown as { alpenstudio: { mapExport: Api } }).alpenstudio.mapExport;
 
 export const WMO: Record<number, string> = { 0: 'klar', 1: 'heiter', 2: 'wolkig', 3: 'bedeckt', 45: 'Nebel', 48: 'Nebel', 51: 'Niesel', 61: 'Regen', 71: 'leichter Schneefall', 73: 'Schneefall', 75: 'starker Schneefall', 85: 'Schneeschauer', 86: 'Schneeschauer' };
 

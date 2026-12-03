@@ -1,7 +1,7 @@
 /**
- * MapLibre style builders for the five Telemyra map styles + an alpha-overlay style.
+ * MapLibre style builders for the five AlpenStudio map styles + an alpha-overlay style.
  * No symbol layers (no glyph/sprite dependency) -> styles are fully snapshot-able as
- * plain raster/raster-dem/GeoJSON. Labels/cards are drawn by Telemyra's own 2D layer.
+ * plain raster/raster-dem/GeoJSON. Labels/cards are drawn by AlpenStudio's own 2D layer.
  */
 
 export type StyleId = 'topo-light' | 'topo-dark' | 'satellite' | 'schematic-light' | 'schematic-dark';
@@ -131,7 +131,7 @@ export function buildStyle(o: StyleOptions): Record<string, unknown> {
   layers.push({ id: 'rider', type: 'circle', source: 'rider', paint: { 'circle-radius': 7, 'circle-color': '#ffffff', 'circle-stroke-color': p.route, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' } });
   return {
     version: 8,
-    name: `telemyra-${o.style}-${o.mode}`,
+    name: `alpenstudio-${o.style}-${o.mode}`,
     sources,
     layers,
     terrain: { source: 'dem-terrain', exaggeration: o.exaggeration },

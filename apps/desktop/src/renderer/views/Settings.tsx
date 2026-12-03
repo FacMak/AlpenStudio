@@ -13,7 +13,7 @@ export function Settings() {
   const [busy, setBusy] = useState(false);
   async function setMcp(p: Record<string, unknown>) { await guard(app.setSetting('mcp', { ...mcp, ...p }), toast, 'MCP-Einstellungen übernommen'); reload(); rb(); }
   const exe = info ? `${info.userData}` : '';
-  const mcpCmd = info ? JSON.stringify({ mcpServers: { telemyra: { command: 'Telemyra-MCP (siehe unten)', args: [] } } }) : '';
+  const mcpCmd = info ? JSON.stringify({ mcpServers: { alpenstudio: { command: 'AlpenStudio-MCP (siehe unten)', args: [] } } }) : '';
   void mcpCmd;
   return (
     <div className="grid g2" style={{ alignItems: 'start' }}>
@@ -25,10 +25,10 @@ export function Settings() {
           <label className="row small"><input type="checkbox" checked={s?.autoOpenLast !== false} onChange={async (e) => { await app.setSetting('autoOpenLast', e.target.checked); reload(); }} /> Beim Start zuletzt geöffnete Bibliothek laden</label>
         </div>
         <h3>Render-Ausgabe</h3>
-        <div className="row"><span className="mono small sp">{String(s?.renderOutputDir ?? 'Standard: Videos\\Telemyra')}</span>
+        <div className="row"><span className="mono small sp">{String(s?.renderOutputDir ?? 'Standard: Videos\\AlpenStudio')}</span>
           <button className="btn sm" onClick={async () => { const d = await app.openDir('Ausgabeordner für Renderings'); if (d) { await app.setSetting('renderOutputDir', d); reload(); } }}>Ändern…</button></div>
         <h3>Version</h3>
-        <div className="small muted">Telemyra {info?.version} · {info?.platform} · Einstellungen: <span className="mono">{exe}</span></div>
+        <div className="small muted">AlpenStudio {info?.version} · {info?.platform} · Einstellungen: <span className="mono">{exe}</span></div>
       </div>
 
       <div className="card col">
@@ -39,7 +39,7 @@ export function Settings() {
         <div className="small muted">Render-Jobs über MCP erfordern zusätzlich eine explizite Bestätigung (confirm=true).</div>
         <div className="kv"><div>Status</div><div>{bridge?.running ? <span className="badge ok">läuft · http://127.0.0.1:{bridge.port}/mcp</span> : <span className="badge err">aus</span>}</div></div>
         <h3>In Claude Code einbinden</h3>
-        <pre className="mono small" style={{ whiteSpace: 'pre-wrap', background: '#0e1117', padding: 10, borderRadius: 8 }}>{`claude mcp add telemyra -- "${info ? info.userData.replace(/\\[^\\]+$/, '') : '%LOCALAPPDATA%'}\\..\\Local\\Programs\\Telemyra\\resources\\telemyra-mcp.cmd"`}</pre>
+        <pre className="mono small" style={{ whiteSpace: 'pre-wrap', background: '#0e1117', padding: 10, borderRadius: 8 }}>{`claude mcp add alpenstudio -- "${info ? info.userData.replace(/\\[^\\]+$/, '') : '%LOCALAPPDATA%'}\\..\\Local\\Programs\\AlpenStudio\\resources\\alpenstudio-mcp.cmd"`}</pre>
         <div className="small muted">Der stdio-Server leitet an die laufende App weiter (ein Schreiber pro Bibliothek) oder öffnet die zuletzt verwendete Bibliothek selbst, wenn die App nicht läuft. Token liegt lokal in den Einstellungen.</div>
       </div>
 
@@ -50,13 +50,13 @@ export function Settings() {
             <div className="small">Ollama erreichbar · Standardmodell <b>{ai.defaultModel}</b></div>
             <table className="t small"><tbody>{ai.models.map((m) => <tr key={m.name}><td>{m.name}</td><td>{m.sizeGb} GB</td><td>{m.vision ? <span className="badge acc">Bild</span> : ''}</td><td>{ai.loaded.includes(m.name) ? <span className="badge ok">geladen</span> : ''}</td></tr>)}</tbody></table>
           </>
-        ) : <div className="notice small">Ollama nicht erreichbar ({ai?.error}). Telemyra verbindet sich ausschließlich mit http://127.0.0.1:11434.</div>}
+        ) : <div className="notice small">Ollama nicht erreichbar ({ai?.error}). AlpenStudio verbindet sich ausschließlich mit http://127.0.0.1:11434.</div>}
         <div className="small muted">Nur lokale Modelle (keine Cloud-APIs). Beim Rendern werden Modelle entladen (VRAM-Freigabe) und danach bei Bedarf neu geladen.</div>
       </div>
 
       <div className="card col">
         <h2>Schnittprogramm-Integrationen</h2>
-        <div className="small muted">After Effects (CEP-Panel) und DaVinci Resolve Studio (Workflow-Integration + Skript) sprechen über die lokale Bridge mit Telemyra.</div>
+        <div className="small muted">After Effects (CEP-Panel) und DaVinci Resolve Studio (Workflow-Integration + Skript) sprechen über die lokale Bridge mit AlpenStudio.</div>
         <pre className="mono small" style={{ whiteSpace: 'pre-wrap', background: '#0e1117', padding: 10, borderRadius: 8, maxHeight: 200, overflow: 'auto' }}>{JSON.stringify(plugins ?? {}, null, 2)}</pre>
         <div className="row">
           <button className="btn" disabled={busy} onClick={async () => { setBusy(true); const r = await guard(app.installPlugins('aftereffects'), toast); setBusy(false); if (r) toast(r.notes.join(' · ')); rp(); }}>After-Effects-Panel installieren</button>

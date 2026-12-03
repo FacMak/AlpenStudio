@@ -14,7 +14,7 @@ function writeFakeLock(root: string, patch: Partial<LockInfo>): void {
   fs.mkdirSync(path.join(root, 'lock'), { recursive: true });
   const now = new Date().toISOString();
   const info: LockInfo = {
-    format: 'telemyra-lock', version: 1, lockId: uuidv7(), libraryId: LIB_ID, hostname: 'OTHER-PC',
+    format: 'alpenstudio-lock', version: 1, lockId: uuidv7(), libraryId: LIB_ID, hostname: 'OTHER-PC',
     pid: 4242, platform: 'darwin', appVersion: 'x', acquiredAt: now, heartbeatAt: now, mode: 'rw', ...patch,
   };
   fs.writeFileSync(lockPath(root), JSON.stringify(info));
@@ -67,7 +67,7 @@ test('foreign host with old heartbeat -> stale -> takeover', () => {
 test('truncated/corrupt lock file -> takeover', () => {
   const root = tmpDir('lock5');
   fs.mkdirSync(path.join(root, 'lock'), { recursive: true });
-  fs.writeFileSync(lockPath(root), '{"format":"telemyra-lo');
+  fs.writeFileSync(lockPath(root), '{"format":"alpenstudio-lo');
   assert.equal(inspectLock(root).kind, 'corrupt');
   const r = acquireLock(root, LIB_ID, { noHeartbeat: true });
   assert.ok(r.acquired);

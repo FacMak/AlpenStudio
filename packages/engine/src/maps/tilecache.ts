@@ -16,7 +16,7 @@ export interface CacheStats { hits: number; misses: number; fetched: number; off
 
 export interface ManifestEntry { url: string; path: string; sha256: string; bytes: number; contentType: string; fetchedAt: string; }
 export interface Manifest {
-  format: 'telemyra-map-snapshot/1';
+  format: 'alpenstudio-map-snapshot/1';
   createdAt: string;
   updatedAt: string;
   sources: Record<string, { template: string; licence: string; attribution: string }>;
@@ -64,12 +64,12 @@ export class TileCache {
     this.root = root;
     this.offline = opts.offline ?? false;
     this.allowedHosts = opts.allowedHosts ?? DEFAULT_ALLOWED_HOSTS;
-    this.fetcher = opts.fetcher ?? ((u) => fetch(u, { headers: { 'User-Agent': 'TelemyraPoC/0.1 (private non-commercial test)' } }));
+    this.fetcher = opts.fetcher ?? ((u) => fetch(u, { headers: { 'User-Agent': 'AlpenStudioPoC/0.1 (private non-commercial test)' } }));
     mkdirSync(root, { recursive: true });
     const mp = join(root, 'manifest.json');
     this.manifest = existsSync(mp)
       ? (JSON.parse(readFileSync(mp, 'utf8')) as Manifest)
-      : { format: 'telemyra-map-snapshot/1', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), sources: {}, entries: {} };
+      : { format: 'alpenstudio-map-snapshot/1', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), sources: {}, entries: {} };
   }
 
   registerSource(id: string, template: string, licence: string, attribution: string): void {

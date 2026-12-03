@@ -1,5 +1,5 @@
 /**
- * Telemyra unified telemetry model (PoC 3).
+ * AlpenStudio unified telemetry model (PoC 3).
  *
  * Design rules:
  *  - Time is absolute UTC in milliseconds since Unix epoch, stored as float64

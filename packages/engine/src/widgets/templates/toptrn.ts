@@ -1,5 +1,5 @@
 /**
- * Telemetry Overlay pattern (.toptrn, plain JSON, seen with app version 1.11.7) -> Telemyra widgets.
+ * Telemetry Overlay pattern (.toptrn, plain JSON, seen with app version 1.11.7) -> AlpenStudio widgets.
  * Read-only. Telemetry Overlay's file format is undocumented/proprietary: mapping is best-effort and every
  * gauge/field gets a fidelity note. Its .toproj project files and the app's encrypted config were NOT used.
  */
@@ -35,7 +35,7 @@ const VALUE_MAP: Record<string, { stream: string; component?: number }> = {
 };
 const UNIT_MAP: Record<string, string> = { 'km/h': 'km/h', mph: 'mph', kn: 'kn', knots: 'kn', 'm/s': 'm/s', m: 'm', ft: 'ft', bpm: 'bpm', G: 'g', g: 'g' };
 
-/** Telemetry Overlay gauge type -> Telemyra type (best effort) */
+/** Telemetry Overlay gauge type -> AlpenStudio type (best effort) */
 const TYPE_MAP: Record<string, WidgetInput['type']> = {
   Speedometer: 'speed_gauge', 'GPS Path': 'minimap', Map: 'minimap', Graph: 'altitude_graph', 'Line Graph': 'altitude_graph',
   Value: 'digital', Text: 'digital', 'Big Number': 'digital', 'Heart Rate': 'heart_rate', 'G-Force': 'gforce', 'Bar': 'progress',
@@ -66,7 +66,7 @@ export function toptrnToWidgets(json: string, sourceName: string): ImportReport 
     const smoothing = g.interpretation?.smoothing ?? 0;
     if (smoothing) rep.approximated.push(`${label}: smoothing ${smoothing} (TO unit unknown) -> ${smoothing} s`);
     const binding = vm ? { stream: vm.stream, component: vm.component ?? 0, unit: unit as never, smoothingS: Math.min(30, smoothing), decimals: Math.min(4, v.text?.decimals ?? 0) } : undefined;
-    if (vals.length && !vm && type !== 'minimap') rep.notImported.push(`${label}: value "${vals.join(',')}" has no Telemyra stream mapping`);
+    if (vals.length && !vm && type !== 'minimap') rep.notImported.push(`${label}: value "${vals.join(',')}" has no AlpenStudio stream mapping`);
     const layout = { anchor: 'center' as const, x: pos[0], y: pos[1], size, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } };
     const base = { schemaVersion: 1 as const, id: `to_${g.id.replace(/\W+/g, '_').toLowerCase()}`, name: v.name ?? g.id, style, layout };
     if (type === 'speed_gauge') {
@@ -86,8 +86,8 @@ export function toptrnToWidgets(json: string, sourceName: string): ImportReport 
       rep.widgets.push({ ...base, type, binding } as WidgetInput);
       rep.mapped.push(`${label} -> ${type}`);
     }
-    rep.notImported.push(`${label}: ticks/labels/fonts/drawer styling are approximated by Telemyra's own renderer, not pixel-identical`);
+    rep.notImported.push(`${label}: ticks/labels/fonts/drawer styling are approximated by AlpenStudio's own renderer, not pixel-identical`);
   }
-  if (p.sync) rep.notImported.push('sync block (video<->data offsets) ignored – Telemyra uses its own sync model (PoC 3)');
+  if (p.sync) rep.notImported.push('sync block (video<->data offsets) ignored – AlpenStudio uses its own sync model (PoC 3)');
   return rep;
 }

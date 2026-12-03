@@ -8,7 +8,7 @@ async function unwrap(p: Promise<Res>): Promise<unknown> {
   return r.result;
 }
 
-contextBridge.exposeInMainWorld('telemyra', {
+contextBridge.exposeInMainWorld('alpenstudio', {
   engine: (method: string, ...args: unknown[]) => unwrap(ipcRenderer.invoke('engine:call', method, args)),
   app: (method: string, ...args: unknown[]) => unwrap(ipcRenderer.invoke('app:call', method, args)),
   on: (cb: (channel: string, payload: unknown) => void) => {

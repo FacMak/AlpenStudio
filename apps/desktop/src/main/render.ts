@@ -9,12 +9,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
-import type { Engine, RenderExecutor, RenderJobDto } from '@telemyra/engine/service/engine.ts';
-import { ffmpegBin, toolchainStatus } from '@telemyra/engine/service/probe.ts';
-import { buildMontageArgs, type MontageClip } from '@telemyra/engine/render/montage.ts';
-import { renderWidgetJob, pipeFrames, widgetDefsFor, providerFor, renderFrameRGBA, sequenceTimeMapper, ScriptHost, type WidgetJobPreset } from '@telemyra/engine/render/widgetRender.ts';
-import { verifyAlpha } from '@telemyra/engine/render/verify.ts';
-import { exportReframe, type ReframeState } from '@telemyra/engine/x360/service.ts';
+import type { Engine, RenderExecutor, RenderJobDto } from '@alpenstudio/engine/service/engine.ts';
+import { ffmpegBin, toolchainStatus } from '@alpenstudio/engine/service/probe.ts';
+import { buildMontageArgs, type MontageClip } from '@alpenstudio/engine/render/montage.ts';
+import { renderWidgetJob, pipeFrames, widgetDefsFor, providerFor, renderFrameRGBA, sequenceTimeMapper, ScriptHost, type WidgetJobPreset } from '@alpenstudio/engine/render/widgetRender.ts';
+import { verifyAlpha } from '@alpenstudio/engine/render/verify.ts';
+import { exportReframe, type ReframeState } from '@alpenstudio/engine/x360/service.ts';
 
 export interface AiPauser { pauseForRender(): Promise<void>; resumeAfterRender(): void }
 export interface MapJobRunner { (engine: Engine, job: RenderJobDto, out: string, onProgress: (p: number) => void, signal: AbortSignal): Promise<string> }
@@ -23,7 +23,7 @@ let mapRunner: MapJobRunner | null = null;
 export function setMapJobRunner(r: MapJobRunner): void { mapRunner = r; }
 
 function outputDir(): string {
-  const f = (globalThis as { telemyraRenderDir?: () => string }).telemyraRenderDir;
+  const f = (globalThis as { alpenstudioRenderDir?: () => string }).alpenstudioRenderDir;
   const d = f ? f() : path.join(process.cwd(), 'renders');
   fs.mkdirSync(d, { recursive: true });
   return d;

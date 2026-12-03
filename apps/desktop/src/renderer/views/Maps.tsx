@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { buildStyle, STYLE_IDS, STYLE_NAMES, type StyleId } from '@telemyra/engine/maps/styles.ts';
-import { followCamera, keyframeCamera, sampleTrack, trackPrefix, runStats, type Track, type CameraKeyframe } from '@telemyra/engine/maps/camera.ts';
+import { buildStyle, STYLE_IDS, STYLE_NAMES, type StyleId } from '@alpenstudio/engine/maps/styles.ts';
+import { followCamera, keyframeCamera, sampleTrack, trackPrefix, runStats, type Track, type CameraKeyframe } from '@alpenstudio/engine/maps/camera.ts';
 import { engine, useLoad, fmt } from '../api.ts';
 import { useApp, guard } from '../App.tsx';
 import { WMO } from './MapExport.ts';
 
-const mapApi = (m: string, ...a: unknown[]) => (window as unknown as { telemyra: { map: (m: string, ...a: unknown[]) => Promise<unknown> } }).telemyra.map(m, ...a);
+const mapApi = (m: string, ...a: unknown[]) => (window as unknown as { alpenstudio: { map: (m: string, ...a: unknown[]) => Promise<unknown> } }).alpenstudio.map(m, ...a);
 const EMPTY = { type: 'FeatureCollection', features: [] };
 type CamMode = 'follow' | 'keyframes' | 'free';
 

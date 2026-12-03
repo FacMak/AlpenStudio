@@ -8,15 +8,15 @@ import { BrowserWindow, ipcMain, session } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import type { Engine, RenderJobDto } from '@telemyra/engine/service/engine.ts';
-import { TileCache, DEFAULT_ALLOWED_HOSTS } from '@telemyra/engine/maps/tilecache.ts';
-import { SOURCES, attributionFor, type StyleId } from '@telemyra/engine/maps/styles.ts';
-import { overpassQuery, overpassToGeoJSON } from '@telemyra/engine/maps/osm.ts';
-import { openMeteoArchiveUrl, parseOpenMeteo } from '@telemyra/engine/maps/weather.ts';
-import { ffmpegArgs } from '@telemyra/engine/maps/exporter.ts';
-import type { Track } from '@telemyra/engine/maps/camera.ts';
-import type { RenderJob } from '@telemyra/engine/maps/scene.ts';
-import { ffmpegBin } from '@telemyra/engine/service/probe.ts';
+import type { Engine, RenderJobDto } from '@alpenstudio/engine/service/engine.ts';
+import { TileCache, DEFAULT_ALLOWED_HOSTS } from '@alpenstudio/engine/maps/tilecache.ts';
+import { SOURCES, attributionFor, type StyleId } from '@alpenstudio/engine/maps/styles.ts';
+import { overpassQuery, overpassToGeoJSON } from '@alpenstudio/engine/maps/osm.ts';
+import { openMeteoArchiveUrl, parseOpenMeteo } from '@alpenstudio/engine/maps/weather.ts';
+import { ffmpegArgs } from '@alpenstudio/engine/maps/exporter.ts';
+import type { Track } from '@alpenstudio/engine/maps/camera.ts';
+import type { RenderJob } from '@alpenstudio/engine/maps/scene.ts';
+import { ffmpegBin } from '@alpenstudio/engine/service/probe.ts';
 
 export const RESORT_BBOX: Record<string, { name: string; bbox: [number, number, number, number]; center: [number, number] }> = {
   saalbach: { name: 'Skicircus Saalbach Hinterglemm Leogang Fieberbrunn', bbox: [47.36, 12.48, 47.48, 12.82], center: [12.6364, 47.3913] },
@@ -33,7 +33,7 @@ function cacheFor(engine: Engine, projectId: string): TileCache {
   if (!c) {
     c = new TileCache(root, {
       allowedHosts: DEFAULT_ALLOWED_HOSTS,
-      fetcher: (u) => fetch(u, { headers: { 'User-Agent': 'Telemyra/0.1 (private, non-commercial)' } }),
+      fetcher: (u) => fetch(u, { headers: { 'User-Agent': 'AlpenStudio/0.1 (private, non-commercial)' } }),
     });
     for (const s of Object.values(SOURCES)) c.registerSource(s.id, s.tiles[0]!, s.licence, s.attribution);
     caches.set(root, c);
@@ -69,7 +69,7 @@ async function osmData(engine: Engine, resortId: string): Promise<{ pistes: unkn
     const url = endpoints[attempt % endpoints.length]!;
     try {
       const res = await fetch(url, {
-        method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'User-Agent': 'Telemyra/0.1 (private, non-commercial)' },
+        method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'User-Agent': 'AlpenStudio/0.1 (private, non-commercial)' },
         body: 'data=' + encodeURIComponent(overpassQuery(r.bbox)), signal: AbortSignal.timeout(150_000),
       });
       if (res.ok) json = (await res.json()) as { elements?: never[] };

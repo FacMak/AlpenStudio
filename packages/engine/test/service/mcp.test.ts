@@ -9,14 +9,14 @@ import { Engine } from '../../src/service/engine.ts';
 import { BridgeServer } from '../../src/bridge/http.ts';
 import { makeDemoData } from '../../src/service/demo.ts';
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), 'telemyra-mcp-'));
-process.env.TELEMYRA_CACHE_BASE = path.join(base, '_cache');
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'alpenstudio-mcp-'));
+process.env.ALPENSTUDIO_CACHE_BASE = path.join(base, '_cache');
 
 type ToolResult = { isError?: boolean; content: { type: string; text: string }[]; structuredContent?: Record<string, unknown> };
 
 async function client(port: number, token: string): Promise<Client> {
   const c = new Client({ name: 'test', version: '1' });
-  await c.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), { requestInit: { headers: { 'x-telemyra-token': token } } }));
+  await c.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), { requestInit: { headers: { 'x-alpenstudio-token': token } } }));
   return c;
 }
 
@@ -49,7 +49,7 @@ test('MCP over local HTTP bridge: read, validated write, permissions, render con
     assert.equal(denied.isError, true);
     assert.match(denied.content[0]!.text, /deaktiviert/);
     const res = await c.listResources();
-    assert.ok(res.resources.some((r) => r.uri === 'telemyra://widgets/schema'));
+    assert.ok(res.resources.some((r) => r.uri === 'alpenstudio://widgets/schema'));
     await c.close();
   } finally { await ro.stop(); }
 

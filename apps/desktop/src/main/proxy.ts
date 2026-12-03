@@ -6,8 +6,8 @@
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
-import type { Engine } from '@telemyra/engine/service/engine.ts';
-import { ffmpegBin, toolchainStatus } from '@telemyra/engine/service/probe.ts';
+import type { Engine } from '@alpenstudio/engine/service/engine.ts';
+import { ffmpegBin, toolchainStatus } from '@alpenstudio/engine/service/probe.ts';
 
 export class ProxyService extends EventEmitter {
   private running = new Map<string, Promise<string>>();
