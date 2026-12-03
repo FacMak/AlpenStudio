@@ -4,6 +4,57 @@ Actioncam-Medien-, Telemetrie- und Produktionsplattform für GoPro HERO13, Insta
 
 Spezifikation: [`CLAUDE.md`](CLAUDE.md) · **Status-Matrix: [`docs/STATUS.md`](docs/STATUS.md)** · Entscheidungen: [`docs/DECISIONS_SUMMARY.md`](docs/DECISIONS_SUMMARY.md) (Kurz) / [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Klick-Checkliste Hosts: [`docs/HOST_CHECKLIST.md`](docs/HOST_CHECKLIST.md) · **Weiterarbeiten auf anderem Rechner/Mac: [`docs/HANDOFF.md`](docs/HANDOFF.md)** · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
 
+## Weitermachen (Stand 03.12.2026)
+
+### 1. Auf dem Mac einrichten (einmalig)
+```bash
+git clone https://github.com/FacMak/Telemyra.git && cd Telemyra   # oder im vorhandenen Ordner: git pull
+git switch alpenmesh-studio      # bis der Branch in main gemergt ist (enthält auch diese Anleitung)
+brew install node@24 ffmpeg go arduino-cli
+npm ci
+npm test && npm run typecheck    # 77 Engine-Tests, sollen auch am Mac grün sein
+npm run start                    # Electron-App (am Mac noch mit Windows-Annahmen, siehe docs/HANDOFF.md §4)
+```
+Dann im Repo-Ordner `claude` starten. Claude Code liest `CLAUDE.md` (Spezifikation + Regeln) selbst. Kurze Aufträge reichen,
+die Regeln müssen nicht mitgeschickt werden. Der erste Satz einer neuen Sitzung:
+> Lies docs/HANDOFF.md und docs/STATUS.md und sag mir, was als Nächstes dran ist.
+
+### 2. Was bei Telemyra als Nächstes dran ist (Reihenfolge laut `docs/HANDOFF.md` §5)
+| # | Aufgabe | Wo | Was du tun musst |
+|---|---|---|---|
+| 1 | **Echte Daten testen:** HERO13-Clip (GPS9), Insta360-X6-2:1-Export, Fenix-8-`.fit`, Slopes `.slopes` + KMZ (Slopes ist das größte Formatrisiko) | beide Rechner | Dateien nach `poc/sample_data/real/` legen, dann `npm run echtdaten` (trägt das Ergebnis selbst in `docs/STATUS.md` ein) |
+| 2 | **Klick-Test Resolve-Panel + OGraf-Titel** | nur Windows-PC (Resolve Studio) | Liste `docs/HOST_CHECKLIST.md` abarbeiten |
+| 3 | **Externe SSD:** echtes Abziehen, „Für anderen Rechner vorbereiten“, dieselbe Bibliothek am Mac öffnen | Windows → Mac | SSD am PC vorbereiten, am Mac öffnen, Ergebnis Claude Code sagen |
+| 4 | Funktionen, die nur im PoC belegt sind, in der App nachweisen: X6-Reframing-Export, Alpha-Kartenexport, Kamerafahrt, KI Text→Widget | Windows-PC | Claude Code: „Arbeite Punkt 4 aus HANDOFF ab“ |
+| 5 | Noch nicht umgesetzt: perspektivische 360°-Overlays, Premiere Dynamic Link | – | erst entscheiden, ob gewünscht |
+| 6 | **Sicherheit:** Ollama hört auf `0.0.0.0` (im LAN erreichbar) | Windows-PC | `OLLAMA_HOST` auf `127.0.0.1` stellen |
+
+**macOS-Version von Telemyra** (Phase 7): Laut Spezifikation erst nach stabiler Windows-Version. Was dafür fehlt, steht in
+`docs/HANDOFF.md` §4: VideoToolbox statt NVENC, Mac-Paket, Plugin-Installer für macOS, Pfade in der UI. Wenn du sie vorziehen
+willst, sag es Claude Code ausdrücklich. Das ist eine Grundsatzentscheidung (Regel 1).
+
+### 3. AlpenMesh Studio (eigenes Teilprojekt im Ordner `AlpenMesh Studio/`)
+Firmware für den Skihelm-MP3-Player AlpenMesh Light 2 und das PC-Programm dazu. Unabhängig vom Telemyra-Code, mit eigener
+`AlpenMesh Studio/CLAUDE.md`, Stand in `AlpenMesh Studio/docs/STATUS.md`.
+```bash
+cd "AlpenMesh Studio"
+firmware/build.sh                         # Firmware 2.0.2 bauen (--flash: aufs Gerät, + und − 3 s halten)
+app/build_all.sh                          # App für Mac + Windows nach dist/
+open "dist/mac_arm64/AlpenMesh Studio.app"
+test/run_tests.sh                         # alle Tests ohne Hardware
+```
+Nächste Schritte dort: Mac-App zum ersten Mal mit dem Gerät starten, Firmware 2.0.2 aufspielen (über die App: Gerät →
+Firmware aktualisieren), danach die offenen Punkte in `AlpenMesh Studio/docs/STATUS.md`. Am besten Claude Code direkt in
+diesem Ordner starten: `cd "AlpenMesh Studio" && claude`.
+
+### 4. Branch und Abgleich zwischen den Rechnern
+- `alpenmesh-studio` enthält alles aus `main` plus AlpenMesh Studio und diese Anleitung. Zusammenführen: Claude Code sagen
+  „merge alpenmesh-studio in main und push“, danach wieder auf `main` arbeiten.
+- Vor jedem Rechnerwechsel: am alten Rechner committen und pushen, am neuen `git pull`. Testmedien, Zertifikate und Installer
+  sind absichtlich nicht im Repo (`docs/HANDOFF.md` §3).
+- Ergebnisse, die nur am Windows-PC prüfbar sind (AE, Resolve, NVENC, Installer), trägt Claude Code am Mac als „nicht geprüft“
+  ein, bis du sie meldest.
+
 ## Starten
 
 **Installiert (empfohlen):** Startmenü oder Desktop → **Telemyra**
@@ -75,6 +126,7 @@ apps/desktop/        Electron-App (main, preload, React-Renderer), Paketierung (
 plugins/             After-Effects-CEP-Panel, Resolve-Workflow-Integration, OGraf-Titel, install.ps1
 poc/01…08/           Phase-0-Prototypen mit FINDINGS.md
 docs/                Architekturentscheidungen
+AlpenMesh Studio/     eigenes Teilprojekt: Firmware AlpenMesh Light 2 + PC-App (Go), eigene CLAUDE.md
 scripts/             Prüfskripte (z. B. MCP-stdio-Check)
 ```
 
