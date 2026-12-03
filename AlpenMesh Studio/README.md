@@ -1,0 +1,59 @@
+# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.0.2 (Stand 03.12.2026)
+
+Neues Betriebssystem für den AlpenMesh Light 2 (läuft auch auf dem Light Mini Rev C, gleiche Pins) und das
+PC-Programm **AlpenMesh Studio** für Windows und Mac. Am PC läuft der Zugriff auf das Gerät nur über die App –
+die microSD erscheint nicht als Laufwerk.
+
+## 1. Installieren
+1. `AlpenMesh_Studio_Setup_1.0.2.exe` ausführen (entsteht mit `app/build_all.sh` + `installer/build_installer.sh` in `dist/`) (keine Administratorrechte nötig). Legt Startmenü- und
+   Desktop-Verknüpfung an. Windows SmartScreen kann warnen („Unbekannter Herausgeber“) → *Weitere Informationen* → *Trotzdem ausführen*.
+2. AlpenMesh Studio starten, Gerät mit USB-C-**Daten**kabel anstecken.
+3. Läuft auf dem Gerät noch die alte Firmware, zeigt die App „Ein Gerät antwortet nicht“ → **Neue Firmware aufspielen**
+   → am Gerät **+ und − gleichzeitig 3 s halten**. Die App findet das Laufwerk RPI-RP2 und kopiert die Firmware selbst.
+   Notfall (keine Reaktion): USB ab, Pads BOOT + GND verbinden, USB an.
+   Ohne App: Windows `firmware\FIRMWARE_OS_AUFSPIELEN.bat`, Mac `firmware/build.sh --flash`.
+
+Die Firmware ist mit „W25Q080 QSPI /4“ (halber Flash-Takt) gebaut – passt für Light 2 und für Light-Mini-Platine 1.
+
+## 2. Bedienung am Gerät (wie bisher, Neues mit ★)
+| Taste | kurz | lang |
+| --- | --- | --- |
+| Play | Play / Pause | 1 s (aus) = Ein, 2 s = Aus |
+| + | lauter | nächstes Lied |
+| − | leiser | voriges Lied |
+| ★ + und − zusammen | Akkustand als Pieptöne (4 = voll, 3, 2, 1 = fast leer) | 3 s am USB = Bootloader |
+
+★ Pieptöne (abschaltbar): Ein/Aus, Lautstärke-Grenze erreicht, Akku fast leer (alle 5 min), Karte gezogen.
+★ Weiter an der letzten Stelle im Lied (auch nach Aus/Ein).
+
+## 3. AlpenMesh Studio
+- **Wiedergabe:** aktuelles Lied, Fortschritt, Play/Pause/vor/zurück, Lautstärke, Ein/Aus, Akku (%, Spannung, Laden, Chip-Temperatur).
+- **Musik:** Dateien und Ordner auf der Karte ansehen, hochladen (Knopf oder ins Fenster ziehen, auch ganze Ordner),
+  löschen, umbenennen/verschieben, Ordner anlegen, auf den PC laden, freier Speicher, Wiedergabeliste mit Suche
+  und „dieses Lied spielen“. m4a/flac/wav/ogg … werden in MP3 umgewandelt (128 kbit/s, 44,1 kHz, Lautheit angeglichen,
+  wie MUSIK_FUER_ALPENMESH.bat), wenn ffmpeg gefunden wird (PATH, neben der App oder `Downloads\M4A_zu_MP3`).
+  Während Dateiänderungen pausiert die Musik am Gerät.
+- **Klang:** Bass (−6…+9 dB, unter ca. 340 Hz), Höhen (−6…+6 dB, über ca. 2 kHz), Balance, Mono, Vorlagen.
+- **Einstellungen:** Gerätename, Lautstärke-Grenze (Gehörschutz), Start-Lautstärke, Shuffle, Fortsetzen,
+  Pieptöne, LED beim Spielen, Selbstabschaltung (nie/5–120 min), Abspielordner.
+- **Gerät:** Firmware-Version, Seriennummer, Spielzeit-Statistik, Firmware-Update (eingebaut oder eigene UF2),
+  Neustart, Werkseinstellungen, Protokoll des Geräts.
+
+## 4. Mac
+`app/build_all.sh` erzeugt `dist/AlpenMesh_Studio_1.0.2_Mac_AppleSilicon.zip` (M1–M5) bzw. `..._Mac_Intel.zip`. Entpacken, App nach *Programme* ziehen. Auf dem Mac selbst gebaut ist das Bundle bereits ad-hoc signiert.
+Nicht von Apple beglaubigt: beim ersten Start Rechtsklick → *Öffnen*. Meldet macOS „beschädigt“:
+`xattr -cr "/Applications/AlpenMesh Studio.app"` im Terminal. Das Fenster öffnet sich in Chrome/Edge (App-Modus),
+sonst in Safari.
+
+## 5. Technik
+- Firmware: `firmware/AlpenMeshLight2_OS/` (`os.cpp` Gerät, `amlib.h` Protokoll/Einstellungen/Klang). Arduino-Pico 6.3.2,
+  ESP8266Audio 2.4.1, 265 KB Programm, 17,9 KB RAM. Kompilieren: Mac/Linux `firmware/build.sh`, Windows `FIRMWARE_OS_KOMPILIEREN.bat`.
+- USB: serielle Schnittstelle (CDC), Textprotokoll mit Prüfsumme (CRC32) für jede Datei; Datei wird erst als
+  `.part` geschrieben und nach geprüfter Prüfsumme umbenannt → abgebrochene Übertragung hinterlässt nichts Halbes.
+- Einstellungen im Flash (EEPROM-Bereich), geschrieben nur in der Pause oder zwischen zwei Liedern.
+  Die Lautstärke aus C6 wird übernommen, alles andere startet mit Standardwerten.
+- App: Go, eine Datei ohne Abhängigkeiten (Windows 7 MB, Installer 2,5 MB), Oberfläche im App-Fenster von Edge/Chrome,
+  nur auf 127.0.0.1 mit Zufallsschlüssel erreichbar.
+
+## 6. Stand
+Siehe [`docs/STATUS.md`](docs/STATUS.md).

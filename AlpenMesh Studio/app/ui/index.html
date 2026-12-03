@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>AlpenMesh Studio</title>
+<link rel="icon" href="/icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#14202e;--mut:#5d6b7c;--line:#dde4ec;--acc:#0b63ce;--acc2:#e8f1fc;--ok:#1a8a4a;--warn:#c27a00;--bad:#c62828;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f151c;--card:#18212b;--ink:#e6edf5;--mut:#93a1b1;--line:#2a3643;--acc:#4c9bff;--acc2:#1b2b3f}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+header img{width:30px;height:30px}header h1{font-size:16px;margin:0;font-weight:650}
+header .dev{color:var(--mut)}.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--acc2);font-size:13px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+main{flex:1;display:flex;min-height:0}
+nav{width:180px;padding:12px 8px;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:2px}
+nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;color:var(--ink)}
+nav button:hover{background:var(--acc2)}nav button.on{background:var(--acc);color:#fff}
+nav .ver{margin-top:auto;color:var(--mut);font-size:12px;padding:8px 12px}
+section{flex:1;overflow:auto;padding:18px 22px;display:none}section.on{display:block}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+button.b{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:8px;font:inherit}
+button.b:hover{border-color:var(--acc)}button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.d{color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+.big{font-size:22px;font-weight:650;word-break:break-word}.mut{color:var(--mut)}.small{font-size:12px}
+.ctl{display:flex;gap:12px;align-items:center;justify-content:center;margin:14px 0}
+.ctl button{width:54px;height:54px;border-radius:50%;font-size:20px}.ctl .pp{width:68px;height:68px;font-size:26px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc);width:0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}.kv b{font-weight:500;color:var(--mut)}
+.set{display:grid;grid-template-columns:220px 1fr;gap:14px 18px;align-items:center}
+.set label{color:var(--mut)}input[type=text],input[type=number],select{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.sw{position:relative;width:44px;height:24px;display:inline-block}.sw input{display:none}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:.15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i:after{left:23px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500;font-size:12px}tr:hover td{background:var(--acc2)}
+td.n{word-break:break-all}td.a{white-space:nowrap;text-align:right}td.a button{padding:3px 8px;margin-left:3px}
+.crumb{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.crumb a{cursor:pointer;color:var(--acc)}
+.drop{position:fixed;inset:0;background:rgba(11,99,206,.15);border:3px dashed var(--acc);display:none;align-items:center;justify-content:center;font-size:22px;z-index:20}
+.drop.on{display:flex}
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:30}
+#toast div{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;max-width:420px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#toast div.bad{background:var(--bad);color:#fff}
+.over{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:5}
+.over .card{max-width:520px;text-align:center}
+.wrap{position:relative;flex:1;display:flex;min-width:0}
+pre.log{background:#0d1117;color:#c9d1d9;border-radius:8px;padding:10px;height:280px;overflow:auto;font-size:12px;margin:0;white-space:pre-wrap}
+.q{max-height:220px;overflow:auto;margin-top:8px}.q div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.q .st{width:20px}.tabs2{display:flex;gap:6px;margin-bottom:12px}
+.tabs2 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{background:var(--acc2);border-radius:8px;padding:8px 12px;color:var(--ink);font-size:13px}
+.preset{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt=""><h1>AlpenMesh Studio</h1><span class="dev" id="hName"></span>
+  <span class="sp"></span>
+  <span class="chip" id="hBat" hidden></span>
+  <span class="chip"><span class="dot" id="hDot"></span><span id="hConn">Suche Gerät ...</span></span>
+</header>
+<main>
+<nav id="nav">
+  <button data-t="play" class="on">Wiedergabe</button>
+  <button data-t="music">Musik</button>
+  <button data-t="sound">Klang</button>
+  <button data-t="settings">Einstellungen</button>
+  <button data-t="device">Gerät</button>
+  <div class="ver" id="ver"></div>
+</nav>
+<div class="wrap">
+<div class="over" id="over">
+  <div class="card col">
+    <div class="big">Gerät anstecken</div>
+    <div class="mut">AlpenMesh Light 2 mit einem USB-C-<b>Daten</b>kabel an diesen Rechner anschließen. Das Gerät darf aus sein - es wird trotzdem gefunden.</div>
+    <div id="overOld" hidden class="col">
+      <div class="hint">Ein Gerät antwortet nicht. Vermutlich läuft noch die alte Firmware (ohne PC-Zugriff).</div>
+      <button class="b p" onclick="fwUpdate()">Neue Firmware aufspielen</button>
+    </div>
+    <div id="overFw" class="hint" hidden></div>
+    <div class="mut small" id="overErr"></div>
+  </div>
+</div>
+
+<!-- Wiedergabe -->
+<section id="t-play" class="on">
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <h3 id="pState">-</h3>
+      <div class="big" id="pTitle">-</div>
+      <div class="mut" id="pFolder"></div>
+      <div class="row" style="margin-top:12px"><div class="bar" style="flex:1"><i id="pBar"></i></div><span class="mut small" id="pTime"></span></div>
+      <div class="ctl">
+        <button class="b" onclick="cmd('CMD prev')" title="Voriges Lied">&#9198;</button>
+        <button class="b p pp" id="pPP" onclick="cmd('CMD toggle')" title="Play / Pause">&#9654;</button>
+        <button class="b" onclick="cmd('CMD next')" title="Nächstes Lied">&#9197;</button>
+      </div>
+      <div class="row"><span class="mut">Lautstärke</span><input type="range" id="pVol" min="1" max="24" style="flex:1"><b id="pVolN" style="width:52px;text-align:right"></b></div>
+      <div class="row" style="margin-top:12px">
+        <button class="b" id="pOnOff" onclick="onOff()">Ausschalten</button>
+        <button class="b" onclick="cmd('CMD beep')">Akkustand piepen</button>
+      </div>
+    </div>
+    <div class="card"><h3>Akku</h3>
+      <div class="row"><div class="big" id="bPct">-</div><div class="bar" style="flex:1"><i id="bBar"></i></div></div>
+      <div class="kv" style="margin-top:10px"><b>Spannung</b><span id="bV"></span><b>USB</b><span id="bUsb"></span><b>Temperatur</b><span id="bT"></span></div>
+      <div class="mut small" style="margin-top:8px">Prozent sind aus der Spannung geschätzt. Laden nur bei Zimmertemperatur.</div>
+    </div>
+    <div class="card"><h3>Karte</h3>
+      <div class="kv"><b>Lieder</b><span id="cTracks"></span><b>Abspielordner</b><span id="cFolder"></span><b>Reihenfolge</b><span id="cShuf"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Musik -->
+<section id="t-music">
+  <div class="tabs2"><button class="b on" id="mFilesB" onclick="mTab('files')">Dateien</button><button class="b" id="mListB" onclick="mTab('list')">Wiedergabeliste</button></div>
+  <div id="mFiles">
+    <div class="card" style="margin-bottom:12px">
+      <div class="row">
+        <div class="crumb" id="crumb"></div><span class="sp"></span>
+        <button class="b p" onclick="$('#upFiles').click()">Lieder hochladen</button>
+        <button class="b" onclick="$('#upDir').click()">Ordner hochladen</button>
+        <button class="b" onclick="mkdir()">Neuer Ordner</button>
+        <button class="b" onclick="ls(cwd)">&#8635;</button>
+      </div>
+      <input type="file" id="upFiles" multiple hidden accept=".mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.wma,.aiff,.aif">
+      <input type="file" id="upDir" webkitdirectory hidden>
+      <div class="row" style="margin-top:10px"><div class="bar" style="flex:1"><i id="spBar"></i></div><span class="mut small" id="spTxt">Speicher: -</span></div>
+      <div class="mut small" style="margin-top:6px">Dateien auch einfach ins Fenster ziehen. MP3 wird direkt kopiert<span id="ffHint"></span>. Während Dateiaenderungen pausiert die Musik.</div>
+    </div>
+    <div class="card" id="qCard" hidden style="margin-bottom:12px">
+      <div class="row"><b id="qTitle">Hochladen</b><span class="sp"></span><span class="mut small" id="qSpeed"></span><button class="b d" id="qStop" onclick="qCancel=true">Stopp</button></div>
+      <div class="bar" style="margin-top:8px"><i id="qBar"></i></div>
+      <div class="q" id="qList"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><span class="mut small" id="selInfo"></span><span class="sp"></span><button class="b d" id="delSel" onclick="delSel()" disabled>Auswahl löschen</button></div>
+      <table><thead><tr><th style="width:26px"><input type="checkbox" id="selAll"></th><th>Name</th><th style="width:90px">Größe</th><th></th></tr></thead><tbody id="files"></tbody></table>
+    </div>
+  </div>
+  <div id="mList" hidden class="card">
+    <div class="row" style="margin-bottom:8px"><input type="text" id="tFilter" placeholder="Suchen ..." style="flex:1"><span class="mut small" id="tCount"></span></div>
+    <table><tbody id="tracks"></tbody></table>
+  </div>
+</section>
+
+<!-- Klang -->
+<section id="t-sound">
+  <div class="grid">
+    <div class="card"><h3>Klang</h3>
+      <div class="col">
+        <div class="row"><span style="width:80px">Bass</span><input type="range" id="sBass" min="-6" max="9" style="flex:1"><b id="sBassN" style="width:56px;text-align:right"></b></div>
+        <div class="row"><span style="width:80px">Höhen</span><input type="range" id="sTreble" min="-6" max="6" style="flex:1"><b id="sTrebleN" style="width:56px;text-align:right"></b></div>
+        <div class="row"><span style="width:80px">Balance</span><input type="range" id="sBal" min="-10" max="10" style="flex:1"><b id="sBalN" style="width:56px;text-align:right"></b></div>
+        <div class="row"><span style="width:80px">Mono</span><label class="sw"><input type="checkbox" id="sMono"><i></i></label><span class="mut small">beide Ohren gleich - gut mit nur einem Ohrhörer</span></div>
+      </div>
+      <h3 style="margin-top:18px">Vorlagen</h3>
+      <div class="preset">
+        <button class="b" onclick="preset(0,0)">Neutral</button><button class="b" onclick="preset(6,0)">Mehr Bass</button>
+        <button class="b" onclick="preset(4,3)">Helm (Bass + Höhen)</button><button class="b" onclick="preset(-3,3)">Sprache / Hörbuch</button>
+      </div>
+    </div>
+    <div class="card"><h3>Hinweise</h3><div class="col mut">
+      <div>Änderungen gelten sofort, auch während die Musik läuft, und bleiben gespeichert.</div>
+      <div>Bei Anhebung wird das Signal um die halbe Anhebung leiser gemacht, damit es nicht verzerrt. Lauter stellen gleicht das aus.</div>
+      <div>Bass wirkt unter ca. 340 Hz, Höhen über ca. 2 kHz. Die kleinen Lautsprecher geben sehr tiefen Bass nicht wieder - +3 bis +6 dB sind meist am besten.</div>
+      <div>Balance: positiv = rechts lauter (links wird leiser).</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- Einstellungen -->
+<section id="t-settings">
+  <div class="card">
+    <div class="set">
+      <label>Gerätename</label><div class="row"><input type="text" id="eName" maxlength="23"><button class="b" onclick="setv('name',$('#eName').value)">Speichern</button></div>
+      <label>Lautstärke-Grenze</label><div class="row"><input type="range" id="eMax" min="1" max="24" style="max-width:300px"><b id="eMaxN"></b><span class="mut small">höchste Stufe über die Tasten (Gehörschutz)</span></div>
+      <label>Lautstärke beim Einschalten</label><div class="row"><select id="eStart"></select></div>
+      <label>Zufallswiedergabe (Shuffle)</label><label class="sw"><input type="checkbox" id="eShuf"><i></i></label>
+      <label>An der letzten Stelle weiter</label><div class="row"><label class="sw"><input type="checkbox" id="eRes"><i></i></label><span class="mut small">sonst beginnt das letzte Lied von vorne</span></div>
+      <label>Pieptöne</label><div class="row"><label class="sw"><input type="checkbox" id="eBeep"><i></i></label><span class="mut small">Ein/Aus, Grenze erreicht, Akku fast leer, Karte gezogen</span></div>
+      <label>LED blinkt beim Spielen</label><label class="sw"><input type="checkbox" id="eLed"><i></i></label>
+      <label>Selbstabschaltung in Pause</label><div class="row"><select id="eOff"><option value="0">nie</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>60</option><option>120</option></select><span class="mut small">Minuten (nicht am USB)</span></div>
+      <label>Abspielordner</label><div class="row"><select id="eFolder"></select><span class="mut small">nur Lieder aus diesem Ordner (mit Unterordnern)</span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Bedienung am Gerät</h3>
+    <div class="kv">
+      <b>Play 1 s halten</b><span>Einschalten</span><b>Play kurz / 2 s</b><span>Play/Pause / Ausschalten</span>
+      <b>+ kurz / lang</b><span>lauter / nächstes Lied</span><b>- kurz / lang</b><span>leiser / voriges Lied</span>
+      <b>+ und - kurz zusammen</b><span>Akkustand piepen (4 = voll ... 1 = fast leer)</span><b>+ und - 3 s (am USB)</b><span>Bootloader für Firmware-Update</span>
+    </div>
+  </div>
+</section>
+
+<!-- Gerät -->
+<section id="t-device">
+  <div class="grid">
+    <div class="card"><h3>Gerät</h3><div class="kv" id="dInfo"></div></div>
+    <div class="card"><h3>Firmware</h3>
+      <div class="kv"><b>Auf dem Gerät</b><span id="fDev">-</span><b>In dieser App</b><span id="fApp">-</span></div>
+      <div class="row" style="margin-top:12px"><button class="b p" onclick="fwUpdate()">Firmware aktualisieren</button><button class="b" onclick="$('#fwFile').click()">Andere UF2-Datei ...</button></div>
+      <input type="file" id="fwFile" accept=".uf2" hidden>
+      <div class="hint" id="fMsg" hidden style="margin-top:10px"></div>
+      <div class="mut small" style="margin-top:8px">Einstellungen und Musik bleiben erhalten.</div>
+    </div>
+    <div class="card"><h3>Wartung</h3><div class="row">
+      <button class="b" onclick="cmd('REBOOT')">Neu starten</button>
+      <button class="b d" onclick="factory()">Werkseinstellungen</button>
+      <button class="b" onclick="cmd('RESCAN').then(r=>r&&toast(r.tracks+' Lieder eingelesen'))">Karte neu einlesen</button>
+    </div><div class="mut small" style="margin-top:8px">Werkseinstellungen: Klang und Einstellungen zurück, Name, Statistik und Musik bleiben.</div></div>
+    <div class="card" style="grid-column:1/-1"><div class="row"><h3 style="margin:0">Protokoll</h3><span class="sp"></span><button class="b" onclick="copyLog()">Kopieren</button></div>
+      <pre class="log" id="log"></pre></div>
+  </div>
+</section>
+</div>
+</main>
+<div class="drop" id="drop">Loslassen zum Hochladen nach <b id="dropTo" style="margin-left:6px"></b></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+let TOKEN = new URLSearchParams(location.search).get('t') || sessionStorage.getItem('amt') || '';
+sessionStorage.setItem('amt', TOKEN); history.replaceState(null, '', '/');
+let S = null, SET = null, cwd = '/', items = [], tracks = [], logN = 0, qCancel = false, busy = false, lastFw = '';
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); }
+  for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+function toast(msg, bad) { const d = el('div', bad ? {class: 'bad'} : {}, msg); $('#toast').append(d); setTimeout(() => d.remove(), bad ? 7000 : 3500); }
+async function api(p, opt = {}) {
+  opt.headers = Object.assign({'X-AM-Token': TOKEN}, opt.headers || {});
+  const r = await fetch(p, opt);
+  if (r.status === 403) throw new Error('Kein Zugriff - App neu starten');
+  return r;
+}
+async function dev(c) {
+  const r = await api('/api/dev', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cmd: c})});
+  return r.json();
+}
+async function cmd(c) {
+  try { const r = await dev(c); if (!r.ok) { toast(r.err || 'Fehler', true); return null; } return r; }
+  catch (e) { toast(e.message, true); return null; }
+}
+const fmtB = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : b >= 1e3 ? Math.round(b / 1e3) + ' kB' : b + ' B';
+const fmtT = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const base = p => p.split('/').pop();
+const join = (a, b) => (a === '/' ? '' : a) + '/' + b;
+const VOLDB = v => (-54 * (1 - (v - 1) / 23) - 2.2).toFixed(0);
+
+// ---------------- Navigation
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 't-' + b.dataset.t));
+  if (b.dataset.t === 'music' && S && S.connected) { ls(cwd); card(); }
+  if ((b.dataset.t === 'settings') && S && S.connected) loadFolders();
+});
+
+// ---------------- Status
+async function poll() {
+  try {
+    const r = await api('/api/state'); const st = await r.json();
+    const was = S && S.connected; S = st; render();
+    if (st.connected && !was) onConnect();
+  } catch (e) { $('#hConn').textContent = 'App-Fehler: ' + e.message; }
+  setTimeout(poll, S && S.op ? 300 : 1000);
+}
+async function onConnect() {
+  const r = await cmd('GET'); if (r) { SET = r.set; STATS = r.stats; renderSet(); }
+  loadTracks();
+  if ($('#t-music').classList.contains('on')) { ls(cwd); card(); }
+}
+let STATS = null;
+function render() {
+  const st = S, s = st.status;
+  $('#ver').textContent = 'Studio ' + st.app;
+  $('#fApp').textContent = st.fwApp;
+  $('#ffHint').textContent = st.ffmpeg ? ', andere Formate (m4a, flac, wav ...) werden in MP3 umgewandelt' : ' (andere Formate: ffmpeg nicht gefunden)';
+  const fw = st.op && st.op.kind === 'firmware';
+  $('#over').hidden = st.connected || fw && false;
+  $('#overOld').hidden = !(st.unknown && st.unknown.length) || fw;
+  $('#overErr').textContent = st.err ? 'Zuletzt: ' + st.err : '';
+  $('#overFw').hidden = !fw; if (fw) $('#overFw').textContent = st.op.msg;
+  if (fw) { $('#fMsg').hidden = false; $('#fMsg').textContent = st.op.msg; lastFw = st.op.msg; }
+  else if (lastFw) { $('#fMsg').textContent = lastFw; }
+  $('#hDot').className = 'dot ' + (st.connected ? 'ok' : fw ? 'warn' : 'bad');
+  $('#hConn').textContent = st.connected ? 'Verbunden' : fw ? 'Firmware-Update ...' : 'Suche Gerät ...';
+  if (!st.connected || !s) { $('#hBat').hidden = true; $('#hName').textContent = ''; return; }
+  $('#hName').textContent = st.hello.name + ' - ' + st.hello.dev;
+  $('#hBat').hidden = false;
+  $('#hBat').textContent = (s.usb ? (s.chg === 'voll' ? 'Akku voll ' : 'Lädt ') : 'Akku ') + s.pct + ' %';
+  // Wiedergabe
+  $('#pState').textContent = !s.on ? 'Aus (am USB)' : !s.card ? 'Keine Karte' : !s.tracks ? 'Keine MP3 auf der Karte' : s.play ? 'Spielt' : 'Pause';
+  $('#pTitle').textContent = s.path ? base(s.path).replace(/\.mp3$/i, '') : '-';
+  $('#pFolder').textContent = s.path ? s.path.slice(0, -base(s.path).length - 1) || '/' : '';
+  const pct = s.size ? s.pos / s.size * 100 : 0; $('#pBar').style.width = pct + '%';
+  $('#pTime').textContent = s.size ? 'ca. ' + fmtT(s.pos * 8 / 128000) + ' / ' + fmtT(s.size * 8 / 128000) : '';
+  $('#pPP').innerHTML = s.play ? '&#10074;&#10074;' : '&#9654;';
+  $('#pOnOff').textContent = s.on ? 'Ausschalten' : 'Einschalten';
+  const v = $('#pVol'); v.max = s.volMax; if (document.activeElement !== v) v.value = s.vol; $('#pVolN').textContent = s.vol + ' / ' + s.volMax;
+  $('#bPct').textContent = s.pct + ' %'; $('#bBar').style.width = s.pct + '%';
+  $('#bBar').style.background = s.pct < 15 ? 'var(--bad)' : s.pct < 35 ? 'var(--warn)' : 'var(--ok)';
+  $('#bV').textContent = s.vbat.toFixed(2) + ' V' + (s.lowBat ? ' - fast leer' : '');
+  $('#bUsb').textContent = s.usb ? (s.chg === 'voll' ? 'angesteckt, voll' : 'angesteckt, lädt') : 'nein';
+  $('#bT').textContent = s.temp.toFixed(1) + ' °C (Chip)';
+  $('#cTracks').textContent = s.tracks + (s.dirty ? ' (Änderungen werden beim nächsten Abspielen eingelesen)' : '');
+  $('#cFolder').textContent = SET && SET.folder ? SET.folder + (s.folderMissing ? ' (fehlt - ganze Karte)' : '') : 'ganze Karte';
+  $('#cShuf').textContent = SET ? (SET.shuffle ? 'zufällig' : 'alphabetisch') : '';
+  $('#fDev').textContent = st.hello.fw;
+  const up = s.up, ps = STATS ? STATS.playSec : 0;
+  const info = [['Name', st.hello.name], ['Modell', st.hello.dev], ['Seriennummer', st.hello.id], ['Anschluss', st.port],
+    ['Läuft seit', fmtT(up)], ['Abtastrate', s.rate ? s.rate + ' Hz' : '-'],
+    ['Gesamte Spielzeit', STATS ? fmtT(STATS.playSec) : '-'], ['Einschaltungen', STATS ? STATS.powerOns : '-'], ['Hochgeladene Dateien', STATS ? STATS.uploads : '-']];
+  const di = $('#dInfo'); di.replaceChildren(); for (const [k, x] of info) di.append(el('b', {}, k), el('span', {}, x));
+  // Upload-Fortschritt eines einzelnen Liedes
+  if (st.op && (st.op.kind === 'upload' || st.op.kind === 'convert') && qActive) {
+    const o = st.op; qFile = o.kind === 'convert' ? 0 : o.done;
+    $('#qTitle').textContent = (o.kind === 'convert' ? 'Wandle um: ' : 'Kopiere: ') + o.name;
+    updQ();
+  }
+}
+$('#pVol').oninput = () => $('#pVolN').textContent = $('#pVol').value + ' / ' + $('#pVol').max;
+$('#pVol').onchange = () => cmd('CMD vol ' + $('#pVol').value);
+function onOff() { if (!S.status) return; if (S.status.on) { if (confirm('Gerät ausschalten?')) cmd('CMD off'); } else cmd('CMD on'); }
+
+// ---------------- Einstellungen
+let tmr = {};
+function setv(k, v, quiet) {
+  return cmd('SET ' + k + ' ' + v).then(r => { if (r) { SET = r.set; STATS = r.stats; renderSet(); if (!quiet) toast('Gespeichert'); } return r; });
+}
+function later(k, v) { clearTimeout(tmr[k]); tmr[k] = setTimeout(() => setv(k, v, true), 250); }
+function renderSet() {
+  if (!SET) return;
+  const act = document.activeElement;
+  const put = (id, v) => { if ($(id) !== act) $(id).value = v; };
+  put('#sBass', SET.bass); put('#sTreble', SET.treble); put('#sBal', SET.balance);
+  $('#sBassN').textContent = (SET.bass > 0 ? '+' : '') + SET.bass + ' dB'; $('#sTrebleN').textContent = (SET.treble > 0 ? '+' : '') + SET.treble + ' dB';
+  $('#sBalN').textContent = SET.balance === 0 ? 'Mitte' : (SET.balance > 0 ? 'R +' : 'L +') + Math.abs(SET.balance);
+  $('#sMono').checked = SET.mono;
+  if ($('#eName') !== act) $('#eName').value = SET.name;
+  put('#eMax', SET.volMax); $('#eMaxN').textContent = SET.volMax + ' / 24';
+  const es = $('#eStart'); es.replaceChildren(el('option', {value: 0}, 'wie zuletzt'));
+  for (let i = 1; i <= SET.volMax; i++) es.append(el('option', {value: i}, 'Stufe ' + i));
+  es.value = SET.volStart;
+  $('#eShuf').checked = SET.shuffle; $('#eRes').checked = SET.resume; $('#eBeep').checked = SET.beeps; $('#eLed').checked = SET.ledPlay;
+  const eo = $('#eOff'); if (![...eo.options].some(o => +o.value === SET.autoOff)) eo.append(el('option', {}, SET.autoOff)); eo.value = SET.autoOff;
+  const ef = $('#eFolder'); if (![...ef.options].some(o => o.value === SET.folder)) ef.append(el('option', {value: SET.folder}, SET.folder || 'ganze Karte')); ef.value = SET.folder;
+}
+for (const [id, k] of [['#sBass', 'bass'], ['#sTreble', 'treble'], ['#sBal', 'balance']]) $(id).oninput = () => { SET[k] = +$(id).value; renderSet(); later(k, $(id).value); };
+$('#sMono').onchange = () => setv('mono', $('#sMono').checked ? 1 : 0, true);
+function preset(b, t) { setv('bass', b, true).then(() => setv('treble', t)); }
+$('#eMax').oninput = () => $('#eMaxN').textContent = $('#eMax').value + ' / 24';
+$('#eMax').onchange = () => setv('volMax', $('#eMax').value);
+$('#eStart').onchange = () => setv('volStart', $('#eStart').value);
+$('#eShuf').onchange = () => setv('shuffle', $('#eShuf').checked ? 1 : 0);
+$('#eRes').onchange = () => setv('resume', $('#eRes').checked ? 1 : 0);
+$('#eBeep').onchange = () => setv('beeps', $('#eBeep').checked ? 1 : 0);
+$('#eLed').onchange = () => setv('ledPlay', $('#eLed').checked ? 1 : 0);
+$('#eOff').onchange = () => setv('autoOff', $('#eOff').value);
+$('#eFolder').onchange = () => setv('folder', $('#eFolder').value).then(r => r && toast('Abspielordner gilt ab dem nächsten Lied'));
+async function loadFolders() {
+  const r = await cmd('LS /'); const ef = $('#eFolder'); ef.replaceChildren(el('option', {value: ''}, 'ganze Karte'));
+  if (r) for (const it of r.items) if (it.d) ef.append(el('option', {value: '/' + it.n}, '/' + it.n));
+  renderSet();
+}
+function factory() { if (confirm('Alle Einstellungen auf Werkseinstellung? (Musik, Name und Statistik bleiben)')) cmd('FACTORY').then(r => { if (r) { SET = r.set; renderSet(); toast('Zurückgesetzt'); } }); }
+
+// ---------------- Dateien
+function mTab(t) { $('#mFiles').hidden = t !== 'files'; $('#mList').hidden = t !== 'list'; $('#mFilesB').classList.toggle('on', t === 'files'); $('#mListB').classList.toggle('on', t === 'list'); if (t === 'list') loadTracks(); }
+async function ls(p) {
+  const r = await cmd('LS ' + p); if (!r) { if (p !== '/') ls('/'); return; }
+  cwd = r.path; items = r.items.sort((a, b) => (b.d ? 1 : 0) - (a.d ? 1 : 0) || a.n.localeCompare(b.n, 'de', {numeric: true}));
+  const c = $('#crumb'); c.replaceChildren();
+  const parts = cwd.split('/').filter(Boolean); let acc = '';
+  c.append(el('a', {onclick: () => ls('/')}, 'Karte'));
+  for (const x of parts) { acc += '/' + x; const to = acc; c.append(' / ', el('a', {onclick: () => ls(to)}, x)); }
+  const tb = $('#files'); tb.replaceChildren();
+  if (cwd !== '/') tb.append(el('tr', {}, el('td'), el('td', {class: 'n'}, el('a', {onclick: () => ls(cwd.slice(0, cwd.lastIndexOf('/')) || '/'), style: 'cursor:pointer'}, '← zurück')), el('td'), el('td')));
+  for (const it of items) {
+    const full = join(cwd, it.n), isMp3 = /\.mp3$/i.test(it.n);
+    const cb = el('input', {type: 'checkbox'}); cb.dataset.p = full; cb.onchange = selUpd;
+    const name = it.d ? el('a', {onclick: () => ls(full), style: 'cursor:pointer;font-weight:600'}, '📁 ' + it.n) : el('span', {}, (isMp3 ? '♪ ' : '') + it.n);
+    const acts = el('td', {class: 'a'});
+    if (isMp3) acts.append(el('button', {class: 'b', title: 'Abspielen', onclick: () => playPath(full)}, '▶'));
+    if (!it.d) acts.append(el('button', {class: 'b', title: 'Auf den PC laden', onclick: () => download(full)}, '⬇'));
+    acts.append(el('button', {class: 'b', title: 'Umbenennen / verschieben', onclick: () => rename(full)}, '✎'),
+      el('button', {class: 'b d', title: 'Löschen', onclick: () => del([full])}, '✕'));
+    tb.append(el('tr', {}, el('td', {}, cb), el('td', {class: 'n'}, name), el('td', {class: 'mut'}, it.d ? '' : fmtB(it.s)), acts));
+  }
+  if (!items.length) tb.append(el('tr', {}, el('td'), el('td', {class: 'mut'}, 'Leer - Lieder hierher ziehen'), el('td'), el('td')));
+  $('#selAll').checked = false; selUpd(); $('#dropTo').textContent = cwd;
+}
+function selUpd() { const n = document.querySelectorAll('#files input:checked').length; $('#delSel').disabled = !n; $('#selInfo').textContent = n ? n + ' ausgewählt' : items.length + ' Einträge'; }
+$('#selAll').onchange = () => { document.querySelectorAll('#files input[type=checkbox]').forEach(c => c.checked = $('#selAll').checked); selUpd(); };
+async function card() {
+  $('#spTxt').textContent = 'Speicher wird gezählt ...';
+  const r = await cmd('CARD'); if (!r) { $('#spTxt').textContent = 'Speicher: -'; return; }
+  if (r.free === undefined) { $('#spTxt').textContent = fmtB(r.total) + ' (freier Platz wird in der Pause gezählt)'; $('#spBar').style.width = '0'; return; }
+  const used = r.total - r.free; $('#spBar').style.width = (used / r.total * 100) + '%';
+  $('#spTxt').textContent = fmtB(r.free) + ' frei von ' + fmtB(r.total) + (r.fat ? ' (FAT' + r.fat + ')' : '');
+  cardFree = r.free;
+}
+let cardFree = null;
+async function mkdir() { const n = prompt('Name des neuen Ordners:'); if (!n) return; if (/[\/\\]/.test(n)) return toast('Ohne / im Namen', true); if (await cmd('MKDIR ' + join(cwd, n))) ls(cwd); }
+async function rename(p) {
+  const n = prompt('Neuer Name oder Pfad (mit / beginnen = anderer Ordner):', base(p)); if (!n || n === base(p)) return;
+  const to = n.startsWith('/') ? n : join(p.slice(0, p.lastIndexOf('/')) || '/', n);
+  if (await cmd('MV ' + p + '\t' + to)) { ls(cwd); loadTracks(); }
+}
+async function del(list) {
+  if (!confirm(list.length === 1 ? '"' + base(list[0]) + '" löschen? (Ordner mit Inhalt)' : list.length + ' Einträge löschen?')) return;
+  for (const p of list) if (!await cmd('RM ' + p)) break;
+  await cmd('RESCAN'); ls(cwd); card(); loadTracks();
+}
+function delSel() { del([...document.querySelectorAll('#files input:checked')].map(c => c.dataset.p)); }
+async function download(p) {
+  toast('Lade ' + base(p) + ' ...');
+  const r = await api('/api/download?path=' + encodeURIComponent(p));
+  if ((r.headers.get('Content-Type') || '').startsWith('application/json')) { const j = await r.json(); return toast(j.err, true); }
+  const b = await r.blob(); const a = el('a', {href: URL.createObjectURL(b), download: base(p)}); document.body.append(a); a.click(); a.remove();
+}
+async function playPath(p) {
+  await loadTracks(); const i = tracks.indexOf(p);
+  if (i < 0) { const r = await cmd('RESCAN'); if (r) { await loadTracks(); } }
+  const j = tracks.indexOf(p);
+  if (j < 0) return toast('Lied liegt nicht im Abspielordner', true);
+  if (await cmd('CMD track ' + j)) toast('Spiele ' + base(p));
+}
+async function loadTracks() {
+  const r = await cmd('TRACKS'); if (!r) return; tracks = r.tracks; renderTracks();
+}
+function renderTracks() {
+  const f = $('#tFilter').value.toLowerCase(), tb = $('#tracks'); tb.replaceChildren(); let n = 0;
+  tracks.forEach((t, i) => {
+    if (f && !t.toLowerCase().includes(f)) return; if (++n > 400) return;
+    tb.append(el('tr', {}, el('td', {class: 'mut small', style: 'width:44px'}, i + 1), el('td', {class: 'n'}, base(t).replace(/\.mp3$/i, ''), el('div', {class: 'mut small'}, t.slice(0, -base(t).length - 1) || '/')),
+      el('td', {class: 'a'}, el('button', {class: 'b', onclick: () => cmd('CMD track ' + i)}, '▶'))));
+  });
+  $('#tCount').textContent = tracks.length + ' Lieder' + (n > 400 ? ' (erste 400 Treffer)' : '');
+}
+$('#tFilter').oninput = renderTracks;
+
+// ---------------- Hochladen
+let qActive = false, qFile = 0, qDone = 0, qTotal = 0, qT0 = 0;
+function updQ() {
+  const done = qDone + qFile, pct = qTotal ? done / qTotal * 100 : 0; $('#qBar').style.width = pct + '%';
+  const dt = (Date.now() - qT0) / 1000, sp = dt > 1 ? done / dt : 0;
+  $('#qSpeed').textContent = sp ? (sp / 1e6).toFixed(2) + ' MB/s, noch ca. ' + fmtT((qTotal - done) / sp) : '';
+}
+async function upload(list) {   // list: [{file, rel}]
+  if (!S || !S.connected) return toast('Kein Gerät verbunden', true);
+  if (qActive) return toast('Es wird schon hochgeladen', true);
+  list = list.filter(x => !x.file.name.startsWith('.') && /\.(mp3|m4a|aac|flac|wav|ogg|opus|wma|aiff?|alac|mp4|webm)$/i.test(x.file.name));
+  if (!list.length) return toast('Keine Audiodateien gefunden', true);
+  qTotal = list.reduce((a, x) => a + x.file.size, 0);
+  if (cardFree !== null && qTotal > cardFree) { if (!confirm('Die Dateien (' + fmtB(qTotal) + ') sind größer als der freie Platz (' + fmtB(cardFree) + '). Trotzdem versuchen?')) return; }
+  qActive = true; qCancel = false; qDone = 0; qFile = 0; qT0 = Date.now();
+  $('#qCard').hidden = false; $('#qStop').disabled = false; const ql = $('#qList'); ql.replaceChildren();
+  const rows = list.map(x => { const st = el('span', {class: 'st'}, '•'), msg = el('span', {class: 'mut small'}); const d = el('div', {}, st, el('span', {style: 'flex:1'}, x.rel), msg); ql.append(d); return {st, msg}; });
+  let ok = 0, bad = 0; const target = cwd;
+  for (let i = 0; i < list.length; i++) {
+    if (qCancel) { rows[i].msg.textContent = 'abgebrochen'; continue; }
+    const x = list[i]; $('#qTitle').textContent = 'Kopiere: ' + x.rel + ' (' + (i + 1) + '/' + list.length + ')';
+    rows[i].st.textContent = '…'; rows[i].st.parentElement.scrollIntoView({block: 'nearest'});
+    try {
+      const r = await api('/api/upload?path=' + encodeURIComponent(join(target, x.rel)), {method: 'POST', body: x.file});
+      const j = await r.json();
+      if (j.ok) { ok++; rows[i].st.textContent = '✓'; rows[i].msg.textContent = fmtB(j.size); }
+      else { bad++; rows[i].st.textContent = '✕'; rows[i].msg.textContent = j.err; }
+    } catch (e) { bad++; rows[i].st.textContent = '✕'; rows[i].msg.textContent = e.message; }
+    qDone += x.file.size; qFile = 0; updQ();
+  }
+  $('#qTitle').textContent = 'Fertig: ' + ok + ' kopiert' + (bad ? ', ' + bad + ' Fehler' : '') + (qCancel ? ' (gestoppt)' : '');
+  $('#qStop').disabled = true; qActive = false;
+  await cmd('RESCAN'); ls(cwd); card(); loadTracks();
+  toast(ok + ' Lieder kopiert' + (bad ? ', ' + bad + ' Fehler' : ''), bad > 0);
+}
+$('#upFiles').onchange = e => { upload([...e.target.files].map(f => ({file: f, rel: f.name}))); e.target.value = ''; };
+$('#upDir').onchange = e => { upload([...e.target.files].map(f => ({file: f, rel: f.webkitRelativePath || f.name}))); e.target.value = ''; };
+// Ziehen & Ablegen (auch ganze Ordner)
+let dragN = 0;
+window.addEventListener('dragenter', e => { if (!S || !S.connected) return; e.preventDefault(); dragN++; $('#drop').classList.add('on'); });
+window.addEventListener('dragleave', e => { if (--dragN <= 0) { dragN = 0; $('#drop').classList.remove('on'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', async e => {
+  e.preventDefault(); dragN = 0; $('#drop').classList.remove('on'); if (!S || !S.connected) return;
+  const out = [];
+  const walk = (entry, pre) => new Promise(res => {
+    if (entry.isFile) entry.file(f => { out.push({file: f, rel: pre + f.name}); res(); }, res);
+    else if (entry.isDirectory) { const rd = entry.createReader(); const all = []; const more = () => rd.readEntries(async es => { if (!es.length) { for (const x of all) await walk(x, pre + entry.name + '/'); res(); } else { all.push(...es); more(); } }, res); more(); }
+    else res();
+  });
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (entries.length) for (const en of entries) await walk(en, ''); else for (const f of e.dataTransfer.files) out.push({file: f, rel: f.name});
+  document.querySelector('#nav button[data-t=music]').click();
+  upload(out);
+});
+
+// ---------------- Firmware
+async function fwUpdate(file) {
+  const msg = S && S.connected ? 'Firmware ' + S.fwApp + ' aufspielen? Das Gerät startet dabei neu.' : 'Neue Firmware aufspielen? Danach am Gerät + und - gleichzeitig 3 s halten (USB steckt).';
+  if (!confirm(msg)) return;
+  const r = await api('/api/firmware', {method: 'POST', body: file || ''}); const j = await r.json();
+  if (!j.ok) toast(j.err, true); else { $('#fMsg').hidden = false; $('#fMsg').textContent = 'Startet ...'; }
+}
+$('#fwFile').onchange = e => { if (e.target.files[0]) fwUpdate(e.target.files[0]); e.target.value = ''; };
+
+// ---------------- Protokoll
+async function logs() {
+  try {
+    const r = await api('/api/logs?since=' + logN); const l = await r.json();
+    if (l.length) { const p = $('#log'), atEnd = p.scrollTop + p.clientHeight >= p.scrollHeight - 20; for (const x of l) { p.append(x.t + '  ' + x.text + '\n'); logN = x.n; } if (atEnd) p.scrollTop = p.scrollHeight; }
+  } catch (e) {}
+  setTimeout(logs, 1500);
+}
+function copyLog() { navigator.clipboard.writeText($('#log').textContent).then(() => toast('Protokoll kopiert')); }
+
+setInterval(() => api('/api/hb').catch(() => {}), 3000);
+poll(); logs();
+</script>
+</body>
+</html>

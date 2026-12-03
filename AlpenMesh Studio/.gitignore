@@ -1,0 +1,9 @@
+# Build-Ergebnisse (Firmware-UF2 in firmware/ und app/fw/ bleiben eingecheckt)
+firmware/build/
+firmware/AlpenMeshLight2_OS/build/
+dist/
+test/simdev
+test/eqtest
+test/studio_test
+test/shots/
+*.su
