@@ -35,18 +35,43 @@ claude mcp add alpenstudio -- "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\
   weiter „Telemyra“, damit die Nachweise unverändert bleiben.
 - Am Mac genügt: neu klonen (Abschnitt 1) oder im alten Ordner `git remote set-url` wie oben.
 
-### 1. Auf dem Mac einrichten (einmalig)
+### 1. Am Mac mit Claude Code weiterarbeiten
+Alles liegt auf `main` (AlpenStudio und `AlpenMesh Studio/`). Einmalig im Terminal am Mac:
 ```bash
-git clone https://github.com/FacMak/AlpenStudio.git && cd AlpenStudio   # oder im vorhandenen Ordner: git pull
-git switch alpenmesh-studio      # bis der Branch in main gemergt ist (enthält auch diese Anleitung)
-brew install node@24 ffmpeg go arduino-cli
-npm ci
-npm test && npm run typecheck    # 80 Engine-Tests (5 davon ohne Testmedien übersprungen), sollen auch am Mac grün sein
-npm run start                    # Electron-App (am Mac noch mit Windows-Annahmen, siehe docs/HANDOFF.md §4)
+brew install gh
+gh auth login                                   # GitHub.com → HTTPS → im Browser anmelden
+gh repo clone FacMak/AlpenStudio ~/AlpenStudio  # liegt der Ordner schon da: cd ~/AlpenStudio && git pull
+cd ~/AlpenStudio
+claude
 ```
-Dann im Repo-Ordner `claude` starten. Claude Code liest `CLAUDE.md` (Spezifikation + Regeln) selbst. Kurze Aufträge reichen,
-die Regeln müssen nicht mitgeschickt werden. Der erste Satz einer neuen Sitzung:
-> Lies docs/HANDOFF.md und docs/STATUS.md und sag mir, was als Nächstes dran ist.
+Claude Code liest `CLAUDE.md` (Spezifikation und Regeln) selbst, die Regeln musst du nicht mitschicken. Die folgenden Sätze
+kannst du so kopieren:
+
+**Erste Sitzung (Einrichtung):**
+> Richte dieses Repo auf diesem Mac ein. Installiere mit Homebrew, was fehlt (Node 24, ffmpeg, Go, arduino-cli), dann
+> `npm ci`, `npm test`, `npm run typecheck`, und im Ordner „AlpenMesh Studio“ `test/run_tests.sh` und `app/build_all.sh`.
+> Sag mir am Ende kurz, was läuft und was nicht. Was nur am Windows-PC prüfbar ist (After Effects, Resolve, NVENC,
+> Windows-Installer), bleibt in den STATUS-Dateien „nicht geprüft“.
+
+**AlpenStudio weiterbauen (jede neue Sitzung):**
+> Lies docs/HANDOFF.md und docs/STATUS.md und arbeite die offenen Punkte ab, die am Mac machbar sind, der Reihe nach.
+> Arbeite so lange und selbstständig wie möglich und frag nur, wenn eine Entscheidung wirklich von mir abhängt.
+
+**macOS-Version von AlpenStudio starten (Phase 7):**
+> Beginne mit der macOS-Portierung laut docs/HANDOFF.md §4: Windows-Annahmen im Code beheben, macOS-Target für
+> `npm run dist` ergänzen, App am Mac starten und testen. Am Windows-PC prüfbare Punkte bleiben „nicht geprüft“.
+
+**Nach einem Skitag (Echtdaten):** Dateien nach `poc/sample_data/real/` legen, dann:
+> Werte die Echtdaten in poc/sample_data/real aus (`npm run echtdaten`), behebe gefundene Fehler und trag das Ergebnis ein.
+
+**AlpenMesh Studio (Skihelm-Player):** Claude Code im Unterordner starten (`cd ~/AlpenStudio/"AlpenMesh Studio" && claude`):
+> Lies CLAUDE.md und docs/STATUS.md. Das AlpenMesh Light 2 hängt per USB am Mac. Starte die Mac-App, prüfe die Verbindung
+> und bring die Firmware auf 2.0.2. Danach arbeite die offenen Punkte aus docs/STATUS.md ab.
+
+(Zum Firmware-Aufspielen musst du am Gerät + und − gleichzeitig 3 s halten, wenn die App darum bittet.)
+
+**Am Ende jeder Sitzung:**
+> Trag den Stand in docs/STATUS.md und docs/HANDOFF.md ein, committe und pushe auf main.
 
 ### 2. Was bei AlpenStudio als Nächstes dran ist (Reihenfolge laut `docs/HANDOFF.md` §5)
 | # | Aufgabe | Wo | Was du tun musst |
@@ -76,9 +101,8 @@ Nächste Schritte dort: Mac-App zum ersten Mal mit dem Gerät starten, Firmware 
 Firmware aktualisieren), danach die offenen Punkte in `AlpenMesh Studio/docs/STATUS.md`. Am besten Claude Code direkt in
 diesem Ordner starten: `cd "AlpenMesh Studio" && claude`.
 
-### 4. Branch und Abgleich zwischen den Rechnern
-- `alpenmesh-studio` enthält alles aus `main` plus AlpenMesh Studio und diese Anleitung. Zusammenführen: Claude Code sagen
-  „merge alpenmesh-studio in main und push“, danach wieder auf `main` arbeiten.
+### 4. Abgleich zwischen den Rechnern
+- Gearbeitet wird auf `main`. Der Branch `alpenmesh-studio` ist vollständig in `main` gemergt (PR #1) und wird nicht mehr gebraucht.
 - Vor jedem Rechnerwechsel: am alten Rechner committen und pushen, am neuen `git pull`. Testmedien, Zertifikate und Installer
   sind absichtlich nicht im Repo (`docs/HANDOFF.md` §3).
 - Ergebnisse, die nur am Windows-PC prüfbar sind (AE, Resolve, NVENC, Installer), trägt Claude Code am Mac als „nicht geprüft“
