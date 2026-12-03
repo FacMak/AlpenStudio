@@ -1,5 +1,5 @@
-// Telemyra – DaVinci Resolve Studio Workflow Integration plugin (Electron, sandboxed renderer + contextBridge).
-// Main process talks to the Telemyra desktop bridge (127.0.0.1:47831, header x-telemyra-token) and to Resolve
+// AlpenStudio – DaVinci Resolve Studio Workflow Integration plugin (Electron, sandboxed renderer + contextBridge).
+// Main process talks to the AlpenStudio desktop bridge (127.0.0.1:47831, header x-alpenstudio-token) and to Resolve
 // via WorkflowIntegration.node (BMD binary, copied from Developer\Workflow Integrations\Examples\SamplePlugin
 // at install time – not committed).
 const { app, BrowserWindow, ipcMain } = require('electron');
@@ -7,21 +7,21 @@ const path = require('path');
 const fs = require('fs');
 const WorkflowIntegration = require('./WorkflowIntegration.node');
 
-const PLUGIN_ID = 'com.telemyra';
+const PLUGIN_ID = 'com.alpenstudio';
 function appSettings() {
   const base = process.env.APPDATA || '';
-  for (const rel of ['Telemyra', path.join('@telemyra', 'desktop'), 'telemyra-desktop']) {
+  for (const rel of ['AlpenStudio', path.join('@alpenstudio', 'desktop'), 'alpenstudio-desktop', 'Telemyra']) { // Telemyra: vor der Umbenennung
     try { const s = JSON.parse(fs.readFileSync(path.join(base, rel, 'settings.json'), 'utf8')); if (s.bridgeToken) return s; } catch { /* next */ }
   }
   return {};
 }
-const bridgeUrl = () => process.env.TELEMYRA_BRIDGE || `http://127.0.0.1:${appSettings().bridgeActivePort || 47831}`;
-const TAG = 'telemyra:v1;';
+const bridgeUrl = () => process.env.ALPENSTUDIO_BRIDGE || `http://127.0.0.1:${appSettings().bridgeActivePort || 47831}`;
+const TAG = 'alpenstudio:v1;';
 let resolveObj = null;
 
 function readToken() { return appSettings().bridgeToken || ''; }
 async function api(method, p, body) {
-  const r = await fetch(bridgeUrl() + p, { method, headers: { 'content-type': 'application/json', 'x-telemyra-token': readToken(), 'x-telemyra-client': 'resolve-workflow' },
+  const r = await fetch(bridgeUrl() + p, { method, headers: { 'content-type': 'application/json', 'x-alpenstudio-token': readToken(), 'x-alpenstudio-client': 'resolve-workflow' },
     body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${j.error || ''}`);
@@ -64,7 +64,7 @@ async function waitJob(id) {
   throw new Error('Render-Timeout');
 }
 
-// Render widget overlay (ProRes 4444 + alpha) in Telemyra, import into the media pool, append to the timeline.
+// Render widget overlay (ProRes 4444 + alpha) in AlpenStudio, import into the media pool, append to the timeline.
 async function renderOverlay(_e, a) {
   const c = await ctx();
   const sel = a.widgetSetId ? { widgetSetId: a.widgetSetId } : { widgetIds: a.widgetIds || [] };
@@ -79,14 +79,14 @@ async function renderOverlay(_e, a) {
   return { job: job.id, path: done.outputPath, appended, alphaMode: await clip.GetClipProperty('Alpha mode') };
 }
 
-// "In Telemyra bearbeiten": Media-Pool selection -> handoff -> poll -> ReplaceClip (timeline items follow).
-async function editInTelemyra() {
+// "In AlpenStudio bearbeiten": Media-Pool selection -> handoff -> poll -> ReplaceClip (timeline items follow).
+async function editInAlpenStudio() {
   const c = await ctx();
   const sel = Object.values((await c.mp.GetSelectedClips()) || {});
   const clip = sel[0];
-  if (!clip) throw new Error('Telemyra-Clip im Media Pool auswählen');
+  if (!clip) throw new Error('AlpenStudio-Clip im Media Pool auswählen');
   const t = dec(await clip.GetMetadata('Comments'));
-  if (!t) throw new Error('Clip ist kein Telemyra-Overlay');
+  if (!t) throw new Error('Clip ist kein AlpenStudio-Overlay');
   const frames = Number(await clip.GetClipProperty('Frames')) || 0;
   const h = await api('POST', '/api/handoff', { host: 'resolve', projectId: t.project, widgetIds: t.widgets ? t.widgets.split(',') : [], widgetSetId: t.set || undefined,
     context: { clipName: await clip.GetName(), width: c.w, height: c.h, ...fpsRational(c.fps), durationMs: Math.round((frames / (c.fps || 30)) * 1000),
@@ -110,7 +110,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tm:widgets', (_e, pid) => api('GET', `/api/projects/${encodeURIComponent(pid)}/widgets`));
   ipcMain.handle('tm:product', async () => { const r = await getResolve(); return { product: await r.GetProductName(), version: await r.GetVersionString() }; });
   ipcMain.handle('tm:render', renderOverlay);
-  ipcMain.handle('tm:edit', editInTelemyra);
+  ipcMain.handle('tm:edit', editInAlpenStudio);
   const win = new BrowserWindow({ width: 440, height: 520, webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   win.on('close', () => app.quit());
   win.loadFile('index.html');

@@ -1,11 +1,11 @@
 {
-  "name": "@telemyra/desktop",
-  "productName": "Telemyra",
+  "name": "@alpenstudio/desktop",
+  "productName": "AlpenStudio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telemyra \u2013 Actioncam-Medien-, Telemetrie- und Produktionsplattform",
-  "author": "Telemyra",
+  "description": "AlpenStudio \u2013 Actioncam-Medien-, Telemetrie- und Produktionsplattform",
+  "author": "AlpenStudio",
   "main": "dist/main/main.cjs",
   "scripts": {
     "build:main": "node build.mjs",
@@ -34,8 +34,8 @@
     "quickjs-emscripten": "^0.32.0"
   },
   "build": {
-    "appId": "app.telemyra.desktop",
-    "productName": "Telemyra",
+    "appId": "app.alpenstudio.desktop",
+    "productName": "AlpenStudio",
     "directories": {
       "output": "release"
     },
@@ -63,8 +63,8 @@
         "to": "mcp"
       },
       {
-        "from": "build/telemyra-mcp.cmd",
-        "to": "telemyra-mcp.cmd"
+        "from": "build/alpenstudio-mcp.cmd",
+        "to": "alpenstudio-mcp.cmd"
       }
     ],
     "win": {
@@ -83,7 +83,7 @@
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Telemyra"
+      "shortcutName": "AlpenStudio"
     },
     "npmRebuild": false,
     "electronVersion": "45.5.0"

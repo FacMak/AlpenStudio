@@ -3,9 +3,9 @@
  * Lives OUTSIDE the portable library, keyed by library UUID, so it never travels with the disk
  * and never pollutes "Für anderen Rechner vorbereiten".
  *
- *   Windows: %LOCALAPPDATA%\Telemyra\cache\<libraryId>\
- *   macOS:   ~/Library/Caches/Telemyra/<libraryId>/
- *   Linux:   $XDG_CACHE_HOME/telemyra/<libraryId>/  (default ~/.cache)
+ *   Windows: %LOCALAPPDATA%\AlpenStudio\cache\<libraryId>\
+ *   macOS:   ~/Library/Caches/AlpenStudio/<libraryId>/
+ *   Linux:   $XDG_CACHE_HOME/alpenstudio/<libraryId>/  (default ~/.cache)
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,12 +14,12 @@ import { isUuid } from './ids.ts';
 import { isInside } from './relpath.ts';
 
 export function cacheBaseDir(): string {
-  if (process.env.TELEMYRA_CACHE_BASE) return process.env.TELEMYRA_CACHE_BASE; // tests / power users
+  if (process.env.ALPENSTUDIO_CACHE_BASE) return process.env.ALPENSTUDIO_CACHE_BASE; // tests / power users
   if (process.platform === 'win32') {
-    return path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'Telemyra', 'cache');
+    return path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'AlpenStudio', 'cache');
   }
-  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Caches', 'Telemyra');
-  return path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'telemyra');
+  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Caches', 'AlpenStudio');
+  return path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'alpenstudio');
 }
 
 export function libraryCacheDir(libraryId: string): string {

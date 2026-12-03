@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BlackmagicDesign>
     <Plugin>
-        <Id>com.telemyra</Id>
-        <Name>Telemyra</Name>
+        <Id>com.alpenstudio</Id>
+        <Name>AlpenStudio</Name>
         <Version>0.0.1</Version>
-        <Description>Telemyra overlay render + edit handoff (PoC 5)</Description>
+        <Description>AlpenStudio overlay render + edit handoff (PoC 5)</Description>
         <FilePath>main.js</FilePath>
     </Plugin>
 </BlackmagicDesign>

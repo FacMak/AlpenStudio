@@ -1,5 +1,5 @@
 /**
- * Telemyra production engine – the single writer per library (PoC 1 recommendation).
+ * AlpenStudio production engine – the single writer per library (PoC 1 recommendation).
  * UI (Electron IPC), MCP server and host-plugin bridge all call into one Engine instance.
  * All results are plain JSON-serialisable objects.
  */
@@ -139,8 +139,8 @@ export class Engine extends EventEmitter {
 
   // ------------------------------------------------------------------ library
 
-  createLibrary(parentDir: string, name = 'Telemyra'): LibraryStatus {
-    const safe = name.replace(/[<>:"/\\|?*]/g, '_').trim() || 'Telemyra';
+  createLibrary(parentDir: string, name = 'AlpenStudio'): LibraryStatus {
+    const safe = name.replace(/[<>:"/\\|?*]/g, '_').trim() || 'AlpenStudio';
     const root = parentDir.endsWith('.library') ? parentDir : path.join(parentDir, `${safe}.library`);
     createLibrary(root, name);
     return this.openLibrary(root);
@@ -152,7 +152,7 @@ export class Engine extends EventEmitter {
     if (!isLibraryRoot(r)) {
       const inner = fs.existsSync(r) ? fs.readdirSync(r).find((d) => d.endsWith('.library')) : undefined;
       if (inner && isLibraryRoot(path.join(r, inner))) r = path.join(r, inner);
-      else throw new Error(`Keine Telemyra-Bibliothek gefunden: ${root}`);
+      else throw new Error(`Keine AlpenStudio-Bibliothek gefunden: ${root}`);
     }
     this.lib = openLibrary(r, { readOnly: opts.readOnly ?? 'auto' });
     this.refreshOnline();

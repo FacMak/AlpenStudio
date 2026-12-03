@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Telemyra</title>
+<html><head><meta charset="utf-8"><title>AlpenStudio</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
 <style>body{background:#1e1e1e;color:#ddd;font:13px sans-serif}select,input{width:100%;box-sizing:border-box;margin:2px 0 6px}
 button{display:block;width:100%;margin:4px 0;padding:6px}#log{white-space:pre-wrap;font:11px monospace;color:#9c9}</style>
@@ -10,7 +10,7 @@ button{display:block;width:100%;margin:4px 0;padding:6px}#log{white-space:pre-wr
 <label>Start (UTC)</label><input id="start" type="datetime-local" step="0.001">
 <label>Dauer (s)</label><input id="dur" type="number" value="10" min="0.1" step="0.1">
 <button id="render">Overlay rendern → Timeline</button>
-<button id="edit">In Telemyra bearbeiten (Media-Pool-Auswahl)</button>
+<button id="edit">In AlpenStudio bearbeiten (Media-Pool-Auswahl)</button>
 <div id="log"></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -24,10 +24,10 @@ async function loadWidgets() {
 async function init() {
   try { const p = await window.tm.product(); $('hdr').textContent = p.product + ' ' + p.version; } catch (e) { log('Resolve: ' + e.message); }
   try {
-    const s = await window.tm.status(); $('st').textContent = `Telemyra ${s.version}`;
+    const s = await window.tm.status(); $('st').textContent = `AlpenStudio ${s.version}`;
     const ps = await window.tm.projects(); $('project').innerHTML = ps.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
     await loadWidgets();
-  } catch (e) { $('st').textContent = 'Telemyra nicht erreichbar'; log(e.message); }
+  } catch (e) { $('st').textContent = 'AlpenStudio nicht erreichbar'; log(e.message); }
 }
 $('project').onchange = () => loadWidgets().catch((e) => log(e.message));
 $('render').onclick = () => {

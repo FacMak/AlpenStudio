@@ -1,11 +1,11 @@
 {
   "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
-  "id": "telemyra-speed-poc",
+  "id": "alpenstudio-speed-poc",
   "version": "0.0.1",
-  "name": "Telemyra Speed (PoC)",
-  "description": "Telemyra telemetry speed widget. Telemetry samples are embedded as a parameter (no network at render time).",
-  "author": { "name": "Telemyra 5" },
-  "main": "Telemyra-Speed.js",
+  "name": "AlpenStudio Speed (PoC)",
+  "description": "AlpenStudio telemetry speed widget. Telemetry samples are embedded as a parameter (no network at render time).",
+  "author": { "name": "AlpenStudio 5" },
+  "main": "AlpenStudio-Speed.js",
   "supportsRealTime": false,
   "supportsNonRealTime": true,
   "stepCount": 1,
@@ -29,7 +29,7 @@
       "posY": { "type": "number", "title": "Position Y (0-1)", "minimum": 0, "maximum": 1, "default": 0.72 },
       "showGauge": { "type": "boolean", "title": "Show bar gauge", "default": true },
       "maxSpeed": { "type": "number", "title": "Gauge max (km/h)", "minimum": 10, "maximum": 300, "default": 100 },
-      "sceneId": { "type": "string", "title": "Telemyra scene id (read-only link)", "default": "" }
+      "sceneId": { "type": "string", "title": "AlpenStudio scene id (read-only link)", "default": "" }
     },
     "required": []
   },

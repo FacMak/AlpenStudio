@@ -212,7 +212,7 @@ export function parseSlopes(buf: Buffer, fileName = 'activity.slopes', opts: Slo
     streams,
     events,
     raw,
-    parser: { name: 'telemyra-slopes', version: '0.1.0', warnings },
+    parser: { name: 'alpenstudio-slopes', version: '0.1.0', warnings },
     meta: { activity: activityAttrs, csv: csvInfo, zipEntries: entries.map((e) => e.name), formatVerified: false },
   };
 }

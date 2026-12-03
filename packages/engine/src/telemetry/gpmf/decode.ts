@@ -329,7 +329,7 @@ export function decodeGpmf(payloads: GpmfPayload[], opts: GpmfOptions = {}): Gpm
     streams,
     events: [],
     raw,
-    parser: { name: 'telemyra-gpmf', version: GPMF_PARSER_VERSION, warnings },
+    parser: { name: 'alpenstudio-gpmf', version: GPMF_PARSER_VERSION, warnings },
     meta: { devices: Object.fromEntries(devices), payloadCount: payloads.length },
   };
   let stmpVsMp4FirstMs: number | undefined;

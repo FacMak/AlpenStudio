@@ -1,10 +1,10 @@
-"""Telemyra × DaVinci Resolve Studio end-to-end test (real Resolve, real Telemyra app).
+"""AlpenStudio × DaVinci Resolve Studio end-to-end test (real Resolve, real AlpenStudio app).
 
-Run with Resolve's bundled Python while Resolve Studio and Telemyra (fixture library) are running:
+Run with Resolve's bundled Python while Resolve Studio and AlpenStudio (fixture library) are running:
   D:\\Davinci\\ResolvePython\\ResolvePython.exe scripts\\resolve-e2e.py <fixture.json> <evidenceDir> <titleName>
 
-Creates a THROWAWAY project, imports a Telemyra ProRes 4444 overlay rendered by the app (checks alpha),
-puts it over a video clip, inserts the Telemyra Fusion title, renders the timeline (H.264) and deletes
+Creates a THROWAWAY project, imports an AlpenStudio ProRes 4444 overlay rendered by the app (checks alpha),
+puts it over a video clip, inserts the AlpenStudio Fusion title, renders the timeline (H.264) and deletes
 the throwaway project again. The user's projects are not touched.
 """
 import json, os, subprocess, sys, time, urllib.request
@@ -12,7 +12,7 @@ import json, os, subprocess, sys, time, urllib.request
 fixture_file, ev_dir, title_name = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3]
 os.makedirs(ev_dir, exist_ok=True)
 fx = json.load(open(fixture_file, encoding="utf-8"))
-settings = json.load(open(os.path.join(os.environ["APPDATA"], "Telemyra", "settings.json"), encoding="utf-8"))
+settings = json.load(open(os.path.join(os.environ["APPDATA"], "AlpenStudio", "settings.json"), encoding="utf-8"))
 BRIDGE = "http://127.0.0.1:%d" % settings.get("bridgeActivePort", 47831)
 report = {"startedAt": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": []}
 
@@ -24,7 +24,7 @@ def step(name, ok, **data):
 
 def api(method, path, body=None):
     req = urllib.request.Request(BRIDGE + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"content-type": "application/json", "x-telemyra-token": settings["bridgeToken"], "x-telemyra-client": "resolve-e2e"})
+                                 headers={"content-type": "application/json", "x-alpenstudio-token": settings["bridgeToken"], "x-alpenstudio-client": "resolve-e2e"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
@@ -35,7 +35,7 @@ def finish():
     print("RESOLVE E2E:", "BESTANDEN" if report["ok"] else "FEHLER")
 
 
-# 1) overlay rendered by the real Telemyra app (same request the Resolve plugin sends)
+# 1) overlay rendered by the real AlpenStudio app (same request the Resolve plugin sends)
 start = int(fx["runStartUtcMs"])
 job = api("POST", "/api/render", {"projectId": fx["projectId"], "kind": "widget-alpha", "widgetSetId": fx["setId"], "startUtcMs": start,
                                     "endUtcMs": start + 4000, "width": 1920, "height": 1080, "fpsNum": 30, "fpsDen": 1, "format": "prores4444"})
@@ -45,7 +45,7 @@ for _ in range(300):
         break
     time.sleep(1)
 overlay = j.get("outputPath")
-step("Telemyra renders ProRes 4444 overlay", j["status"] == "done" and overlay and os.path.exists(overlay), path=overlay)
+step("AlpenStudio renders ProRes 4444 overlay", j["status"] == "done" and overlay and os.path.exists(overlay), path=overlay)
 
 import DaVinciResolveScript as dvr
 resolve = None
@@ -60,15 +60,15 @@ if not resolve:
 
 pm = resolve.GetProjectManager()
 original = pm.GetCurrentProject().GetName() if pm.GetCurrentProject() else None
-if original and original.startswith("TelemyraE2E_"):
+if original and original.startswith("AlpenStudioE2E_"):
     pm.CloseProject(pm.GetCurrentProject())
     original = None
 saved_projects = pm.GetProjectListInCurrentFolder() or []
 if original not in saved_projects:
     original = None  # e.g. unsaved "Untitled Project"
-for leftover in [n for n in saved_projects if n.startswith("TelemyraE2E_")]:  # only our own throwaway projects
+for leftover in [n for n in saved_projects if n.startswith("AlpenStudioE2E_")]:  # only our own throwaway projects
     pm.DeleteProject(leftover)
-pname = "TelemyraE2E_" + time.strftime("%Y%m%d_%H%M%S")
+pname = "AlpenStudioE2E_" + time.strftime("%Y%m%d_%H%M%S")
 proj = pm.CreateProject(pname)
 step("throwaway project created", proj is not None, project=pname, previous=original)
 if not proj:
@@ -86,7 +86,7 @@ try:
     step("overlay imported, alpha recognised", alpha and alpha.lower() not in ("none", ""), codec=props.get("Video Codec"), alphaMode=alpha,
          resolution=props.get("Resolution"), fps=props.get("FPS"), frames=props.get("Frames"))
 
-    tl = mp.CreateEmptyTimeline("Telemyra E2E")
+    tl = mp.CreateEmptyTimeline("AlpenStudio E2E")
     proj.SetCurrentTimeline(tl)
     tl.AddTrack("video")
     tl.AddTrack("video")
@@ -107,7 +107,7 @@ try:
     step("background on V1, overlay on V2 at frame 0", bool(a) and bool(b) and a[0].GetStart() == start_f and b[0].GetStart() == start_f,
          v1Start=a and a[0].GetStart(), v2Start=b and b[0].GetStart(), timelineStart=start_f)
     tracks = {i: [x.GetName() for x in (tl.GetItemListInTrack("video", i) or [])] for i in range(1, tl.GetTrackCount("video") + 1)}
-    step("Telemyra Fusion title on its own track V3 at frame 0", title is not None and title_name in tracks.get(3, []) and title.GetStart() == start_f,
+    step("AlpenStudio Fusion title on its own track V3 at frame 0", title is not None and title_name in tracks.get(3, []) and title.GetStart() == start_f,
          title=title_name, titleStart=title and title.GetStart(), tracks=tracks)
 
     out_dir = os.path.abspath(ev_dir)
@@ -131,5 +131,5 @@ finally:
     if not reloaded:
         pm.CloseProject(pm.GetCurrentProject())
     deleted = pm.DeleteProject(pname)
-    step("throwaway project deleted", deleted, project=pname, reloaded=original if reloaded else None, remaining=[n for n in (pm.GetProjectListInCurrentFolder() or []) if n.startswith("TelemyraE2E_")])
+    step("throwaway project deleted", deleted, project=pname, reloaded=original if reloaded else None, remaining=[n for n in (pm.GetProjectListInCurrentFolder() or []) if n.startswith("AlpenStudioE2E_")])
     finish()

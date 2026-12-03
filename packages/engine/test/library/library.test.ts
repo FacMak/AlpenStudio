@@ -10,7 +10,7 @@ import { writeFakeForeignLock } from './fake-lock.ts';
 
 async function seed(n = 5) {
   const base = tmpDir('lib');
-  const root = path.join(base, 'Telemyra.library');
+  const root = path.join(base, 'AlpenStudio.library');
   const m = createLibrary(root);
   const src = makeSourceFiles(path.join(base, 'card', 'DCIM', '100GOPRO'), n);
   const srcHashes = await Promise.all(src.map(sha256File));
@@ -56,7 +56,7 @@ test('name collision (same GoPro file name from two cards) gets unique rel path'
 
 test('relink-free open after moving the library to a different root path', async () => {
   const { base, root, m } = await seed(3);
-  const moved = path.join(tmpDir('moved'), 'renamed-parent', 'Telemyra.library');
+  const moved = path.join(tmpDir('moved'), 'renamed-parent', 'AlpenStudio.library');
   fs.mkdirSync(path.dirname(moved), { recursive: true });
   fs.cpSync(root, moved, { recursive: true });
   rmrf(base); // original location gone entirely

@@ -1,4 +1,4 @@
-// Builds a throwaway Telemyra library for host-integration tests (AE / Resolve) and writes fixture.json.
+// Builds a throwaway AlpenStudio library for host-integration tests (AE / Resolve) and writes fixture.json.
 // usage: node scripts/host-fixture.ts <dir>
 import fs from 'node:fs';
 import path from 'node:path';

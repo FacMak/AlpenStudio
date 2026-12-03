@@ -7,7 +7,7 @@ export function writeFakeForeignLock(root: string, libraryId: string, heartbeatM
   fs.mkdirSync(path.join(root, 'lock'), { recursive: true });
   const t = new Date(heartbeatMs).toISOString();
   fs.writeFileSync(lockPath(root), JSON.stringify({
-    format: 'telemyra-lock', version: 1, lockId: uuidv7(), libraryId, hostname, pid: 777,
+    format: 'alpenstudio-lock', version: 1, lockId: uuidv7(), libraryId, hostname, pid: 777,
     platform: 'darwin', appVersion: 'x', acquiredAt: t, heartbeatAt: t, mode: 'rw',
   }));
 }

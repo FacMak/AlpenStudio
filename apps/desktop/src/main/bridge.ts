@@ -1,7 +1,7 @@
 /** Desktop wrapper around the engine's local bridge (MCP + host-plugin REST API). */
 import { randomBytes } from 'node:crypto';
-import type { Engine } from '@telemyra/engine/service/engine.ts';
-import { BridgeServer, type Handoff } from '@telemyra/engine/bridge/http.ts';
+import type { Engine } from '@alpenstudio/engine/service/engine.ts';
+import { BridgeServer, type Handoff } from '@alpenstudio/engine/bridge/http.ts';
 
 export interface HostBridgeOptions {
   port: number;

@@ -1,6 +1,6 @@
 # AlpenMesh Studio – Arbeitsanweisung für Claude Code
 
-Eigenständiges Teilprojekt im Telemyra-Repo (eigener Ordner, unabhängig von Telemyra-Code). Die Telemyra-Spezifikation
+Eigenständiges Teilprojekt im AlpenStudio-Repo (eigener Ordner, unabhängig von AlpenStudio-Code). Die AlpenStudio-Spezifikation
 im Root-`CLAUDE.md` gilt hier **nicht** – nur deren Git-Regeln (Repo bleibt privat, keine Medien/Secrets committen).
 Arbeite nur in diesem Ordner. Root-Dateien des Repos nicht ändern.
 

@@ -1,6 +1,6 @@
-# Projekt-Spezifikation V4: Telemyra – Actioncam-Medien-, Telemetrie- und Produktionsplattform
+# Projekt-Spezifikation V4: AlpenStudio – Actioncam-Medien-, Telemetrie- und Produktionsplattform
 
-**Projektname:** Telemyra  
+**Projektname:** AlpenStudio  
 **Repository:** Privates GitHub-Repository des Nutzers (Visibility zwingend `private`)  
 **Stand:** 25. November 2026  
 
@@ -30,8 +30,8 @@
 
 9. **Fehler und Datenunsicherheit sichtbar machen:** Fehlende, interpolierte, geschätzte oder aus einer Ersatzquelle stammende Werte müssen erkennbar sein. Keine falsche Messgenauigkeit darstellen.
 
-10. **Git & privates GitHub-Repository (`Telemyra`):**
-    * Das Projekt **Telemyra** wird in einem **privaten GitHub-Repository** des Nutzers verwaltet. Beim Einrichten/Initialisieren über GitHub CLI (`gh`) oder API muss zwingend `--private` verwendet werden; die Sichtbarkeit darf niemals auf `public` gestellt werden.
+10. **Git & privates GitHub-Repository (`AlpenStudio`):**
+    * Das Projekt **AlpenStudio** wird in einem **privaten GitHub-Repository** des Nutzers verwaltet. Beim Einrichten/Initialisieren über GitHub CLI (`gh`) oder API muss zwingend `--private` verwendet werden; die Sichtbarkeit darf niemals auf `public` gestellt werden.
     * Eine saubere `.gitignore` ist verpflichtend: Große Testvideos, Sample-Medien (`poc/sample_data/`), lokale Caches, temporäre Render-Outputs, Datenbank-Testdateien, Secrets/Tokens sowie lokale KI-Modelldateien dürfen nicht ins Git-Repository committet werden.
 
 ### 1.2 Regeln für parallele Sub-Agenten (Orchestrierung)
@@ -58,9 +58,9 @@
 
 ### 2.1 Was entwickelt wird
 
-Mit **Telemyra** entsteht eine eigenständige Desktop-Anwendung als **Actioncam-Medien-, Telemetrie- und Produktionsplattform** mit einer gemeinsamen Produktions-Engine, die sowohl die Hauptanwendung als auch Integrationen für **Adobe After Effects** und **DaVinci Resolve Studio** sowie eine lokale **MCP-Schnittstelle (Model Context Protocol)** bedient.
+Mit **AlpenStudio** entsteht eine eigenständige Desktop-Anwendung als **Actioncam-Medien-, Telemetrie- und Produktionsplattform** mit einer gemeinsamen Produktions-Engine, die sowohl die Hauptanwendung als auch Integrationen für **Adobe After Effects** und **DaVinci Resolve Studio** sowie eine lokale **MCP-Schnittstelle (Model Context Protocol)** bedient.
 
-Telemyra ist **kein vollständiges Videoschnittprogramm (NLE)**, enthält aber bewusst eine **einfache lineare Clip-Montage** (Clips nicht-destruktiv per In/Out kürzen, in einer Spur hintereinander anordnen, harte Schnitte, Originalton übernehmen/stummschalten, Overlays anwenden und exportieren).
+AlpenStudio ist **kein vollständiges Videoschnittprogramm (NLE)**, enthält aber bewusst eine **einfache lineare Clip-Montage** (Clips nicht-destruktiv per In/Out kürzen, in einer Spur hintereinander anordnen, harte Schnitte, Originalton übernehmen/stummschalten, Overlays anwenden und exportieren).
 
 ### 2.2 Plattform-Reihenfolge & Hardware
 
@@ -72,7 +72,7 @@ Telemyra ist **kein vollständiges Videoschnittprogramm (NLE)**, enthält aber b
 
 ### 2.3 Kameras, Datenquellen und verbindliche Festlegungen
 
-* **Projektname & Hosting:** **Telemyra**, gehostet in einem **privaten GitHub-Repository** des Nutzers.
+* **Projektname & Hosting:** **AlpenStudio**, gehostet in einem **privaten GitHub-Repository** des Nutzers.
 
 * **GoPro HERO13 Black:** Video und GPMF-Telemetrie.
 
@@ -110,7 +110,7 @@ Telemyra ist **kein vollständiges Videoschnittprogramm (NLE)**, enthält aber b
 
  9. **Rendering & Plugins:** Flüssige Echtzeitvorschau via lokaler Proxys; Finalexport standardmäßig in Quellqualität (z. B. 4K120 -> 4K120, 8K sofern unterstützt) oder bewusst reduziert; Alpha-Export primär als PNG-Sequenz und ProRes 4444 / DNxHR 444; gemeinsame Engine für AE und Resolve Studio inkl. „In Hauptanwendung bearbeiten“ und Rückgabe an den Host.
 
-10. **MCP-Schnittstelle (Model Context Protocol):** Telemyra stellt einen lokalen MCP-Server bereit (z. B. über `stdio` oder lokalen Streamable-HTTP-Transport), über den KI-Agenten (wie Claude Code oder lokale KI-Clients) strukturiert, validiert und nicht-destruktiv auf die Produktions-Engine zugreifen können.
+10. **MCP-Schnittstelle (Model Context Protocol):** AlpenStudio stellt einen lokalen MCP-Server bereit (z. B. über `stdio` oder lokalen Streamable-HTTP-Transport), über den KI-Agenten (wie Claude Code oder lokale KI-Clients) strukturiert, validiert und nicht-destruktiv auf die Produktions-Engine zugreifen können.
 
     * **Lesende Ressourcen & Tools:** Medienpool, Skitage, Runs, Telemetrie-Metriken, Sync-Status, Projektstruktur, Widgets, Karten-Szenen und Render-Queue abfragen.
 

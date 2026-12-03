@@ -99,7 +99,7 @@ export function App() {
     <AppCtx.Provider value={ctx}>
       <div className="shell">
         <aside className="side">
-          <div className="brand"><div className="logo">T</div>Telemyra</div>
+          <div className="brand"><div className="logo">T</div>AlpenStudio</div>
           {NAV.map((n) => (
             <div key={n.id}>
               {n.sep && <div className="nav-sep">{n.sep}</div>}

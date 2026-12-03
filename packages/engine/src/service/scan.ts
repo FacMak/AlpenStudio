@@ -37,7 +37,7 @@ const SKIP_DIRS = new Set(['$RECYCLE.BIN', 'System Volume Information', '.Trashe
 export function classifyFile(file: string): Pick<ScanItem, 'kind' | 'device' | 'recordingId' | 'chapter' | 'note'> {
   const name = path.basename(file);
   const ext = path.extname(name).toLowerCase();
-  if (SIDE.has(ext)) return { kind: 'ignored', device: 'unknown', note: 'Sidecar (LRV/THM) – Telemyra erzeugt eigene Proxys' };
+  if (SIDE.has(ext)) return { kind: 'ignored', device: 'unknown', note: 'Sidecar (LRV/THM) – AlpenStudio erzeugt eigene Proxys' };
   if (name.startsWith('.') || name.startsWith('._')) return { kind: 'ignored', device: 'unknown', note: 'versteckte Datei' };
   const kind = EXT[ext] ?? 'ignored';
   let device: ScanItem['device'] = 'unknown';

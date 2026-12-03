@@ -1,6 +1,6 @@
 /**
- * DaVinci Resolve Fusion title ("Telemyra Speed") generated from project telemetry.
- * A Fusion macro (.setting) placed in …\Fusion\Templates\Edit\Titles\Telemyra\ appears in Resolve's
+ * DaVinci Resolve Fusion title ("AlpenStudio Speed") generated from project telemetry.
+ * A Fusion macro (.setting) placed in …\Fusion\Templates\Edit\Titles\AlpenStudio\ appears in Resolve's
  * Effects → Titles and can be inserted by script (Timeline.InsertFusionTitleIntoTimeline).
  * The value is driven by a Lua expression over an embedded 10 Hz series (no file/network access at
  * render time); font, size, colour and position stay editable in the Resolve inspector.
@@ -45,7 +45,7 @@ export function makeFusionSpeedTitle(series: number[], o: FusionTitleOptions): s
     + `if v<0 then return Text("${esc(label)} -- ${esc(unit)}") end; return Text(string.format("${esc(label)} %d ${esc(unit)}", math.floor(v+0.5)))`;
   // Same structure as Resolve's built-in titles: a single Text+ tool named "Template"
   // (opaque-background issues with a MacroOperator wrapper; full Text+ inspector stays editable).
-  return `-- Telemyra speed title: ${esc(o.name)} · ${o.startUtcMs}–${o.endUtcMs} UTC ms · ${hz} Hz · ${series.length} samples
+  return `-- AlpenStudio speed title: ${esc(o.name)} · ${o.startUtcMs}–${o.endUtcMs} UTC ms · ${hz} Hz · ${series.length} samples
 {
 	Tools = ordered() {
 		Template = TextPlus {

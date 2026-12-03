@@ -1,17 +1,17 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Telemyra</title>
+<html><head><meta charset="utf-8"><title>AlpenStudio</title>
 <style>
 body{background:#232323;color:#ddd;font:12px sans-serif;padding:8px}
 select,input{width:100%;box-sizing:border-box;margin:2px 0 6px;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:3px}
 button{display:block;width:100%;margin:4px 0;padding:6px;background:#2d8ceb;color:#fff;border:0;border-radius:3px;cursor:pointer}
 button.sec{background:#555} label{color:#aaa} #log{white-space:pre-wrap;font:11px monospace;color:#9c9;margin-top:6px;max-height:160px;overflow:auto}
 </style></head><body>
-<div>Telemyra: <span id="st">?</span></div>
+<div>AlpenStudio: <span id="st">?</span></div>
 <label>Projekt</label><select id="project"></select>
 <label>Widget / Widget-Set</label><select id="widget"></select>
 <label>Start (UTC, Telemetrie-Zeit am Comp-/Arbeitsbereich-Start)</label><input id="start" type="datetime-local" step="0.001">
 <button id="render">Overlay rendern &amp; importieren</button>
-<button id="edit">In Telemyra bearbeiten</button>
+<button id="edit">In AlpenStudio bearbeiten</button>
 <button id="refresh" class="sec">Aktualisieren</button>
 <div id="log"></div>
 <script src="js/panel.js"></script>

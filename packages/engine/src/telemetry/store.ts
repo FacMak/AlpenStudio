@@ -87,7 +87,7 @@ export function writeTlmy(src: TelemetrySource, codec: Codec = 'shuffle+zstd'): 
   const rawNd = Buffer.from(src.raw.map((r) => jsonStringify(r)).join('\n'), 'utf8');
   const rawRef = add(rawNd, 1, codec === 'none' ? 'none' : 'zstd');
   const { streams: _s, raw: _r, ...head } = src;
-  const manifest = Buffer.from(jsonStringify({ format: 'telemyra-telemetry', version: 1, source: head, streams, raw: rawRef }), 'utf8');
+  const manifest = Buffer.from(jsonStringify({ format: 'alpenstudio-telemetry', version: 1, source: head, streams, raw: rawRef }), 'utf8');
   const hdr = Buffer.alloc(12);
   hdr.write(MAGIC, 0, 'latin1');
   hdr.writeUInt32LE(manifest.length, 8);

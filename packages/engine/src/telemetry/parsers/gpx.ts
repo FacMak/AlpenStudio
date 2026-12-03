@@ -109,7 +109,7 @@ export function parseGpx(xml: string, fileName = 'track.gpx'): TelemetrySource {
     streams,
     events,
     raw,
-    parser: { name: 'telemyra-gpx', version: '0.1.0', warnings: dedupe(warnings) },
+    parser: { name: 'alpenstudio-gpx', version: '0.1.0', warnings: dedupe(warnings) },
     meta: { points: rows.length, version: gpx.attrs.version },
   };
 }

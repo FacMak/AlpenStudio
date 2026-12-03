@@ -92,7 +92,7 @@ export function parseGeoJson(text: string, fileName = 'track.geojson'): Telemetr
     streams: rowsToStreams(timed, defs, 'geojson:coordinates'),
     events,
     raw,
-    parser: { name: 'telemyra-geojson', version: '0.1.0', warnings },
+    parser: { name: 'alpenstudio-geojson', version: '0.1.0', warnings },
     meta: { features: features.length, points: rows.length },
   };
 }

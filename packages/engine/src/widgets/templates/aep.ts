@@ -1,5 +1,5 @@
 /**
- * Read-only After Effects (.aep) template inspector -> Telemyra widget proposals.
+ * Read-only After Effects (.aep) template inspector -> AlpenStudio widget proposals.
  *
  * What we can reliably read from the undocumented RIFX structure (verified on AE 26.x project):
  *  - folder/comp names, comp size + fps (cdta), layer names, effect-control names + static values (cdat),
@@ -130,7 +130,7 @@ export function inspectAep(buf: Buffer): AepInspection {
 
 export interface ImportReport { source: string; widgets: WidgetInput[]; mapped: string[]; approximated: string[]; notImported: string[] }
 
-/** Map a recognised GoPro-Telemetry-Extractor style speed-gauge template to a Telemyra speed_gauge. */
+/** Map a recognised GoPro-Telemetry-Extractor style speed-gauge template to an AlpenStudio speed_gauge. */
 export function aepToWidgets(ins: AepInspection, sourceName: string): ImportReport {
   const rep: ImportReport = { source: sourceName, widgets: [], mapped: [], approximated: [], notImported: [] };
   const eff = (n: string) => ins.effects.find((e) => e.name === n);
@@ -189,10 +189,10 @@ export function aepToWidgets(ins: AepInspection, sourceName: string): ImportRepo
     layout: { anchor, x, y, size: +sizeRel.toFixed(3), clamp: false, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
   });
   rep.notImported.push(
-    'shape-layer geometry of needle/ticks (Telemyra draws its own gauge; colours/needle width not 1:1)',
+    'shape-layer geometry of needle/ticks (AlpenStudio draws its own gauge; colours/needle width not 1:1)',
     `colour controls (Gauge/Text/Tick Color) – ${ins.effects.filter((e) => /Color/.test(e.name)).length} found, values are expression-linked, not mapped`,
     `${ins.expressions} expressions are NOT executed; their meaning was pattern-matched only`,
-    `data source: ${ins.dataSources.join(', ') || 'none'} (mgJSON footage) – replaced by Telemyra telemetry binding`,
+    `data source: ${ins.dataSources.join(', ') || 'none'} (mgJSON footage) – replaced by AlpenStudio telemetry binding`,
     'fonts, blend modes, motion blur, keyframed animation',
   );
   return rep;

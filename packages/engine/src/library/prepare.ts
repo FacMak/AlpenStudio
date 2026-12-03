@@ -29,7 +29,7 @@ export interface PrepareOptions {
 }
 
 export interface PrepareReport {
-  format: 'telemyra-prepare-report';
+  format: 'alpenstudio-prepare-report';
   libraryId: string;
   at: string;
   hostname: string;
@@ -141,7 +141,7 @@ export async function prepareForOtherMachine(lib: Library, opts: PrepareOptions 
   if (sidecarsAfterClose.length) blockers.push(`DB sidecar files remain: ${sidecarsAfterClose.join(',')}`);
 
   const report: PrepareReport = {
-    format: 'telemyra-prepare-report',
+    format: 'alpenstudio-prepare-report',
     libraryId: lib.id,
     at,
     hostname: os.hostname(),

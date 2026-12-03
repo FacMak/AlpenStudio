@@ -1,4 +1,4 @@
-// Telemyra 5 – OGraf (EBU) non-real-time speed widget for DaVinci Resolve 21.1+.
+// AlpenStudio 5 – OGraf (EBU) non-real-time speed widget for DaVinci Resolve 21.1+.
 // Deterministic: everything derives from the timestamp + scheduled state. No timers, no network.
 const DEFAULTS = {
   label: 'SPEED', unit: 'km/h', speedSeries: '0,8,15,24,33,41,48,53,57,58,56,52,47,44,46,50,55,60,62,61',
@@ -18,7 +18,7 @@ const CSS = `
 .meta{color:rgba(255,255,255,.45);font-size:14px;margin-top:6px}
 .est{color:#ffb300}`;
 
-class TelemyraSpeed extends HTMLElement {
+class AlpenStudioSpeed extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
@@ -56,7 +56,7 @@ class TelemyraSpeed extends HTMLElement {
     const v = this._speedAt(t);
     this._el.num.textContent = v === null ? '--' : Math.round(v).toString();
     this._el.bar.style.width = v === null ? '0%' : `${clamp(v / s.maxSpeed, 0, 1) * 100}%`;
-    this._el.meta.textContent = (v === null ? 'keine Daten' : '') + (s.sceneId ? ` telemyra ${String(s.sceneId).slice(0, 8)}` : '');
+    this._el.meta.textContent = (v === null ? 'keine Daten' : '') + (s.sceneId ? ` alpenstudio ${String(s.sceneId).slice(0, 8)}` : '');
     this._el.meta.className = v === null ? 'meta est' : 'meta';
   }
   async load(params) {
@@ -92,4 +92,4 @@ class TelemyraSpeed extends HTMLElement {
     return { statusCode: 200 };
   }
 }
-export default TelemyraSpeed;
+export default AlpenStudioSpeed;

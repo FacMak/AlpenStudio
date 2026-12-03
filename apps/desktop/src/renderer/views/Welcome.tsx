@@ -5,7 +5,7 @@ import { useApp, guard } from '../App.tsx';
 export function Welcome() {
   const { refreshStatus, toast } = useApp();
   const [recent, setRecent] = useState<string[]>([]);
-  const [name, setName] = useState('Telemyra');
+  const [name, setName] = useState('AlpenStudio');
   const [busy, setBusy] = useState(false);
   const [tool, setTool] = useState<{ ffmpeg: string | null; nvenc: boolean } | null>(null);
   useEffect(() => {
@@ -22,7 +22,7 @@ export function Welcome() {
     refreshStatus();
   }
   async function open(dir?: string) {
-    const d = dir ?? (await app.openDir('Telemyra-Bibliothek (*.library) öffnen'));
+    const d = dir ?? (await app.openDir('AlpenStudio-Bibliothek (*.library) öffnen'));
     if (!d) return;
     await guard(engine.openLibrary(d), toast);
     refreshStatus();
@@ -31,9 +31,9 @@ export function Welcome() {
     setBusy(true);
     const dir = await app.openDir('Ordner für Demo-Bibliothek und Demo-Daten wählen');
     if (!dir) { setBusy(false); return; }
-    const d = await guard(app.createDemo(`${dir}\\Telemyra Demo-Daten`), toast);
+    const d = await guard(app.createDemo(`${dir}\\AlpenStudio Demo-Daten`), toast);
     if (d) {
-      await guard(engine.createLibrary(dir, 'Telemyra Demo'), toast);
+      await guard(engine.createLibrary(dir, 'AlpenStudio Demo'), toast);
       const r = await guard(engine.importPaths([d.dir]), toast);
       if (r) {
         await guard(engine.createSkiday({ localDate: d.localDate, title: `Demo ${d.resort}`, resortId: 'saalbach' }), toast);
@@ -48,7 +48,7 @@ export function Welcome() {
     <div className="welcome">
       <div className="box col" style={{ gap: 18 }}>
         <div>
-          <h1>Telemyra</h1>
+          <h1>AlpenStudio</h1>
           <div className="muted">Actioncam-Medien-, Telemetrie- und Produktionsplattform · GoPro · Insta360 X6 · Garmin · Slopes</div>
         </div>
         <div className="grid g2">

@@ -1,5 +1,5 @@
 /**
- * Template import (After Effects .aep, Telemetry Overlay .toptrn) → Telemyra WidgetDefinitions.
+ * Template import (After Effects .aep, Telemetry Overlay .toptrn) → AlpenStudio WidgetDefinitions.
  * Always a *proposal* with a fidelity report (spec rule 8): what was mapped, what is approximated,
  * what cannot be imported. The source file is only read.
  */
@@ -47,7 +47,7 @@ export function mapTemplateWidget(w: TemplateWidget, notes: string[]): WidgetDef
   if (b || ['speedometer', 'digital', 'elevation', 'gforce', 'bar'].includes(type)) {
     const raw = b?.stream ?? (w.type === 'heart_rate' ? 'heart_rate' : w.type === 'altitude_graph' ? 'altitude' : 'speed');
     const stream = STREAM[raw] ?? 'speed';
-    if (raw === 'speed3d') notes.push(`${w.name}: 3D-Geschwindigkeit → 2D-Geschwindigkeit (Telemyra-Stream „speed“)`);
+    if (raw === 'speed3d') notes.push(`${w.name}: 3D-Geschwindigkeit → 2D-Geschwindigkeit (AlpenStudio-Stream „speed“)`);
     if (raw === 'accl') notes.push(`${w.name}: Beschleunigungskomponente → G-Kraft-Betrag`);
     const unit = b?.unit && UNITS.has(b.unit) ? b.unit : undefined;
     def.binding = { stream, unit, decimals: b?.decimals, smoothingS: b?.smoothingS };
@@ -71,7 +71,7 @@ export function importTemplateBuffer(buf: Buffer, fileName: string): TemplateImp
   else if (ext === '.toptrn' || ext === '.json') { rep = toptrnToWidgets(buf.toString('utf8'), fileName); format = 'toptrn'; }
   else throw new Error(`Nicht unterstütztes Vorlagenformat: ${ext} (unterstützt: .aep, .toptrn)`);
   const notImported = [...rep.notImported];
-  const approximated = [...rep.approximated, 'Größen relativ zur kurzen Bildkante (Referenz 1920×1080) in Telemyra-Layout umgerechnet'];
+  const approximated = [...rep.approximated, 'Größen relativ zur kurzen Bildkante (Referenz 1920×1080) in AlpenStudio-Layout umgerechnet'];
   const widgets = rep.widgets.map((w) => ({ name: w.name, definition: mapTemplateWidget(w, approximated) })).filter((x): x is { name: string; definition: WidgetDefinition } => x.definition !== null);
   return { source: fileName, format, widgets, mapped: rep.mapped, approximated, notImported };
 }

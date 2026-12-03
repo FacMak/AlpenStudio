@@ -1,5 +1,5 @@
 /**
- * Telemyra MCP server (Model Context Protocol).
+ * AlpenStudio MCP server (Model Context Protocol).
  * Permission levels:
  *   read   – always available while MCP is enabled (status, media pool, projects, telemetry, …)
  *   write  – only with allowWrite=true (create/modify projects, sync, runs, sequences, widgets, map scenes)
@@ -31,18 +31,18 @@ function fail(msg: string) {
 const id = z.string().uuid();
 const metric = z.enum(['position', 'speed', 'altitude', 'heart_rate']);
 
-export function createTelemyraMcpServer(engine: Engine, opts: McpOptions): McpServer {
-  const server = new McpServer({ name: opts.name ?? 'telemyra', version: opts.version ?? '0.1.0' }, {
-    instructions: 'Telemyra: Actioncam-Medien-, Telemetrie- und Produktionsplattform. Lesende Tools sind immer verfügbar; schreibende nur, '
-      + 'wenn in Telemyra "MCP: Schreibzugriff erlauben" aktiv ist. Originalmedien werden nie verändert oder gelöscht. '
+export function createAlpenStudioMcpServer(engine: Engine, opts: McpOptions): McpServer {
+  const server = new McpServer({ name: opts.name ?? 'alpenstudio', version: opts.version ?? '0.1.0' }, {
+    instructions: 'AlpenStudio: Actioncam-Medien-, Telemetrie- und Produktionsplattform. Lesende Tools sind immer verfügbar; schreibende nur, '
+      + 'wenn in AlpenStudio "MCP: Schreibzugriff erlauben" aktiv ist. Originalmedien werden nie verändert oder gelöscht. '
       + 'Render-Jobs benötigen confirm=true.',
   });
 
   const guard = <A>(level: 'read' | 'write' | 'render', tool: string, fn: (a: A) => unknown | Promise<unknown>) => async (a: A) => {
     try {
-      if (!engine.isOpen) return fail('Keine Bibliothek geöffnet. Bitte in Telemyra eine Bibliothek öffnen.');
+      if (!engine.isOpen) return fail('Keine Bibliothek geöffnet. Bitte in AlpenStudio eine Bibliothek öffnen.');
       if (level !== 'read') {
-        if (!opts.allowWrite) return fail(`Schreibzugriff über MCP ist deaktiviert (Tool ${tool}). In Telemyra unter Einstellungen → MCP aktivieren.`);
+        if (!opts.allowWrite) return fail(`Schreibzugriff über MCP ist deaktiviert (Tool ${tool}). In AlpenStudio unter Einstellungen → MCP aktivieren.`);
         if (engine.library.readOnly) return fail('Bibliothek ist schreibgeschützt geöffnet.');
         if (level === 'render' && (a as { confirm?: boolean }).confirm !== true) return fail('Render-Jobs benötigen confirm=true (Bestätigungsstufe).');
         engine.audit(`mcp.${tool}`, a);
@@ -204,11 +204,11 @@ export function createTelemyraMcpServer(engine: Engine, opts: McpOptions): McpSe
   }));
 
   // ------------------------------------------------------------- resources
-  server.registerResource('library-status', 'telemyra://library/status', { title: 'Bibliotheksstatus', mimeType: 'application/json' },
+  server.registerResource('library-status', 'alpenstudio://library/status', { title: 'Bibliotheksstatus', mimeType: 'application/json' },
     async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(engine.status(), null, 2) }] }));
-  server.registerResource('projects', 'telemyra://projects', { title: 'Projekte', mimeType: 'application/json' },
+  server.registerResource('projects', 'alpenstudio://projects', { title: 'Projekte', mimeType: 'application/json' },
     async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(engine.isOpen ? engine.listProjects() : [], null, 2) }] }));
-  server.registerResource('widget-schema', 'telemyra://widgets/schema', { title: 'Widget-JSON-Schema', mimeType: 'application/schema+json' },
+  server.registerResource('widget-schema', 'alpenstudio://widgets/schema', { title: 'Widget-JSON-Schema', mimeType: 'application/schema+json' },
     async (uri) => ({ contents: [{ uri: uri.href, mimeType: 'application/schema+json', text: JSON.stringify(WIDGET_JSON_SCHEMA, null, 2) }] }));
   return server;
 }

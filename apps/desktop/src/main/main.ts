@@ -1,5 +1,5 @@
 /**
- * Telemyra – Electron main process.
+ * AlpenStudio – Electron main process.
  * Hosts the single Engine instance (single writer per library), exposes it to the renderer via a
  * whitelisted IPC bridge, serves media to <video> via the `tmedia://` protocol (range requests),
  * runs proxy generation, the render queue and the local MCP server.
@@ -7,26 +7,39 @@
 import { app, BrowserWindow, ipcMain, dialog, protocol, shell, Menu } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Engine } from '@telemyra/engine/service/engine.ts';
-import { toolchainStatus } from '@telemyra/engine/service/probe.ts';
-import { makeDemoData } from '@telemyra/engine/service/demo.ts';
+import { Engine } from '@alpenstudio/engine/service/engine.ts';
+import { toolchainStatus } from '@alpenstudio/engine/service/probe.ts';
+import { makeDemoData } from '@alpenstudio/engine/service/demo.ts';
 import { Settings } from './settings.ts';
-import { trackTarget } from '@telemyra/engine/x360/service.ts';
+import { trackTarget } from '@alpenstudio/engine/x360/service.ts';
 import { ProxyService } from './proxy.ts';
 import { createRenderExecutor, setMapJobRunner } from './render.ts';
 import { registerMapProtocols, registerMapIpc, runMapJob } from './maps.ts';
 import { HostBridge, newBridgeToken } from './bridge.ts';
 import { aiService } from './ai.ts';
-import { renderFramePNG, providerFor, sequenceTimeMapper, ScriptHost } from '@telemyra/engine/render/widgetRender.ts';
-import { importTemplateFile } from '@telemyra/engine/widgets/templates/import.ts';
-import { installResolveSpeedTitle } from '@telemyra/engine/bridge/http.ts';
-import { SCRIPT_EXAMPLE } from '@telemyra/engine/widgets/sandbox.ts';
-import { presetWidgets, validateWidgetDefinition, type WidgetDefinition } from '@telemyra/engine/widgets/model.ts';
-import type { TelemetryDataProvider } from '@telemyra/engine/widgets/data.ts';
+import { renderFramePNG, providerFor, sequenceTimeMapper, ScriptHost } from '@alpenstudio/engine/render/widgetRender.ts';
+import { importTemplateFile } from '@alpenstudio/engine/widgets/templates/import.ts';
+import { installResolveSpeedTitle } from '@alpenstudio/engine/bridge/http.ts';
+import { SCRIPT_EXAMPLE } from '@alpenstudio/engine/widgets/sandbox.ts';
+import { presetWidgets, validateWidgetDefinition, type WidgetDefinition } from '@alpenstudio/engine/widgets/model.ts';
+import type { TelemetryDataProvider } from '@alpenstudio/engine/widgets/data.ts';
 
 
 const isDev = process.argv.includes('--dev');
 const engine = new Engine();
+// Umbenennung Telemyra -> AlpenStudio (03.12.2026): Einstellungen (Bridge-Token, letzte Bibliothek, MCP, Render-Ordner)
+// beim ersten Start einmalig aus dem alten Ordner übernehmen. Der alte Ordner bleibt unverändert.
+function migrateLegacySettings(): void {
+  const target = path.join(app.getPath('userData'), 'settings.json');
+  const legacy = path.join(app.getPath('appData'), 'Telemyra', 'settings.json');
+  try {
+    if (!fs.existsSync(target) && fs.existsSync(legacy)) {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(legacy, target);
+    }
+  } catch { /* best effort: ohne Übernahme startet die App mit Standardeinstellungen */ }
+}
+migrateLegacySettings();
 const settings = new Settings(path.join(app.getPath('userData'), 'settings.json'));
 const proxies = new ProxyService(engine);
 const providers = new Map<string, TelemetryDataProvider>();
@@ -128,7 +141,7 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
       case 'shell.openPath':
         return { ok: true, result: await shell.openPath(args[0] as string) };
       case 'demo.create': {
-        const dir = (args[0] as string) ?? path.join(app.getPath('documents'), 'Telemyra Demo-Daten');
+        const dir = (args[0] as string) ?? path.join(app.getPath('documents'), 'AlpenStudio Demo-Daten');
         const r = await makeDemoData(dir, { videos: 3, videoSeconds: 8 });
         return { ok: true, result: r };
       }
@@ -195,9 +208,9 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
         const appdata = process.env.APPDATA ?? '';
         const pd = process.env.ProgramData ?? 'C:\\ProgramData';
         return { ok: true, result: {
-          afterEffectsPanel: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.telemyra.panel')),
-          resolveWorkflowIntegration: ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.telemyra.workflow')),
-          resolveOGrafTitle: ex(path.join(appdata, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles', 'Telemyra')),
+          afterEffectsPanel: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.alpenstudio.panel')),
+          resolveWorkflowIntegration: ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.alpenstudio.workflow')),
+          resolveOGrafTitle: ex(path.join(appdata, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles', 'AlpenStudio')),
           pocTestPluginsPresent: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.telemyra.poc')) || ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.telemyra.poc')),
           bridgePort: settings.get('bridgeActivePort') ?? null,
           source: pluginsDir(''),
@@ -224,12 +237,12 @@ function pluginsDir(f: string): string {
 }
 
 export function renderOutputDir(): string {
-  const d = (settings.get('renderOutputDir') as string | undefined) ?? path.join(app.getPath('videos'), 'Telemyra');
+  const d = (settings.get('renderOutputDir') as string | undefined) ?? path.join(app.getPath('videos'), 'AlpenStudio');
   fs.mkdirSync(d, { recursive: true });
   return d;
 }
-process.env.TELEMYRA_RENDER_DIR_PROVIDER = '1';
-(globalThis as { telemyraRenderDir?: () => string }).telemyraRenderDir = renderOutputDir;
+process.env.ALPENSTUDIO_RENDER_DIR_PROVIDER = '1';
+(globalThis as { alpenstudioRenderDir?: () => string }).alpenstudioRenderDir = renderOutputDir;
 
 /** tmedia://asset/<id>[?proxy=1] → streams the proxy (if present) or the original, with Range support. */
 function registerMediaProtocol(): void {
@@ -295,7 +308,7 @@ async function restartBridge(): Promise<void> {
 function createWindow(): void {
   win = new BrowserWindow({
     width: 1600, height: 980, minWidth: 1100, minHeight: 700,
-    backgroundColor: '#0f1115', title: 'Telemyra', show: false,
+    backgroundColor: '#0f1115', title: 'AlpenStudio', show: false,
     webPreferences: { preload: path.join(__dirname, '..', 'preload', 'preload.cjs'), contextIsolation: true, sandbox: false, nodeIntegration: false },
   });
   win.once('ready-to-show', () => win?.show());
@@ -315,7 +328,7 @@ app.whenReady().then(async () => {
   if (last && fs.existsSync(last) && settings.get('autoOpenLast') !== false) {
     try { engine.openLibrary(last); } catch (e) { send('log', `Letzte Bibliothek konnte nicht geöffnet werden: ${(e as Error).message}`); }
   }
-  if (process.env.TELEMYRA_SMOKE) runSmoke();
+  if (process.env.ALPENSTUDIO_SMOKE) runSmoke();
 });
 
 app.on('window-all-closed', () => {
@@ -324,9 +337,9 @@ app.on('window-all-closed', () => {
   app.quit();
 });
 
-/** Automated launch verification: TELEMYRA_SMOKE=<dir> creates a library, imports demo data, writes a report and quits. */
+/** Automated launch verification: ALPENSTUDIO_SMOKE=<dir> creates a library, imports demo data, writes a report and quits. */
 async function runSmoke(): Promise<void> {
-  const dir = process.env.TELEMYRA_SMOKE!;
+  const dir = process.env.ALPENSTUDIO_SMOKE!;
   const report: Record<string, unknown> = { startedAt: new Date().toISOString() };
   try {
     await new Promise((r) => setTimeout(r, 1500));
@@ -341,13 +354,13 @@ async function runSmoke(): Promise<void> {
     const vid = engine.listMedia({ kind: 'video' })[0]!;
     report.proxy = await proxies.ensure(vid.id);
     report.bridge = bridge?.status();
-    if (process.env.TELEMYRA_SMOKE_MAPS) {
+    if (process.env.ALPENSTUDIO_SMOKE_MAPS) {
       // map label evidence: render short clips per style with a rotated follow camera, extract frames
       const pid = day.projectIds[0]!;
       const slopes = engine.listTelemetrySources(pid).find((x) => x.format === 'slopes')!;
       const run = engine.detectRuns(pid, slopes.id).find((r) => r.kind === 'run')!;
       const out: Record<string, unknown> = {};
-      for (const style of process.env.TELEMYRA_SMOKE_MAPS.split(',')) {
+      for (const style of process.env.ALPENSTUDIO_SMOKE_MAPS.split(',')) {
         const j = engine.queueRender({ projectId: pid, preset: { kind: 'map', runId: run.id, resortId: 'saalbach', style, speedup: 40, width: 1280, height: 720, fps: 10, card: false, weather: false,
           camera: { kind: 'follow', follow: { zoom: 14.2, pitch: 62, bearingOffset: 180, lookAheadMs: 2000, centerSmoothMs: 3000 } } } });
         const t0 = Date.now();
@@ -357,7 +370,7 @@ async function runSmoke(): Promise<void> {
       }
       report.maps = out;
     }
-    if (process.env.TELEMYRA_SMOKE_FULL) {
+    if (process.env.ALPENSTUDIO_SMOKE_FULL) {
       const pid = day.projectIds[0]!;
       const slopes = engine.listTelemetrySources(pid).find((x) => x.format === 'slopes')!;
       const runs = engine.detectRuns(pid, slopes.id);
@@ -382,7 +395,7 @@ async function runSmoke(): Promise<void> {
         await new Promise((r) => setTimeout(r, 1000));
       }
       {
-        const { ScriptHost: SH } = await import('@telemyra/engine/widgets/sandbox.ts');
+        const { ScriptHost: SH } = await import('@alpenstudio/engine/widgets/sandbox.ts');
         const host = await SH.prepare([engine.getWidget(ws[ws.length - 1]!.id).definition as unknown as WidgetDefinition]);
         const box = host.get(SCRIPT_EXAMPLE);
         report.scriptSandbox = box instanceof Error ? `FEHLER ${box.message}` : box ? `ok (${box.frame({ speed: { v: 10, q: 0 } }, 0, 300, 100).length} ops)` : 'fehlt';
@@ -394,7 +407,7 @@ async function runSmoke(): Promise<void> {
     }
     await new Promise((r) => setTimeout(r, 1000));
     report.uiText = await win!.webContents.executeJavaScript('document.body.innerText.slice(0, 400)');
-    if (process.env.TELEMYRA_SMOKE_UI) {
+    if (process.env.ALPENSTUDIO_SMOKE_UI) {
       const errors: string[] = [];
       win!.webContents.on('console-message', (e) => { const ev = e as unknown as { level: string; message: string }; if (ev.level === 'error') errors.push(ev.message.slice(0, 300)); });
       const views = ['Übersicht', 'Import-Center', 'Medienpool', 'Skitage & Projekte', 'Telemetrie & Sync', 'Clip-Montage', 'Widgets & KI', '3D-Skikarten', '360° Reframing', 'Render-Queue', 'Einstellungen'];

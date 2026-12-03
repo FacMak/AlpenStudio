@@ -1,8 +1,8 @@
-// Telemyra – AE CEP panel. Talks to the Telemyra desktop bridge (127.0.0.1:47831, header x-telemyra-token).
+// AlpenStudio – AE CEP panel. Talks to the AlpenStudio desktop bridge (127.0.0.1:47831, header x-alpenstudio-token).
 // Uses window.__adobe_cep__.evalScript directly (what CSInterface.js wraps) – no vendored Adobe files.
 // Endpoints: GET /api/status, GET /api/projects, GET /api/projects/:id/widgets, POST /api/render,
 // GET /api/render-jobs/:id, POST /api/handoff, GET /api/handoff/:token.
-let BRIDGE = (localStorage.getItem('telemyra.bridge') || 'http://127.0.0.1:47831');
+let BRIDGE = (localStorage.getItem('alpenstudio.bridge') || 'http://127.0.0.1:47831');
 const $ = (id) => document.getElementById(id);
 const log = (m) => { $('log').textContent = new Date().toLocaleTimeString() + ' ' + m + '\n' + $('log').textContent; };
 const evalES = (code) => new Promise((res) => window.__adobe_cep__.evalScript(code, res));
@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let token = '';
 
 async function api(method, p, body) {
-  const r = await fetch(BRIDGE + p, { method, headers: { 'content-type': 'application/json', 'x-telemyra-token': token, 'x-telemyra-client': 'aftereffects-panel' },
+  const r = await fetch(BRIDGE + p, { method, headers: { 'content-type': 'application/json', 'x-alpenstudio-token': token, 'x-alpenstudio-client': 'aftereffects-panel' },
     body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${j.error || ''}`);
@@ -31,15 +31,15 @@ const enc = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== 
 
 async function connect() {
   try {
-    const t = await es('telemyraReadToken()');
+    const t = await es('alpenstudioReadToken()');
     token = t.ok ? t.token : '';
-    if (t.ok && t.port && !localStorage.getItem('telemyra.bridge')) BRIDGE = 'http://127.0.0.1:' + t.port;
+    if (t.ok && t.port && !localStorage.getItem('alpenstudio.bridge')) BRIDGE = 'http://127.0.0.1:' + t.port;
     const s = await api('GET', '/api/status');
     $('st').textContent = `${s.app} ${s.version}` + (t.ok ? '' : ' (kein Token!)');
     const projects = await api('GET', '/api/projects');
     $('project').innerHTML = projects.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
     await loadWidgets();
-  } catch (e) { $('st').textContent = 'nicht erreichbar – Telemyra starten'; log(e.message); }
+  } catch (e) { $('st').textContent = 'nicht erreichbar – AlpenStudio starten'; log(e.message); }
 }
 async function loadWidgets() {
   const pid = $('project').value; if (!pid) return;
@@ -65,7 +65,7 @@ async function waitJob(id) {
 
 $('render').onclick = async () => {
   try {
-    const c = await es('telemyraCompInfo()'); if (!c.ok) return log(c.error);
+    const c = await es('alpenstudioCompInfo()'); if (!c.ok) return log(c.error);
     if (!$('start').value) return log('Start-UTC angeben');
     const startUtcMs = Date.parse($('start').value + 'Z');
     const endUtcMs = startUtcMs + Math.round(c.workAreaDuration * 1000);
@@ -75,26 +75,26 @@ $('render').onclick = async () => {
     log('Render-Job ' + job.id);
     const done = await waitJob(job.id);
     const tag = enc({ project: $('project').value, widgets: (sel.widgetIds || []).join(','), set: sel.widgetSetId, start: startUtcMs, end: endUtcMs, job: job.id, rev: 0 });
-    const out = await es(`telemyraImport(${q(done.outputPath)}, ${q(tag)}, ${c.workAreaStart})`);
+    const out = await es(`alpenstudioImport(${q(done.outputPath)}, ${q(tag)}, ${c.workAreaStart})`);
     log('Import ' + JSON.stringify(out));
   } catch (e) { log('FEHLER ' + e.message); }
 };
 
 $('edit').onclick = async () => {
   try {
-    const t = await es('telemyraSelected()'); if (!t.ok) return log(t.error);
+    const t = await es('alpenstudioSelected()'); if (!t.ok) return log(t.error);
     const fr = fpsRational(Number(t.frameRate));
     const h = await api('POST', '/api/handoff', { host: 'aftereffects', projectId: t.project, widgetIds: t.widgets ? t.widgets.split(',') : [],
       widgetSetId: t.set || undefined, context: { layerName: t.layerName, width: Number(t.width), height: Number(t.height), ...fr,
         durationMs: Math.round(Number(t.durationS) * 1000), startUtcMs: Number(t.start), endUtcMs: Number(t.end), job: t.job } });
-    log('Übergabe an Telemyra offen (' + h.token.slice(0, 8) + ') – in Telemyra bearbeiten und „Zurück an Host“ wählen');
+    log('Übergabe an AlpenStudio offen (' + h.token.slice(0, 8) + ') – in AlpenStudio bearbeiten und „Zurück an Host“ wählen');
     for (let i = 0; i < 7200; i++) {           // up to 2 h
       await sleep(1000);
       const s = await api('GET', `/api/handoff/${h.token}`);
       if (s.status === 'cancelled') return log('Übergabe abgebrochen');
       if (s.status === 'done' && s.outputPath && s.version > 0) {
         const tag = enc({ project: t.project, widgets: t.widgets, set: t.set, start: t.start, end: t.end, job: t.job, rev: s.version, handoff: h.token });
-        const out = await es(`telemyraReplace("job", ${q(t.job)}, ${q(s.outputPath)}, ${q(tag)})`);
+        const out = await es(`alpenstudioReplace("job", ${q(t.job)}, ${q(s.outputPath)}, ${q(tag)})`);
         return log('Aktualisiert ' + JSON.stringify(out));
       }
     }

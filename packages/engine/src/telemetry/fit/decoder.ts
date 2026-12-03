@@ -297,7 +297,7 @@ export function parseFit(buf: Buffer, fileName = 'activity.fit'): TelemetrySourc
     streams,
     events,
     raw,
-    parser: { name: 'telemyra-fit', version: '0.1.0', warnings },
+    parser: { name: 'alpenstudio-fit', version: '0.1.0', warnings },
     meta: {
       header: res.header,
       crcOk: res.crcOk,

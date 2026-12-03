@@ -10,7 +10,7 @@ import { isInside } from '../../src/library/relpath.ts';
 
 async function seeded(journalMode: 'DELETE' | 'WAL' = 'DELETE', n = 6) {
   const base = tmpDir('prep');
-  const root = path.join(base, 'Telemyra.library');
+  const root = path.join(base, 'AlpenStudio.library');
   createLibrary(root, 'T', journalMode);
   const lib = openLibrary(root, { journalMode });
   const b = lib.beginImportBatch();

@@ -4,10 +4,10 @@ import path from 'node:path';
 import { toLibraryRelative, resolveLibraryPath, assertValidRelPath, sanitizeFileName, isInside, RelPathError } from '../../src/library/relpath.ts';
 
 test('relative conversion uses POSIX separators and no drive letter', () => {
-  const root = path.resolve('X:/libs/Telemyra.library');
+  const root = path.resolve('X:/libs/AlpenStudio.library');
   const rel = toLibraryRelative(root, path.join(root, 'originals', '2026-01-15', 'GX010001.MP4'));
   assert.equal(rel, 'originals/2026-01-15/GX010001.MP4');
-  assert.equal(resolveLibraryPath(path.resolve('T:/Telemyra.library'), rel), path.resolve('T:/Telemyra.library/originals/2026-01-15/GX010001.MP4'));
+  assert.equal(resolveLibraryPath(path.resolve('T:/AlpenStudio.library'), rel), path.resolve('T:/AlpenStudio.library/originals/2026-01-15/GX010001.MP4'));
 });
 
 test('rejects unsafe / non-portable relative paths', () => {

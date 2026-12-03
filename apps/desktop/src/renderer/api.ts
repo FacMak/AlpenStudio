@@ -2,16 +2,16 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import type {
   LibraryStatus, MediaDto, SkidayDto, ProjectDto, TelemetrySourceDto, RunDto, SequenceDto, WidgetDto, MapSceneDto, RenderJobDto, ImportResult, ImportProgress,
-} from '@telemyra/engine/service/engine.ts';
-import type { TrackPoint } from '@telemyra/engine/service/telemetry.ts';
-import type { WidgetDefinition } from '@telemyra/engine/widgets/model.ts';
-import type { ScanItem } from '@telemyra/engine/service/scan.ts';
+} from '@alpenstudio/engine/service/engine.ts';
+import type { TrackPoint } from '@alpenstudio/engine/service/telemetry.ts';
+import type { WidgetDefinition } from '@alpenstudio/engine/widgets/model.ts';
+import type { ScanItem } from '@alpenstudio/engine/service/scan.ts';
 
 export type { LibraryStatus, MediaDto, SkidayDto, ProjectDto, TelemetrySourceDto, RunDto, SequenceDto, WidgetDto, MapSceneDto, RenderJobDto, ImportResult, ImportProgress, TrackPoint, WidgetDefinition, ScanItem };
 
 declare global {
   interface Window {
-    telemyra: {
+    alpenstudio: {
       engine: (method: string, ...args: unknown[]) => Promise<unknown>;
       app: (method: string, ...args: unknown[]) => Promise<unknown>;
       on: (cb: (channel: string, payload: unknown) => void) => () => void;
@@ -20,7 +20,7 @@ declare global {
   }
 }
 
-const T = () => window.telemyra;
+const T = () => window.alpenstudio;
 
 export const engine = {
   status: () => T().engine('status') as Promise<LibraryStatus>,
@@ -126,7 +126,7 @@ export function useEngineEvent(channels: string[], cb: (channel: string, payload
   const ref = useRef(cb);
   ref.current = cb;
   const key = channels.join(',');
-  useEffect(() => window.telemyra.on((ch, p) => { if (key.split(',').includes(ch)) ref.current(ch, p); }), [key]);
+  useEffect(() => window.alpenstudio.on((ch, p) => { if (key.split(',').includes(ch)) ref.current(ch, p); }), [key]);
 }
 
 /** Load data and reload on given engine events. */

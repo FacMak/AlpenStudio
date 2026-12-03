@@ -1,7 +1,7 @@
 /**
- * Portable Telemyra library.
+ * Portable AlpenStudio library.
  *
- *   <anywhere>/Telemyra.library/
+ *   <anywhere>/AlpenStudio.library/
  *     library.json            manifest: stable libraryId (UUIDv7), format + schema version
  *     db/library.sqlite       single-file SQLite DB (journal_mode=DELETE)
  *     db/backups/             rolling DB snapshots (made by "prepare" / on demand)
@@ -34,7 +34,7 @@ export const DB_REL = 'db/library.sqlite';
 export const LIBRARY_DIRS = ['db', 'db/backups', 'originals', 'projects', 'assets', 'quarantine', 'reports', 'lock', 'derived'];
 
 export interface LibraryManifest {
-  format: 'telemyra-library';
+  format: 'alpenstudio-library';
   formatVersion: 1;
   libraryId: string;
   name: string;
@@ -77,7 +77,8 @@ export function writeJsonAtomic(file: string, data: unknown): void {
 
 export function readManifest(root: string): LibraryManifest {
   const m = JSON.parse(fs.readFileSync(path.join(root, MANIFEST), 'utf8')) as LibraryManifest;
-  if (m.format !== 'telemyra-library') throw new Error(`${root} is not a Telemyra library`);
+  // 'telemyra-library': Bibliotheken vor der Umbenennung in AlpenStudio (03.12.2026) bleiben lesbar
+  if (m.format !== 'alpenstudio-library' && (m.format as string) !== 'telemyra-library') throw new Error(`${root} is not an AlpenStudio library`);
   if (m.formatVersion !== 1) throw new Error(`unsupported library format version ${m.formatVersion}`);
   if (!isUuid(m.libraryId)) throw new Error('library.json: invalid libraryId');
   return m;
@@ -87,11 +88,11 @@ export function isLibraryRoot(dir: string): boolean {
   return fs.existsSync(path.join(dir, MANIFEST));
 }
 
-export function createLibrary(root: string, name = 'Telemyra', journalMode: JournalMode = 'DELETE'): LibraryManifest {
+export function createLibrary(root: string, name = 'AlpenStudio', journalMode: JournalMode = 'DELETE'): LibraryManifest {
   if (fs.existsSync(root) && fs.readdirSync(root).length > 0) throw new Error(`target not empty: ${root}`);
   for (const d of LIBRARY_DIRS) fs.mkdirSync(path.join(root, ...d.split('/')), { recursive: true });
   const manifest: LibraryManifest = {
-    format: 'telemyra-library',
+    format: 'alpenstudio-library',
     formatVersion: 1,
     libraryId: uuidv7(),
     name,
@@ -417,7 +418,7 @@ export function sha256FileSync(file: string): string {
 
 /** Copy DB + sidecars to a local temp dir, let SQLite recover there, return a read-only handle. */
 function openReadOnlySnapshot(dbFile: string, libraryId: string): Db {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `telemyra-ro-${libraryId.slice(-8)}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `alpenstudio-ro-${libraryId.slice(-8)}-`));
   const snap = path.join(dir, 'library.sqlite');
   fs.copyFileSync(dbFile, snap);
   for (const s of ['-journal', '-wal']) if (fs.existsSync(dbFile + s)) fs.copyFileSync(dbFile + s, snap + s);

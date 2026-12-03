@@ -1,4 +1,4 @@
-# Telemyra – Architekturentscheidungen (ADR)
+# AlpenStudio – Architekturentscheidungen (ADR)
 
 Stand: 25.11.2026 · Grundlage: Phase-0-PoCs 1–8 (`poc/*/FINDINGS.md`) · Referenzsystem: Windows 11 Pro 26340, Ryzen 9 5900X, 32 GB RAM, RTX 3060 12 GB (Treiber 610.88), After Effects 26.5, Premiere Pro 26.5.2, DaVinci Resolve **Studio** 21.1.1.10.
 
@@ -47,13 +47,13 @@ Der Nutzer hat für den autonomen Durchlauf ausdrücklich beauftragt, die offene
 **Offen:** physisches USB-Abziehen und exFAT-Test auf der echten SSD.
 
 ## ADR-05 Lokale Caches
-Proxys, Thumbnails, Render-Temp liegen in `%LOCALAPPDATA%\Telemyra\cache\<libraryId>\`. „Vorbereiten“ blockiert Cache-artige Ordner in der Bibliothek. Render-Ausgaben standardmäßig in `Videos\Telemyra` (Einstellung).
+Proxys, Thumbnails, Render-Temp liegen in `%LOCALAPPDATA%\AlpenStudio\cache\<libraryId>\`. „Vorbereiten“ blockiert Cache-artige Ordner in der Bibliothek. Render-Ausgaben standardmäßig in `Videos\AlpenStudio` (Einstellung).
 
 ## ADR-06 Telemetrie
 Eigene Parser: GoPro GPMF (MP4-Sample-Table, GPS5/GPS9, IMU, alle FourCCs verlustfrei), Garmin FIT (inkl. Developer-Fields, Compressed Timestamps), GPX 1.1, KML/KMZ, GeoJSON, Slopes. Einheitliches Modell (UTC-ms, Qualitätsflags measured/interpolated/estimated/fallback/invalid). Speicherung als `.tlmy` (zstd-Spalten, bitgleich verifiziert); SQLite hält nur Metadaten, Sync-Modelle, Overrides, Hinweise.
 Quellenpriorität „GoPro verwenden“ mit Fallback-Hinweis + Vergleichsdatensatz + Overrides pro Intervall. Drift-Sync: Kreuzkorrelation + robuste lineare Drift (Fehler 43–48 ms über 1,7 h synthetisch) + manuelle Anker/Video-Sync-Editor.
 **Nachtrag 28.11.2026:** GPX-Punkte mit `<fix>none</fix>` werden jetzt als ungültig markiert (vorher als gemessen).
-**Wichtige Realbefunde:** Der vorhandene Clip `GX010257.MP4` stammt von einer HERO10 und hat **keinen GPS-Fix** (GPSF=0, DOP 99,99) – Telemyra markiert diese Positionen als ungültig, während die mitgelieferte Telemetry-Overlay-GPX sie ungeprüft enthält. Kamerauhr/`creation_time` ist Lokalzeit ohne Zeitzone → nie Referenz.
+**Wichtige Realbefunde:** Der vorhandene Clip `GX010257.MP4` stammt von einer HERO10 und hat **keinen GPS-Fix** (GPSF=0, DOP 99,99) – AlpenStudio markiert diese Positionen als ungültig, während die mitgelieferte Telemetry-Overlay-GPX sie ungeprüft enthält. Kamerauhr/`creation_time` ist Lokalzeit ohne Zeitzone → nie Referenz.
 **Lizenz:** Garmin-FIT-SDK nur als Test-Orakel, nicht ausgeliefert.
 
 ## ADR-07 Render-Pipeline
@@ -69,11 +69,11 @@ JSON-Modell v1 (`packages/engine/src/widgets/model.ts`): Typen speedometer/digit
 **Vorlagen-Import:** AEP/Telemetry-Overlay-Import ist im PoC 8 nachgewiesen (Parameter + Platzierung, nicht Optik) – in v0.1 noch nicht in der UI.
 
 ## ADR-10 Lokale KI
-Ollama über `http://127.0.0.1:11434` (Client ignoriert `OLLAMA_HOST`, nur Loopback-URLs via `TELEMYRA_OLLAMA_URL`). Strukturierte Ausgabe mit dem Widget-JSON-Schema, danach Validierung (Ollama erzwingt keine Zahlenbereiche). Render-Pause: laufende Generierung abbrechen, Modelle mit `keep_alive:0` entladen, `/api/ps` prüfen; Reload bei Bedarf (PoC 2/8: −8,4 GB VRAM in < 0,5 s).
+Ollama über `http://127.0.0.1:11434` (Client ignoriert `OLLAMA_HOST`, nur Loopback-URLs via `ALPENSTUDIO_OLLAMA_URL`). Strukturierte Ausgabe mit dem Widget-JSON-Schema, danach Validierung (Ollama erzwingt keine Zahlenbereiche). Render-Pause: laufende Generierung abbrechen, Modelle mit `keep_alive:0` entladen, `/api/ps` prüfen; Reload bei Bedarf (PoC 2/8: −8,4 GB VRAM in < 0,5 s).
 **Sicherheitsbefund:** Auf diesem Rechner ist `OLLAMA_HOST=0.0.0.0:11434` gesetzt → der Ollama-Server ist im LAN erreichbar. Empfehlung an den Nutzer: auf `127.0.0.1:11434` setzen (nicht automatisch geändert).
 
 ## ADR-11 MCP
-`@modelcontextprotocol/sdk` 1.32. Transport 1: Streamable HTTP, zustandslos, nur 127.0.0.1 (Host/Origin-Prüfung gegen DNS-Rebinding/CSRF, Token `x-telemyra-token`). Transport 2: stdio-Launcher `resources/telemyra-mcp.cmd`, der an die laufende App weiterleitet oder (ohne App) die Bibliothek selbst öffnet – nur lesend, außer `--allow-write`. 13 Lese-, 11 Schreib-Tools, 1 Render-Tool (`confirm=true` Pflicht); kein Tool kann Originalmedien ändern oder löschen; Schreibaktionen im Audit-Log; in den Einstellungen abschaltbar, Schreibzugriff standardmäßig aus. Port-Fallback 47831–47840 (aktiver Port in den Einstellungen).
+`@modelcontextprotocol/sdk` 1.32. Transport 1: Streamable HTTP, zustandslos, nur 127.0.0.1 (Host/Origin-Prüfung gegen DNS-Rebinding/CSRF, Token `x-alpenstudio-token`). Transport 2: stdio-Launcher `resources/alpenstudio-mcp.cmd`, der an die laufende App weiterleitet oder (ohne App) die Bibliothek selbst öffnet – nur lesend, außer `--allow-write`. 13 Lese-, 11 Schreib-Tools, 1 Render-Tool (`confirm=true` Pflicht); kein Tool kann Originalmedien ändern oder löschen; Schreibaktionen im Audit-Log; in den Einstellungen abschaltbar, Schreibzugriff standardmäßig aus. Port-Fallback 47831–47840 (aktiver Port in den Einstellungen).
 
 ## ADR-12 3D-Skikarten
 MapLibre GL JS 6 mit Stil-Builder für 5 Stile (Topo hell/dunkel, Satellit, Schematisch hell/dunkel). Daten: basemap.at (CC BY 4.0), AWS Terrain Tiles (Terrarium), OSM-Pisten/Lifte via Overpass (ODbL; Mirrors + Retry), Wetter Open-Meteo (CC BY 4.0, als „modelliert“). Alle https-Anfragen aus Renderern laufen über einen Allow-List-Tile-Cache, der **im Projekt** liegt (`projects/<id>/maps/snapshot`) → reproduzierbares, offline-fähiges Re-Rendering. Export in verstecktem Offscreen-Fenster mit Determinismus-Profil (kein MSAA, 2× Supersampling, Warm-up, Settle-Schleife; PoC 4: 360/360 Frames bitgleich online/offline). Attribution wird eingebrannt.
@@ -85,15 +85,15 @@ Import des 2:1-Exports aus Insta360 Studio (kein `.insv`-Rohformat). Gleiche Pro
 **Offen:** reale X6-Stitching-Naht, Skalenwechsel des Ziels.
 
 ## ADR-14 Host-Integration
-*Nachtrag 28.11.2026:* AE-Panel jetzt als selbstsigniertes ZXP ohne `PlayerDebugMode` (in AE 26.5 nachgewiesen). Resolve: zusätzlich ein Telemyra-**Fusion-Titel** (Text+-Vorlage mit eingebetteter Telemetrie, per Script/Effektbibliothek einfügbar, im Inspector editierbar) – in Resolve Studio 21.1 per Scripting eingefügt und gerendert. Beide Hosts end-to-end gegen die echte App getestet (`docs/evidence/host/`).
+*Nachtrag 28.11.2026:* AE-Panel jetzt als selbstsigniertes ZXP ohne `PlayerDebugMode` (in AE 26.5 nachgewiesen). Resolve: zusätzlich ein AlpenStudio-**Fusion-Titel** (Text+-Vorlage mit eingebetteter Telemetrie, per Script/Effektbibliothek einfügbar, im Inspector editierbar) – in Resolve Studio 21.1 per Scripting eingefügt und gerendert. Beide Hosts end-to-end gegen die echte App getestet (`docs/evidence/host/`).
 
-Ehrlicher Editiergrad (Regel 8): In AE/Resolve ist das Widget ein **gerenderter Overlay-Clip** (Transform/Timing/Effekte im Host editierbar), der Inhalt wird über „In Telemyra bearbeiten“ → Handoff → Re-Render → `replace`/`ReplaceClip` geändert. Zusätzlich Resolve-OGraf-Titel mit nativen Inspector-Parametern. AE-C++-Effekt und Premiere-Dynamic-Link nicht umgesetzt. CEP ist Legacy, aber in AE 26.5 funktionsfähig; unsigniert → `PlayerDebugMode=1` (HKCU).
+Ehrlicher Editiergrad (Regel 8): In AE/Resolve ist das Widget ein **gerenderter Overlay-Clip** (Transform/Timing/Effekte im Host editierbar), der Inhalt wird über „In AlpenStudio bearbeiten“ → Handoff → Re-Render → `replace`/`ReplaceClip` geändert. Zusätzlich Resolve-OGraf-Titel mit nativen Inspector-Parametern. AE-C++-Effekt und Premiere-Dynamic-Link nicht umgesetzt. CEP ist Legacy, aber in AE 26.5 funktionsfähig; unsigniert → `PlayerDebugMode=1` (HKCU).
 
 ## ADR-15 Import
 Copy-first, Streaming-SHA-256 + Re-Hash der Kopie, Originale schreibgeschützt, Intent-Zeile für Crash-Recovery. Duplikat nur bei identischem SHA-256 (Größe → Teil-Hash → voller Hash); zeitgleiche Kameras sind nie Duplikate (PoC 7: 0 falsch-positiv). GoPro-Cloud: keine öffentliche API → Browser-Download in Ordner und importieren; Open-GoPro-HTTP als spätere zweite Quelle.
 
 ## ADR-16 Paketierung
-electron-builder 26, NSIS, per-User-Installation (`%LOCALAPPDATA%\Programs\Telemyra`), Desktop-Verknüpfung, keine Code-Signatur (SmartScreen-Hinweis möglich). FFmpeg wird nicht mitgeliefert (GPL-Build, bereits per winget installiert; Pfad überschreibbar per `TELEMYRA_FFMPEG`/`TELEMYRA_FFPROBE`). Host-Plugins und MCP-Launcher liegen in `resources/`.
+electron-builder 26, NSIS, per-User-Installation (`%LOCALAPPDATA%\Programs\AlpenStudio`), Desktop-Verknüpfung, keine Code-Signatur (SmartScreen-Hinweis möglich). FFmpeg wird nicht mitgeliefert (GPL-Build, bereits per winget installiert; Pfad überschreibbar per `ALPENSTUDIO_FFMPEG`/`ALPENSTUDIO_FFPROBE`). Host-Plugins und MCP-Launcher liegen in `resources/`.
 
 ---
 

@@ -1,5 +1,5 @@
 {
-  "name": "telemyra",
+  "name": "alpenstudio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,11 +11,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "npm run test -w @telemyra/engine",
-    "typecheck": "npm run typecheck -w @telemyra/engine && tsc -p apps/desktop/tsconfig.json",
-    "build": "npm run build -w @telemyra/desktop",
-    "start": "npm run start -w @telemyra/desktop",
-    "dist": "npm run dist -w @telemyra/desktop",
+    "test": "npm run test -w @alpenstudio/engine",
+    "typecheck": "npm run typecheck -w @alpenstudio/engine && tsc -p apps/desktop/tsconfig.json",
+    "build": "npm run build -w @alpenstudio/desktop",
+    "start": "npm run start -w @alpenstudio/desktop",
+    "dist": "npm run dist -w @alpenstudio/desktop",
     "echtdaten": "node scripts/echtdaten.ts"
   },
   "devDependencies": {

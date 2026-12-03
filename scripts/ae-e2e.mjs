@@ -1,6 +1,6 @@
-// After Effects end-to-end test of the Telemyra CEP panel against the REAL running Telemyra app.
-// Prereqs: Telemyra running with the fixture library (scripts/host-fixture.ts), AE 2026 running with the
-// Telemyra panel open and CEP remote debugging enabled (.debug file, port 8099).
+// After Effects end-to-end test of the AlpenStudio CEP panel against the REAL running AlpenStudio app.
+// Prereqs: AlpenStudio running with the fixture library (scripts/host-fixture.ts), AE 2026 running with the
+// AlpenStudio panel open and CEP remote debugging enabled (.debug file, port 8099).
 // usage: node scripts/ae-e2e.mjs <fixture.json> <evidenceDir> [--quit]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,16 +8,16 @@ import path from 'node:path';
 const [fixtureFile, evDir] = process.argv.slice(2);
 const fx = JSON.parse(fs.readFileSync(fixtureFile, 'utf8'));
 fs.mkdirSync(evDir, { recursive: true });
-const settings = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA, 'Telemyra', 'settings.json'), 'utf8'));
+const settings = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA, 'AlpenStudio', 'settings.json'), 'utf8'));
 const BRIDGE = `http://127.0.0.1:${settings.bridgeActivePort ?? 47831}`;
-const H = { 'x-telemyra-token': settings.bridgeToken, 'content-type': 'application/json' };
+const H = { 'x-alpenstudio-token': settings.bridgeToken, 'content-type': 'application/json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { startedAt: new Date().toISOString(), steps: [] };
 const step = (name, ok, data) => { report.steps.push({ name, ok, ...data }); console.log(`${ok ? 'OK ' : 'FAIL'} ${name}`, data ? JSON.stringify(data).slice(0, 300) : ''); };
 
 const targets = await (await fetch('http://127.0.0.1:8099/json/list')).json();
-const t = targets.find((x) => x.title === 'Telemyra');
-if (!t) throw new Error('Telemyra panel not found on CEP debug port');
+const t = targets.find((x) => x.title === 'AlpenStudio');
+if (!t) throw new Error('AlpenStudio panel not found on CEP debug port');
 const ws = new WebSocket(t.webSocketDebuggerUrl);
 await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
 let seq = 0;
@@ -35,10 +35,10 @@ const panelLog = () => js(`document.getElementById('log').textContent`);
 try {
   await js('connect()');
   const st = await js(`document.getElementById('st').textContent`);
-  step('panel connects to Telemyra bridge', /telemyra/i.test(st), { status: st });
+  step('panel connects to AlpenStudio bridge', /alpenstudio/i.test(st), { status: st });
 
   const comp = await es(`(function(){ if (app.project) app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES); app.newProject();
-    var c = app.project.items.addComp('TelemyraTest', 1280, 720, 1, 4, 30); c.openInViewer();
+    var c = app.project.items.addComp('AlpenStudioTest', 1280, 720, 1, 4, 30); c.openInViewer();
     return tmObj({ ok: app.project.activeItem === c, name: c.name }); })()`);
   step('throwaway comp 1280x720@30 active', comp.ok, comp);
 
@@ -59,11 +59,11 @@ try {
   await js(`window.__editDone = document.getElementById('edit').onclick(); true`);
   let h = null;
   for (let i = 0; i < 30 && !h; i++) { await sleep(500); h = (await (await fetch(`${BRIDGE}/api/handoffs`, { headers: H })).json()).find((x) => x.host === 'aftereffects' && x.status === 'open'); }
-  step('"In Telemyra bearbeiten" opens handoff in Telemyra', !!h, h && { token: h.token.slice(0, 8), context: h.context });
+  step('"In AlpenStudio bearbeiten" opens handoff in AlpenStudio', !!h, h && { token: h.token.slice(0, 8), context: h.context });
   if (h) {
-    // simulate the user's "Rendern & zurückgeben" in Telemyra (same code path as the UI button)
+    // simulate the user's "Rendern & zurückgeben" in AlpenStudio (same code path as the UI button)
     const c = await (await fetch(`${BRIDGE}/api/handoff/${h.token}/complete`, { method: 'POST', headers: H, body: '{}' })).json();
-    step('Telemyra completes handoff (re-render)', c.status === 'rendering', { status: c.status });
+    step('AlpenStudio completes handoff (re-render)', c.status === 'rendering', { status: c.status });
     await js('window.__editDone');
     const log2 = await panelLog();
     const rep = await es(`(function(){ var L = app.project.activeItem.layer(1); var it = L.source;

@@ -1,5 +1,5 @@
 /**
- * Telemyra widget model v1 (portable JSON, stored in widget.definition_json).
+ * AlpenStudio widget model v1 (portable JSON, stored in widget.definition_json).
  *  - Layout in normalised frame coordinates (0..1) + anchor → scales between 16:9 and 9:16;
  *    an optional `portrait` layout overrides positions for tall frames.
  *  - Animations are keyframed in SECONDS (never frames) → identical at 30/60/120 fps.
