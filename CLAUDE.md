@@ -201,3 +201,7 @@ Nach Freigabe der Architektur anhand der `FINDINGS.md`-Berichte folgt die schrit
 6. **Phase 6 – Insta360 X6 & 360°-Workflow:** 2:1-Reframing, lokales Tracking mit manueller Korrektur und perspektivische 360°-Overlays.
 
 7. **Phase 7 – Host-Plugins, lokale KI & macOS-Portierung:** After Effects & DaVinci Resolve Studio Integration, lokale Text-/Bild-zu-Widget-KI, UI-Polishing und Portierung auf macOS (Apple Silicon M5 Pro).
+
+## Arbeitsstand (Pflege durch Claude Code)
+
+Aktueller Umsetzungsstand, offene Punkte und Übergabe für neue Sitzungen/Rechner: [`docs/HANDOFF.md`](docs/HANDOFF.md) → [`docs/STATUS.md`](docs/STATUS.md).

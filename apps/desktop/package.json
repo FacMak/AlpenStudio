@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telemyra \u00e2\u20ac\u201c Actioncam-Medien-, Telemetrie- und Produktionsplattform",
+  "description": "Telemyra \u2013 Actioncam-Medien-, Telemetrie- und Produktionsplattform",
   "author": "Telemyra",
   "main": "dist/main/main.cjs",
   "scripts": {

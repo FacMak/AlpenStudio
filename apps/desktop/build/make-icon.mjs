@@ -1,0 +1,10 @@
+import { createCanvas } from '@napi-rs/canvas';
+import fs from 'node:fs';
+const S = 512, c = createCanvas(S, S), g = c.getContext('2d');
+const grd = g.createLinearGradient(0, 0, S, S); grd.addColorStop(0, '#2aa7d4'); grd.addColorStop(1, '#6b5cff');
+const r = 110; g.beginPath(); g.moveTo(r, 0); g.arcTo(S, 0, S, S, r); g.arcTo(S, S, 0, S, r); g.arcTo(0, S, 0, 0, r); g.arcTo(0, 0, S, 0, r); g.fillStyle = grd; g.fill();
+g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 26; g.lineCap = 'round'; g.lineJoin = 'round';
+g.beginPath(); g.moveTo(92, 360); g.lineTo(196, 214); g.lineTo(262, 292); g.lineTo(330, 168); g.lineTo(420, 330); g.stroke();
+g.fillStyle = '#fff'; g.font = 'bold 150px Segoe UI'; g.textAlign = 'center'; g.fillText('T', 256, 470 - 20);
+fs.writeFileSync(new URL('./icon.png', import.meta.url), c.toBuffer('image/png'));
+console.log('icon ok');

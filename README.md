@@ -2,7 +2,7 @@
 
 Actioncam-Medien-, Telemetrie- und Produktionsplattform für GoPro HERO13, Insta360 X6, Garmin Fenix 8 und Slopes – mit portabler Bibliothek, Telemetrie-Sync, linearer Clip-Montage, Widgets, lokaler KI, 3D-Skikarten, 360°-Reframing, MCP-Schnittstelle und Integrationen für After Effects und DaVinci Resolve Studio.
 
-Spezifikation: [`CLAUDE.md`](CLAUDE.md) · **Status-Matrix: [`docs/STATUS.md`](docs/STATUS.md)** · Entscheidungen: [`docs/DECISIONS_SUMMARY.md`](docs/DECISIONS_SUMMARY.md) (Kurz) / [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Klick-Checkliste Hosts: [`docs/HOST_CHECKLIST.md`](docs/HOST_CHECKLIST.md) · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
+Spezifikation: [`CLAUDE.md`](CLAUDE.md) · **Status-Matrix: [`docs/STATUS.md`](docs/STATUS.md)** · Entscheidungen: [`docs/DECISIONS_SUMMARY.md`](docs/DECISIONS_SUMMARY.md) (Kurz) / [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Klick-Checkliste Hosts: [`docs/HOST_CHECKLIST.md`](docs/HOST_CHECKLIST.md) · **Weiterarbeiten auf anderem Rechner/Mac: [`docs/HANDOFF.md`](docs/HANDOFF.md)** · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
 
 ## Starten
 
