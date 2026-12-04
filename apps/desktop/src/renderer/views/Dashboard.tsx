@@ -57,7 +57,7 @@ export function Dashboard() {
         <div className="card col">
           <h2>System</h2>
           <div className="kv">
-            <div>FFmpeg</div><div>{tool?.ffmpeg ? <span className="badge ok">ok</span> : <span className="badge err">fehlt</span>} {tool?.nvenc && <span className="badge acc">NVENC</span>}</div>
+            <div>FFmpeg</div><div>{tool?.ffmpeg ? <span className="badge ok">ok</span> : <span className="badge err">fehlt</span>} {tool?.nvenc && <span className="badge acc">NVENC</span>} {tool?.videotoolbox && <span className="badge acc">VideoToolbox</span>}</div>
             <div>Lokale KI</div><div>{ai?.available ? <><span className="badge ok">Ollama</span> <span className="muted small">{ai.models.length} Modelle · Standard {ai.defaultModel}</span></> : <span className="badge warn">nicht verfügbar</span>}</div>
             <div>MCP / Host-Bridge</div><div>{bridge?.running ? <><span className="badge ok">127.0.0.1:{bridge.port}</span> {bridge.allowWrite ? <span className="badge warn">Schreiben erlaubt</span> : <span className="badge">nur lesen</span>}</> : <span className="badge">aus</span>}</div>
           </div>

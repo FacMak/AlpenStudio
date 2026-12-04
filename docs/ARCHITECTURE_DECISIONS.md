@@ -95,6 +95,21 @@ Copy-first, Streaming-SHA-256 + Re-Hash der Kopie, Originale schreibgeschützt, 
 ## ADR-16 Paketierung
 electron-builder 26, NSIS, per-User-Installation (`%LOCALAPPDATA%\Programs\AlpenStudio`), Desktop-Verknüpfung, keine Code-Signatur (SmartScreen-Hinweis möglich). FFmpeg wird nicht mitgeliefert (GPL-Build, bereits per winget installiert; Pfad überschreibbar per `ALPENSTUDIO_FFMPEG`/`ALPENSTUDIO_FFPROBE`). Host-Plugins und MCP-Launcher liegen in `resources/`.
 
+## ADR-17 AlpenMesh Studio als Bereich „AlpenMesh Player“ in AlpenStudio (04.12.2026, Auftrag des Nutzers)
+Der Nutzer hat entschieden: AlpenMesh Studio (PC-Programm für den Skihelm-MP3-Player AlpenMesh Light 2) und AlpenStudio sind **eine App „AlpenStudio“**, nicht nur im Browser. Die Umsetzungsart sollte Claude Code wählen („wie am gescheitesten“).
+- **Gewählt – mitgeliefertes USB-Programm:** Das bestehende, am Gerät bewährte Go-Programm (`apps/alpenmesh/app`, vorher Ordner `AlpenMesh Studio/`) wird in das AlpenStudio-Paket eingebaut (`resources/alpenmesh/`). AlpenStudio startet es beim ersten Öffnen des Bereichs unsichtbar (`AM_EMBEDDED=1`, kein Chrome-/Edge-Fenster), liest die lokale Adresse (127.0.0.1:47391, Zufallsschlüssel) und zeigt die Oberfläche im AlpenStudio-Fenster (Seitenleiste → Geräte → AlpenMesh Player, auch ohne geöffnete Bibliothek). Farben passen sich AlpenStudio an. Der Bereich bleibt nach dem ersten Öffnen geladen, damit Uploads/Firmware-Updates beim Bereichswechsel weiterlaufen. Das Programm endet, wenn AlpenStudio seine Eingabe schließt (auch bei Absturz); AlpenStudio stoppt es vor dem Beenden (`before-quit`), sonst blieb Electron beim Herunterfahren hängen.
+- **Verworfen – Neuschreiben in TypeScript (Web Serial in Electron):** eine Codebasis, aber Protokoll-/Upload-/Firmware-Logik (52 Protokoll- und 26 Ende-zu-Ende-Tests, Windows-Verbindungsfehler 1.0.1 behoben) müsste neu entwickelt und am Gerät neu bewiesen werden. Bleibt möglich, falls Go später stört.
+- **Sicherheit:** Die AlpenStudio-Fenster lassen weiterhin kein unverschlüsseltes http ins Netz; einzige Ausnahme ist exakt `http://127.0.0.1:47391` (vorher pauschal 403 über einen Protokoll-Handler, jetzt `webRequest`-Filter, damit Musikdateien ohne Umweg gestreamt werden). Die Go-API prüft weiterhin Host und Token.
+- **Firmware/Protokoll unverändert** (2.0.2). App-Version AlpenMesh 1.0.3 (nur eingebetteter Modus + Farbschema). Das eigenständige AlpenMesh Studio (`app/build_all.sh`) lässt sich weiter bauen; läuft es gleichzeitig, meldet der Bereich das (Port belegt).
+- **Kosten:** ~6–7 MB je Plattform; Bauen braucht Go (`brew install go`).
+
+## ADR-18 macOS-Version (Apple Silicon) vorgezogen (04.12.2026, Auftrag des Nutzers)
+Die Spezifikation sah macOS erst nach stabiler Windows-Version vor (§2.2); der Nutzer hat die Mac-Nutzung jetzt ausdrücklich beauftragt.
+- **Paket:** `npm run dist:mac` → `AlpenStudio-<version>-mac-arm64.dmg` + `.zip` (electron-builder, arm64, macOS ≥ 13). Ad-hoc-signiert (`identity: "-"`, ohne Hardened Runtime) – keine Apple-Developer-ID, keine Beglaubigung (Privatprojekt). Muss **am Mac** gebaut werden (native Module `@napi-rs/canvas-darwin-arm64`, Signatur). Unter Linux nur Paketstruktur geprüft.
+- **Encoder:** `hwEncoder` = VideoToolbox auf macOS, NVENC auf Windows, sonst Software. Montage/Reframe/Proxy versuchen Hardware und fallen bei Fehler einmal auf x264/x265 zurück (Meldung im Protokoll) – gilt auch für Windows (vorher: Job fehlgeschlagen). Proxys am Mac mit `-hwaccel videotoolbox`. Kartenvideo: NVENC wie bisher, sonst x264 (Renderer ist der Engpass; ein Fehlstart wäre ohne neues Rendern nicht wiederholbar).
+- **Mac-Eigenheiten:** Homebrew-Pfade (`/opt/homebrew/bin`, `/usr/local/bin`) werden ergänzt, weil Finder-Apps kein Shell-`PATH` haben (sonst kein ffmpeg/Ollama). App-Menü (Bearbeiten → Kopieren/Einfügen, Beenden), MCP-Starter `alpenstudio-mcp.sh`, Plugin-Installer `plugins/install.sh` (CEP per `defaults`, Resolve-WI systemweit mit Passwortabfrage), Resolve-Titelordner ohne „Support“, Resolve-Plugin liest den Token aus `~/Library/Application Support`.
+- **Nicht geprüft am Mac:** alles oben (VideoToolbox-Qualität/-Tempo, AE/Resolve am Mac, Bibliothek von Windows-SSD öffnen). Siehe `STATUS.md`.
+
 ---
 
 ## Offene Punkte / bewusst nicht im Scope v0.1
@@ -102,4 +117,4 @@ electron-builder 26, NSIS, per-User-Installation (`%LOCALAPPDATA%\Programs\Alpen
 2. Script-Widget-Sandbox (QuickJS) und Vorlagen-Import (AEP/TO) aus PoC 8 noch nicht in die App übernommen.
 3. Host-Plugins: Klick-Tests in der AE-Panel-UI und Start des Resolve-WI-Plugins sind manuell zu prüfen; OGraf-Parameter-Steuerung per API funktioniert nicht.
 4. Offline-Proxy-Wiedergabe in Electron funktioniert; Vollbild-4K-Widget-Overlay ist CPU-gebunden (Regionen-Optimierung offen).
-5. macOS-Portierung (Phase 7) nicht begonnen; Architektur ist plattformneutral (keine Windows-only-Abhängigkeiten außer NVENC-Presets und PowerShell-Plugin-Installer).
+5. macOS-Portierung: seit 04.12.2026 umgesetzt (ADR-18), aber noch nicht auf dem Mac geprüft.

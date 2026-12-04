@@ -16,7 +16,8 @@ import { openMeteoArchiveUrl, parseOpenMeteo } from '@alpenstudio/engine/maps/we
 import { ffmpegArgs } from '@alpenstudio/engine/maps/exporter.ts';
 import type { Track } from '@alpenstudio/engine/maps/camera.ts';
 import type { RenderJob } from '@alpenstudio/engine/maps/scene.ts';
-import { ffmpegBin } from '@alpenstudio/engine/service/probe.ts';
+import { ffmpegBin, toolchainStatus, type HwEncoder } from '@alpenstudio/engine/service/probe.ts';
+import { isAlpenMeshUrl } from './alpenmesh.ts';
 
 export const RESORT_BBOX: Record<string, { name: string; bbox: [number, number, number, number]; center: [number, number] }> = {
   saalbach: { name: 'Skicircus Saalbach Hinterglemm Leogang Fieberbrunn', bbox: [47.36, 12.48, 47.48, 12.82], center: [12.6364, 47.3913] },
@@ -53,7 +54,9 @@ export function registerMapProtocols(engine: Engine): void {
     if (r.status === 'fetched' && (c.stats.fetched % 50 === 0)) c.saveManifest();
     return new Response(r.body as unknown as BodyInit, { headers: { 'content-type': r.contentType, 'access-control-allow-origin': '*' } });
   });
-  session.defaultSession.protocol.handle('http', () => new Response(null, { status: 403 }));
+  // Plain http: blocked, except the local AlpenMesh Player (Go program on 127.0.0.1, token-protected). It is reached
+  // natively (not via a protocol handler) so uploads/downloads of music files stream without detour through JS.
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*'] }, (d, cb) => cb({ cancel: !isAlpenMeshUrl(d.url) }));
 }
 
 async function osmData(engine: Engine, resortId: string): Promise<{ pistes: unknown; lifts: unknown; cached: boolean }> {
@@ -153,6 +156,8 @@ export function registerMapIpc(engine: Engine, rendererIndex: string, preload: s
 
 let rendererPaths = { index: '', preload: '' };
 
+let mapHw: HwEncoder | undefined;
+
 export async function runMapJob(engine: Engine, job: RenderJobDto, out: string, onProgress: (p: number) => void, signal: AbortSignal): Promise<string> {
   const p = job.preset as Record<string, unknown>;
   const pid = job.projectId;
@@ -182,7 +187,10 @@ export async function runMapJob(engine: Engine, job: RenderJobDto, out: string, 
   const frames = Math.round(rj.durationS * rj.fps);
   const outDir = path.dirname(out);
   const base = path.basename(out).replace(/(\.prores4444)?\.(mov|mp4)$/, '');
-  const args = ffmpegArgs({ width: rj.width, height: rj.height, fps: rj.fps, outDir, base, outputs: rj.outputs });
+  // Karten-MP4: NVENC wie bisher (Windows), sonst x264 – der WebGL-Renderer ist der Engpass, nicht der Encoder
+  // (VideoToolbox bewusst nicht: ein Fehlstart ließe sich hier nicht wiederholen, ohne alle Frames neu zu rendern).
+  if (mapHw === undefined) mapHw = (await toolchainStatus()).hwEncoder === 'nvenc' ? 'nvenc' : null;
+  const args = ffmpegArgs({ width: rj.width, height: rj.height, fps: rj.fps, outDir, base, outputs: rj.outputs, hw: mapHw });
   const ff = spawn(ffmpegBin(), args, { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true });
   let err = '';
   ff.stderr!.on('data', (d) => { err = (err + d).slice(-3000); });

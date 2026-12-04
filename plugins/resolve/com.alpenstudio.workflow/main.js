@@ -9,7 +9,9 @@ const WorkflowIntegration = require('./WorkflowIntegration.node');
 
 const PLUGIN_ID = 'com.alpenstudio';
 function appSettings() {
-  const base = process.env.APPDATA || '';
+  // Ordner der AlpenStudio-Einstellungen (Electron userData): Windows %APPDATA%, macOS ~/Library/Application Support
+  const home = require('os').homedir();
+  const base = process.env.APPDATA || (process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support') : path.join(home, '.config'));
   for (const rel of ['AlpenStudio', path.join('@alpenstudio', 'desktop'), 'alpenstudio-desktop', 'Telemyra']) { // Telemyra: vor der Umbenennung
     try { const s = JSON.parse(fs.readFileSync(path.join(base, rel, 'settings.json'), 'utf8')); if (s.bridgeToken) return s; } catch { /* next */ }
   }

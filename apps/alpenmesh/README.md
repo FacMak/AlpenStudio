@@ -1,4 +1,9 @@
-# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.0.2 (Stand 03.12.2026)
+# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.0.3 (Stand 04.12.2026)
+
+> **Neu: in AlpenStudio eingebaut.** Normalerweise brauchst du kein eigenes Programm mehr: AlpenStudio öffnen →
+> Seitenleiste **Geräte → AlpenMesh Player**. Alles unten unter „AlpenMesh Studio“ (Wiedergabe, Musik, Klang, Einstellungen,
+> Gerät/Firmware) steht dort genauso zur Verfügung, im AlpenStudio-Fenster. Das eigenständige Programm (Abschnitt 1 und 4)
+> funktioniert weiter, darf aber nicht gleichzeitig mit AlpenStudio laufen.
 
 Neues Betriebssystem für den AlpenMesh Light 2 (läuft auch auf dem Light Mini Rev C, gleiche Pins) und das
 PC-Programm **AlpenMesh Studio** für Windows und Mac. Am PC läuft der Zugriff auf das Gerät nur über die App –

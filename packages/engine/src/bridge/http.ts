@@ -22,7 +22,9 @@ import { speedSeries, makeFusionSpeedTitle } from '../hosts/fusionTitle.ts';
 export function resolveTitleDir(): string {
   const base = process.platform === 'win32' ? (process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming'))
     : process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : path.join(os.homedir(), '.local', 'share');
+  // macOS ohne „Support“-Zwischenordner (~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/…)
   return process.platform === 'linux' ? path.join(base, 'DaVinciResolve', 'Fusion', 'Templates', 'Edit', 'Titles', 'AlpenStudio')
+    : process.platform === 'darwin' ? path.join(base, 'Blackmagic Design', 'DaVinci Resolve', 'Fusion', 'Templates', 'Edit', 'Titles', 'AlpenStudio')
     : path.join(base, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles', 'AlpenStudio');
 }
 

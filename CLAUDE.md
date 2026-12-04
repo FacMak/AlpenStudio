@@ -205,3 +205,5 @@ Nach Freigabe der Architektur anhand der `FINDINGS.md`-Berichte folgt die schrit
 ## Arbeitsstand (Pflege durch Claude Code)
 
 Aktueller Umsetzungsstand, offene Punkte und Übergabe für neue Sitzungen/Rechner: [`docs/HANDOFF.md`](docs/HANDOFF.md) → [`docs/STATUS.md`](docs/STATUS.md).
+
+Nutzerentscheidungen 04.12.2026 (ADR-17/18 in `docs/ARCHITECTURE_DECISIONS.md`): AlpenMesh Studio (Skihelm-MP3-Player, `apps/alpenmesh/`, eigene `CLAUDE.md`) ist als Bereich „AlpenMesh Player“ Teil der App AlpenStudio; die macOS-Version (Apple Silicon) ist vorgezogen (§2.2 Reihenfolge auf Wunsch des Nutzers geändert).

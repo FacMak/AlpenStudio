@@ -1,8 +1,14 @@
 # AlpenMesh Studio – Arbeitsanweisung für Claude Code
 
-Eigenständiges Teilprojekt im AlpenStudio-Repo (eigener Ordner, unabhängig von AlpenStudio-Code). Die AlpenStudio-Spezifikation
-im Root-`CLAUDE.md` gilt hier **nicht** – nur deren Git-Regeln (Repo bleibt privat, keine Medien/Secrets committen).
-Arbeite nur in diesem Ordner. Root-Dateien des Repos nicht ändern.
+Seit 04.12.2026 Teil der App **AlpenStudio**: Ordner `apps/alpenmesh/` (vorher `AlpenMesh Studio/`). Das USB-Programm aus `app/`
+wird beim Bauen von AlpenStudio mitgebaut (`apps/desktop/build-alpenmesh.mjs`), in die App gepackt und von AlpenStudio
+unsichtbar mit `AM_EMBEDDED=1` gestartet; die Oberfläche erscheint dort als Bereich **Geräte → AlpenMesh Player**
+(Einbindung: `apps/desktop/src/main/alpenmesh.ts`, Entscheidung: `docs/ARCHITECTURE_DECISIONS.md` ADR-17 im Repo-Root).
+Die AlpenStudio-Spezifikation im Root-`CLAUDE.md` gilt für Firmware und Geräteprotokoll **nicht** – nur deren Git-Regeln
+(Repo bleibt privat, keine Medien/Secrets committen). Firmware/Protokoll: nur in diesem Ordner arbeiten. Änderungen an der
+Einbindung in AlpenStudio gehören nach `apps/desktop/` und folgen den Root-Regeln.
+**Eingebetteter Modus ist Vertrag mit AlpenStudio:** `AM_EMBEDDED=1` → erste Ausgabezeile ist die URL (`…?t=<token>&e=1`) oder
+`BUSY` (Port 47391 belegt); Ende, sobald stdin geschlossen wird. Port 47391 ist in AlpenStudio als einzige http-Adresse freigegeben.
 
 **Was es ist:** Betriebssystem (Firmware) für den MP3-Player **AlpenMesh Light 2** im Skihelm (RP2040, microSD, 2× MAX98357A,
 3 Tasten) plus PC-Programm **AlpenMesh Studio** (Windows + macOS), das per USB auf das Gerät zugreift.
@@ -28,7 +34,7 @@ Aktueller Stand, Messwerte und offene Punkte: [`docs/STATUS.md`](docs/STATUS.md)
 - Jede Antwortzeile trägt `"re":"<BEFEHL>"` (ab 2.0.1). Die App verwirft nicht passende (verspätete) Antworten.
 - Firmware-Version `AM_FW_VERSION` (amlib.h) und App-Version `appVersion` (main.go, `res/app.rc`) bei jeder Auslieferung erhöhen.
   `firmware/build.sh` kopiert die UF2 automatisch nach `app/fw/` (die App bringt die Firmware für Updates mit).
-- Nach jeder Änderung: `test/run_tests.sh` muss grün sein (Port 47391 frei, also AlpenMesh Studio vorher schließen).
+- Nach jeder Änderung: `test/run_tests.sh` muss grün sein (Port 47391 frei, also AlpenStudio/AlpenMesh Studio vorher schließen).
 - Boot Stage 2 bleibt „W25Q080 QSPI /4“, solange nicht am Light 2 mit vollem Takt getestet.
 - Benutzertexte auf Deutsch mit echten Umlauten. Ausnahme: der Statuswert `chg` (`laedt`/`voll`) ist ASCII, weil die App ihn vergleicht.
 
@@ -42,7 +48,7 @@ Aktueller Stand, Messwerte und offene Punkte: [`docs/STATUS.md`](docs/STATUS.md)
 ## Bauen auf dem Mac
 ```bash
 brew install go arduino-cli          # einmalig; Installer zusätzlich: brew install makensis mingw-w64
-cd "AlpenMesh Studio"
+cd apps/alpenmesh
 firmware/build.sh                     # Firmware -> firmware/*.uf2 und app/fw/
 app/build_all.sh                      # dist/: Windows-exe, Mac-Apps (+ zip)
 open "dist/mac_arm64/AlpenMesh Studio.app"

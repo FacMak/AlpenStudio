@@ -85,8 +85,9 @@ export interface MetricResolution {
 export interface NotificationDto { id: string; level: string; kind: string; message: string; data: unknown; acknowledged: boolean; createdUtcMs: number }
 
 export const app = {
-  info: () => T().app('info') as Promise<{ version: string; platform: string; userData: string }>,
-  toolchain: () => T().app('toolchain') as Promise<{ ffmpeg: string | null; ffprobe: string | null; nvenc: boolean }>,
+  info: () => T().app('info') as Promise<{ version: string; platform: string; userData: string; mcpLauncher: string; renderDefault: string }>,
+  alpenmeshStart: () => T().app('alpenmesh.start') as Promise<AlpenMeshStatus>,
+  toolchain: () => T().app('toolchain') as Promise<{ ffmpeg: string | null; ffprobe: string | null; nvenc: boolean; videotoolbox: boolean; hwEncoder: 'nvenc' | 'videotoolbox' | null }>,
   settings: () => T().app('settings.get') as Promise<Record<string, unknown>>,
   setSetting: (k: string, v: unknown) => T().app('settings.set', k, v) as Promise<Record<string, unknown>>,
   openDir: (title?: string) => T().app('dialog.openDir', title) as Promise<string | null>,
@@ -115,6 +116,8 @@ export const app = {
   track360: (assetId: string, target: unknown, corrections: unknown[]) => T().app('x360.track', assetId, target, corrections) as Promise<{ t: number; yaw: number; pitch: number; conf: number; state: string }[]>,
   mapExport: (opts: Record<string, unknown>) => T().app('map.export', opts) as Promise<string>,
 };
+
+export interface AlpenMeshStatus { running: boolean; url: string | null; error: string | null; binary: string | null }
 
 export interface HandoffDto { token: string; host: string; projectId: string | null; widgetSetId: string | null; widgetIds: string[]; status: string; version: number; outputPath: string | null; createdUtcMs: number; context: Record<string, unknown> }
 

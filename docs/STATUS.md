@@ -1,12 +1,12 @@
 # AlpenStudio – Status-Matrix
 
-Stand: 28.11.2026 · Build 0.1.0 · Bezug: `CLAUDE.md` §3.1, §3.2, §4
+Stand: 04.12.2026 · Build 0.1.0 · Bezug: `CLAUDE.md` §3.1, §3.2, §4 · neu: AlpenMesh Player (§11), macOS (§12)
 
 **Spalten:** *umgesetzt* = ja / teilweise / nein · *getestet mit* = **echt** (reale Dateien bzw. echte Hosts/Hardware) / **synthetisch** (generierte Daten) / **nicht** · *Nachweis* = Test, Datei oder Befehl.
 **Regel:** Keine Zeile steht auf „echt“ ohne konkreten Nachweis (CLAUDE.md §1.1/5). Markierungen `⟨rt:…⟩` aktualisiert der Echtdaten-Befehl (`npm run echtdaten`, siehe unten) automatisch auf „echt ✓ (Datum)“, sobald eine passende reale Datei die Prüfung besteht.
 
 **Nachweis-Kürzel:**
-- **T:** Datei unter `packages/engine/test/…` (`npm test`, aktuell 80 Tests, 75 grün, 5 ohne Testmedien übersprungen).
+- **T:** Datei unter `packages/engine/test/…` (`npm test`, aktuell 85 Tests, 80 grün, 5 ohne Testmedien übersprungen).
 - **SM:** App-Startlauf `ALPENSTUDIO_SMOKE=<dir> [ALPENSTUDIO_SMOKE_FULL=1] [ALPENSTUDIO_SMOKE_UI=1] electron .` (Bericht `smoke-report.json`).
 - **EV:** `docs/evidence/…`.
 - **RC:** `node scripts/real-clip-check.ts <Clip> <Ordner>` (echter HERO10-Clip `GX010257.MP4`).
@@ -130,7 +130,7 @@ Stand: 28.11.2026 · Build 0.1.0 · Bezug: `CLAUDE.md` §3.1, §3.2, §4
 | Locking + Recovery nach unsauberem Trennen | ja | synthetisch (150 harte Prozess-Kills) | FD 01; T `library/recovery.test.ts`, `lock.test.ts` | **physisches USB-Abziehen, exFAT** |
 | Lokale Caches pro Rechner, getrennt von der Bibliothek | ja | echt (Windows) | T `library/cache.test.ts`; FD 01 | macOS |
 | „Für anderen Rechner vorbereiten“ | ja | synthetisch | T `library/prepare.test.ts`, `engine.test.ts` | auf echter SSD |
-| Windows ↔ macOS | nein (macOS-Portierung ist Phase 7) | nicht | – | – |
+| Windows ↔ macOS | teilweise (Mac-Version gebaut, siehe §12; Bibliotheksformat plattformneutral) | nicht | T `library/relpath.test.ts` | **dieselbe Bibliothek am Mac öffnen** |
 
 ## §4 Abnahmekriterien Phase 0
 | PoC | Kriterium | Status | Nachweis |
@@ -182,3 +182,25 @@ Prüft jede Datei mit Parser, verlustfreiem Round-Trip und Qualitäts-/GPS-Fix-A
 
 Vollständiger Bericht: `docs/evidence/echtdaten/latest.json`
 <!-- ECHTDATEN:END -->
+
+## §11 AlpenMesh Player (Skihelm-MP3-Player, seit 04.12.2026 Teil von AlpenStudio)
+Code: `apps/alpenmesh/` (Firmware + Go-USB-Programm, eigener Stand in `apps/alpenmesh/docs/STATUS.md`), Einbindung `apps/desktop/src/main/alpenmesh.ts`, Ansicht `views/AlpenMesh.tsx`. Entscheidung: `ARCHITECTURE_DECISIONS.md` ADR-17.
+| Funktion | umgesetzt | getestet mit | Nachweis | offen |
+|---|---|---|---|---|
+| Bereich „AlpenMesh Player“ im AlpenStudio-Fenster (kein Browserfenster), auch ohne Bibliothek | ja | synthetisch (Linux, Geräte-Simulator) | SM `ALPENSTUDIO_SMOKE_ALPENMESH=1`; EV `alpenmesh/smoke-report-2026-12-04.json`, `alpenmesh/alpenmesh-in-alpenstudio.png` | am Mac und Windows-PC mit echtem Gerät |
+| Verbindung, Wiedergabe, Musik hochladen/umwandeln, Klang, Einstellungen, Firmware-Update | ja (unverändertes Go-Programm 1.0.3) | synthetisch: 52 Protokoll- + 26 Ende-zu-Ende-Tests grün (04.12.); echt nur Windows 1.0.1 (studio.log) | `apps/alpenmesh/test/run_tests.sh` | im eingebetteten Bereich: Datei-Upload per Ziehen, Herunterladen (Speichern-Dialog) am echten Rechner klicken |
+| Bereich bleibt beim Wechsel geladen (Uploads laufen weiter) | ja | synthetisch | SM (`keptAfterSwitch: true`) | – |
+| Programm endet mit AlpenStudio (auch bei Absturz), kein Hängen beim Beenden | ja | synthetisch (Linux) | SM (Exit 0, studio.log „AlpenStudio beendet -> Ende“) | macOS/Windows |
+| Hinweis, wenn eigenständiges AlpenMesh Studio parallel läuft | ja | synthetisch (`BUSY`) | manueller Lauf 04.12. | – |
+| Im Paket enthalten (Windows-Installer, Mac-App) | ja | Mac: nur Paketstruktur unter Linux (`electron-builder --mac dir`, Mach-O arm64 in `Resources/alpenmesh/`) | `npm run dist` / `npm run dist:mac` | Installer neu bauen und starten |
+
+## §12 macOS (Apple Silicon, MacBook M5 Pro) – vorgezogen auf Wunsch des Nutzers (ADR-18)
+| Funktion | umgesetzt | getestet mit | Nachweis | offen |
+|---|---|---|---|---|
+| Mac-Paket `npm run dist:mac` (DMG + ZIP, arm64, ad-hoc signiert) | ja | nicht am Mac (Paketstruktur unter Linux geprüft) | `apps/desktop/package.json` (`build.mac`) | **am Mac bauen und starten** |
+| VideoToolbox für Montage/Reframe/Proxy (+ Hardware-Decode für Proxys), Rückfall auf Software | ja | Argumente: T `render/encoders.test.ts`; Rückfall: SM (NVENC ohne GPU → Software, Montage + Proxy erzeugt) | T; EV `alpenmesh/smoke-report-2026-12-04.json` (`jobs`) | Qualität/Tempo VideoToolbox am Mac messen (4K120 HEVC) |
+| ffmpeg/ffprobe/Ollama aus Homebrew gefunden, auch beim Start aus dem Finder | ja | nicht | `main.ts` (PATH-Ergänzung) | am Mac |
+| App-Menü (Kopieren/Einfügen, Beenden) | ja | nicht | `main.ts` `appMenu()` | am Mac |
+| MCP-Starter `alpenstudio-mcp.sh` | ja | nicht | `build/alpenstudio-mcp.sh` | `claude mcp add` am Mac |
+| Plugin-Installer `plugins/install.sh` (AE-CEP, Resolve-WI + OGraf) | ja | Probelauf mit Ersatz-`defaults` (Linux) | – | mit AE/Resolve am Mac |
+| Lokale Caches unter `~/Library/Caches/AlpenStudio` | ja (schon vorher) | nicht am Mac | `library/cache.ts` | – |

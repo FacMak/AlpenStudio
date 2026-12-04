@@ -1,0 +1,62 @@
+{
+  "startedAt": "2026-12-04T12:09:33.840Z",
+  "ok": true,
+  "rendererLoaded": true,
+  "navWithoutLibrary": [
+    "📁Bibliothek",
+    "♫AlpenMesh Player"
+  ],
+  "toolchain": {
+    "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "ffprobe": "ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers",
+    "nvenc": true,
+    "videotoolbox": false,
+    "hwEncoder": "nvenc"
+  },
+  "imported": 5,
+  "jobs": [
+    {
+      "kind": "montage+widgets",
+      "status": "done",
+      "error": null,
+      "out": "Smoke_montage+widgets_2026-12-04T12-09-37.mp4",
+      "s": 3.425
+    },
+    {
+      "kind": "widget-alpha",
+      "status": "done",
+      "error": null,
+      "out": "Smoke_widget-alpha_2026-12-04T12-09-41.mov",
+      "s": 3.155
+    },
+    {
+      "kind": "map",
+      "status": "failed",
+      "error": "Pisten/Lifte (Overpass) nicht abrufbar: overpass.private.coffee: fetch failed",
+      "out": null,
+      "s": 63.048
+    }
+  ],
+  "scriptSandbox": "ok (8 ops)",
+  "consoleErrors": [],
+  "alpenmesh": {
+    "device": {
+      "battery": "74 %",
+      "embedded": true,
+      "name": "AlpenMesh - AlpenMesh Light 2",
+      "state": "Pause",
+      "tracks": "2"
+    },
+    "connection": "Verbunden",
+    "status": {
+      "running": true,
+      "url": "http://127.0.0.1:47391/?t=<zufällig>&e=1",
+      "error": null,
+      "binary": "apps/desktop/dist/alpenmesh/linux-amd64/AlpenMeshStudio"
+    },
+    "title": "AlpenMesh Player",
+    "keptAfterSwitch": true
+  },
+  "_umgebung": "Linux-Container (xvfb), Electron 45.5.0, AM_PORT = Geräte-Simulator apps/alpenmesh/test/simdev.cpp (Firmware-Code amlib.h); kein echtes Gerät, keine NVIDIA-GPU (FFmpeg meldet NVENC -> Software-Rückfall), Overpass im Container nicht erreichbar",
+  "_befehl": "AM_PORT=<pty> ALPENSTUDIO_SMOKE=<dir> ALPENSTUDIO_SMOKE_FULL=1 ALPENSTUDIO_SMOKE_UI=1 ALPENSTUDIO_SMOKE_ALPENMESH=1 xvfb-run electron --no-sandbox apps/desktop"
+}

@@ -1,0 +1,85 @@
+# Baut die Mac-App (Apple Silicon) auf einem Mac-Server von GitHub und legt sie als Download bereit:
+# GitHub → Releases → „AlpenStudio für Mac (neuester Stand)“ → AlpenStudio-<version>-mac-arm64.dmg
+# Start: automatisch bei jedem Push auf main bzw. den Arbeitsbranch (nur bei Code-Änderungen) oder von Hand (Actions → Run workflow).
+# Hinweis: macOS-Minuten zählen bei privaten Repos 10-fach gegen das kostenlose Actions-Kontingent (ein Lauf ≈ 5–10 min).
+name: Mac-App bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, claude/modest-darwin-1hf2p7]
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'plugins/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/mac-app.yml'
+
+concurrency:
+  group: mac-app
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15   # Apple Silicon (arm64)
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false   # Go-Abhängigkeiten liegen im Repo (apps/alpenmesh/app/third_party)
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: ffmpeg (für die Tests; die App selbst bringt kein ffmpeg mit)
+        run: brew install ffmpeg
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+
+      - name: Tests
+        run: |
+          npm run typecheck
+          npm test
+          ffmpeg -hide_banner -encoders | grep -i videotoolbox
+
+      - name: Mac-App bauen (DMG + ZIP, ad-hoc signiert)
+        run: npm run dist:mac
+
+      - name: Paket prüfen
+        run: |
+          APP="apps/desktop/release/mac-arm64/AlpenStudio.app"
+          test -x "$APP/Contents/Resources/alpenmesh/AlpenMeshStudio"
+          file "$APP/Contents/Resources/alpenmesh/AlpenMeshStudio"
+          codesign --verify --deep --verbose=2 "$APP"
+          ls -la apps/desktop/release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlpenStudio-mac-arm64
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+          retention-days: 14
+
+      - name: Als Download bereitstellen (Release „mac-latest“)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete mac-latest --cleanup-tag --yes || true
+          gh release create mac-latest --prerelease --target "$GITHUB_SHA" \
+            --title "AlpenStudio für Mac (neuester Stand)" \
+            --notes "Automatisch gebaut aus ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} am $(date -u +%d.%m.%Y). Apple Silicon (M1–M5). Ad-hoc signiert, nicht von Apple beglaubigt: beim ersten Start Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“. Voraussetzung: brew install ffmpeg." \
+            apps/desktop/release/*.dmg apps/desktop/release/*.zip
