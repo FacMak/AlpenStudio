@@ -197,7 +197,8 @@ Code: `apps/alpenmesh/` (Firmware + Go-USB-Programm, eigener Stand in `apps/alpe
 ## §12 macOS (Apple Silicon, MacBook M5 Pro) – vorgezogen auf Wunsch des Nutzers (ADR-18)
 | Funktion | umgesetzt | getestet mit | Nachweis | offen |
 |---|---|---|---|---|
-| Mac-Paket `npm run dist:mac` (DMG + ZIP, arm64, ad-hoc signiert) | ja | nicht am Mac (Paketstruktur unter Linux geprüft) | `apps/desktop/package.json` (`build.mac`) | **am Mac bauen und starten** |
+| Mac-Paket `npm run dist:mac` (DMG + ZIP, arm64, ad-hoc signiert) | ja | GitHub-Mac (macos-15, 04.12.2026): Typprüfung, `npm test` 80/0/5 übersprungen, DMG gebaut, `codesign --verify` gültig, AlpenMesh-Programm arm64 enthalten; nicht am Gerät des Nutzers | `.github/workflows/mac-app.yml` → Vorabversion `mac-latest` | **am MacBook installieren und starten** |
+| VideoToolbox-Encoder im Homebrew-ffmpeg vorhanden (h264/hevc/prores_videotoolbox) | – | GitHub-Mac (Encoder-Liste) | Protokoll `mac-app.yml` | Kodieren am echten Mac |
 | VideoToolbox für Montage/Reframe/Proxy (+ Hardware-Decode für Proxys), Rückfall auf Software | ja | Argumente: T `render/encoders.test.ts`; Rückfall: SM (NVENC ohne GPU → Software, Montage + Proxy erzeugt) | T; EV `alpenmesh/smoke-report-2026-12-04.json` (`jobs`) | Qualität/Tempo VideoToolbox am Mac messen (4K120 HEVC) |
 | ffmpeg/ffprobe/Ollama aus Homebrew gefunden, auch beim Start aus dem Finder | ja | nicht | `main.ts` (PATH-Ergänzung) | am Mac |
 | App-Menü (Kopieren/Einfügen, Beenden) | ja | nicht | `main.ts` `appMenu()` | am Mac |
