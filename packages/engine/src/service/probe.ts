@@ -75,8 +75,11 @@ export function interpretProbe(raw: { streams?: FfStream[]; format?: { duration?
   };
 }
 
+/** Hardware video encoder family: NVENC (NVIDIA, Windows reference machine) or VideoToolbox (Apple Silicon). */
+export type HwEncoder = 'nvenc' | 'videotoolbox' | null;
+
 /** Quick availability check of the FFmpeg toolchain (used by the setup assistant). */
-export async function toolchainStatus(): Promise<{ ffmpeg: string | null; ffprobe: string | null; nvenc: boolean }> {
+export async function toolchainStatus(): Promise<{ ffmpeg: string | null; ffprobe: string | null; nvenc: boolean; videotoolbox: boolean; hwEncoder: HwEncoder }> {
   const ver = async (bin: string) => {
     try {
       const { stdout } = await pexec(bin, ['-hide_banner', '-version'], { windowsHide: true });
@@ -86,11 +89,14 @@ export async function toolchainStatus(): Promise<{ ffmpeg: string | null; ffprob
   const ffmpeg = await ver(ffmpegBin());
   const ffprobe = await ver(ffprobeBin());
   let nvenc = false;
+  let videotoolbox = false;
   if (ffmpeg) {
     try {
       const { stdout } = await pexec(ffmpegBin(), ['-hide_banner', '-encoders'], { windowsHide: true, maxBuffer: 8 << 20 });
       nvenc = /hevc_nvenc/.test(stdout);
+      videotoolbox = /hevc_videotoolbox/.test(stdout);
     } catch { /* ignore */ }
   }
-  return { ffmpeg, ffprobe, nvenc };
+  const hwEncoder: HwEncoder = process.platform === 'darwin' && videotoolbox ? 'videotoolbox' : nvenc ? 'nvenc' : null;
+  return { ffmpeg, ffprobe, nvenc, videotoolbox, hwEncoder };
 }

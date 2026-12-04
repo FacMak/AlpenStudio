@@ -7,8 +7,10 @@ export function Welcome() {
   const [recent, setRecent] = useState<string[]>([]);
   const [name, setName] = useState('AlpenStudio');
   const [busy, setBusy] = useState(false);
-  const [tool, setTool] = useState<{ ffmpeg: string | null; nvenc: boolean } | null>(null);
+  const [tool, setTool] = useState<{ ffmpeg: string | null; nvenc: boolean; videotoolbox: boolean } | null>(null);
+  const [platform, setPlatform] = useState('');
   useEffect(() => {
+    app.info().then((i) => setPlatform(i.platform)).catch(() => undefined);
     app.settings().then((s) => setRecent((s.recentLibraries as string[] | undefined) ?? []));
     app.toolchain().then(setTool).catch(() => undefined);
   }, []);
@@ -31,7 +33,7 @@ export function Welcome() {
     setBusy(true);
     const dir = await app.openDir('Ordner für Demo-Bibliothek und Demo-Daten wählen');
     if (!dir) { setBusy(false); return; }
-    const d = await guard(app.createDemo(`${dir}\\AlpenStudio Demo-Daten`), toast);
+    const d = await guard(app.createDemo(dir), toast);
     if (d) {
       await guard(engine.createLibrary(dir, 'AlpenStudio Demo'), toast);
       const r = await guard(engine.importPaths([d.dir]), toast);
@@ -74,8 +76,9 @@ export function Welcome() {
           <button className="btn" disabled={busy} onClick={demo}>{busy ? 'Arbeite…' : 'Demo-Bibliothek erstellen'}</button>
         </div>
         <div className="small muted">
-          FFmpeg: {tool ? (tool.ffmpeg ? <span className="badge ok">{tool.ffmpeg.slice(0, 40)}</span> : <span className="badge err">nicht gefunden – bitte FFmpeg installieren (winget install Gyan.FFmpeg)</span>) : '…'}
+          FFmpeg: {tool ? (tool.ffmpeg ? <span className="badge ok">{tool.ffmpeg.slice(0, 40)}</span> : <span className="badge err">nicht gefunden – bitte FFmpeg installieren ({platform === 'darwin' ? 'Terminal: brew install ffmpeg' : 'winget install Gyan.FFmpeg'})</span>) : '…'}
           {' '}{tool?.nvenc && <span className="badge acc">NVENC verfügbar</span>}
+          {' '}{tool?.videotoolbox && <span className="badge acc">VideoToolbox verfügbar</span>}
         </div>
       </div>
     </div>

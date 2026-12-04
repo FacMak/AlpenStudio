@@ -27,6 +27,8 @@ a { color: var(--accent); }
 .topbar .grow { flex: 1; }
 .content { flex: 1; overflow: auto; padding: 18px; }
 .content.flush { padding: 0; overflow: hidden; }
+.alpenmesh { height: 100%; flex-direction: column; }
+.alpenmesh iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 .card h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; }

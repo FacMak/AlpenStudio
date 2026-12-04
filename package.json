@@ -16,6 +16,7 @@
     "build": "npm run build -w @alpenstudio/desktop",
     "start": "npm run start -w @alpenstudio/desktop",
     "dist": "npm run dist -w @alpenstudio/desktop",
+    "dist:mac": "npm run dist:mac -w @alpenstudio/desktop",
     "echtdaten": "node scripts/echtdaten.ts"
   },
   "devDependencies": {

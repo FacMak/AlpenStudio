@@ -12,7 +12,7 @@ import { SphericalTracker, type TrackResult } from './tracker.ts';
 import { followPath } from './smooth.ts';
 import { buildV360Commands, type V360Key } from './v360.ts';
 import { wrapDeg } from './sphere.ts';
-import { ffmpegBin } from '../service/probe.ts';
+import { ffmpegBin, type HwEncoder } from '../service/probe.ts';
 import { videoEncoder } from '../render/montage.ts';
 
 export interface ReframeKey { t: number; yaw: number; pitch: number; roll?: number; hfov: number }
@@ -101,7 +101,7 @@ export function cameraPath(st: ReframeState, durationMs: number, fps: number): V
 }
 
 /** Export reframed flat video (16:9 or 9:16) via v360 + sendcmd (reset_rot=1). */
-export async function exportReframe(file: string, st: ReframeState, o: { width: number; height: number; fps: number; durationMs: number; out: string; nvenc: boolean; onProgress?: (p: number) => void; signal?: AbortSignal }): Promise<string> {
+export async function exportReframe(file: string, st: ReframeState, o: { width: number; height: number; fps: number; durationMs: number; out: string; hw: HwEncoder; onProgress?: (p: number) => void; signal?: AbortSignal }): Promise<string> {
   const keys = cameraPath(st, o.durationMs, o.fps);
   const vfov = (h: number) => (2 * Math.atan(Math.tan((h * Math.PI) / 360) * (o.height / o.width)) * 180) / Math.PI;
   const cmdFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'alpenstudio-v360-')), 'cmds.txt');
@@ -110,7 +110,7 @@ export async function exportReframe(file: string, st: ReframeState, o: { width: 
   const esc = cmdFile.replace(/\\/g, '/').replace(/:/g, '\\:');
   const vf = `sendcmd=f='${esc}',v360=e:flat:w=${o.width}:h=${o.height}:yaw=${k0.yaw}:pitch=${k0.pitch}:h_fov=${k0.hfov ?? st.hfov}:v_fov=${vfov(k0.hfov ?? st.hfov)}:interp=cubic:reset_rot=1,format=yuv420p`;
   const args = ['-hide_banner', '-nostats', '-progress', 'pipe:1', '-y', '-i', file, '-map', '0:v:0', '-map', '0:a:0?', '-vf', vf,
-    ...videoEncoder({ codec: 'hevc', nvenc: o.nvenc, quality: 'fast' }, o.width), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', o.out];
+    ...videoEncoder({ codec: 'hevc', hw: o.hw, quality: 'fast' }, o.width), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', o.out];
   await new Promise<void>((resolve, reject) => {
     const p = spawn(ffmpegBin(), args, { windowsHide: true });
     let err = '';

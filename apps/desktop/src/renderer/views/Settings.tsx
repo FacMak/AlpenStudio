@@ -25,7 +25,7 @@ export function Settings() {
           <label className="row small"><input type="checkbox" checked={s?.autoOpenLast !== false} onChange={async (e) => { await app.setSetting('autoOpenLast', e.target.checked); reload(); }} /> Beim Start zuletzt geöffnete Bibliothek laden</label>
         </div>
         <h3>Render-Ausgabe</h3>
-        <div className="row"><span className="mono small sp">{String(s?.renderOutputDir ?? 'Standard: Videos\\AlpenStudio')}</span>
+        <div className="row"><span className="mono small sp">{String(s?.renderOutputDir ?? `Standard: ${info?.renderDefault ?? ''}`)}</span>
           <button className="btn sm" onClick={async () => { const d = await app.openDir('Ausgabeordner für Renderings'); if (d) { await app.setSetting('renderOutputDir', d); reload(); } }}>Ändern…</button></div>
         <h3>Version</h3>
         <div className="small muted">AlpenStudio {info?.version} · {info?.platform} · Einstellungen: <span className="mono">{exe}</span></div>
@@ -39,7 +39,7 @@ export function Settings() {
         <div className="small muted">Render-Jobs über MCP erfordern zusätzlich eine explizite Bestätigung (confirm=true).</div>
         <div className="kv"><div>Status</div><div>{bridge?.running ? <span className="badge ok">läuft · http://127.0.0.1:{bridge.port}/mcp</span> : <span className="badge err">aus</span>}</div></div>
         <h3>In Claude Code einbinden</h3>
-        <pre className="mono small" style={{ whiteSpace: 'pre-wrap', background: '#0e1117', padding: 10, borderRadius: 8 }}>{`claude mcp add alpenstudio -- "${info ? info.userData.replace(/\\[^\\]+$/, '') : '%LOCALAPPDATA%'}\\..\\Local\\Programs\\AlpenStudio\\resources\\alpenstudio-mcp.cmd"`}</pre>
+        <pre className="mono small" style={{ whiteSpace: 'pre-wrap', background: '#0e1117', padding: 10, borderRadius: 8 }}>{info ? (info.platform === 'darwin' ? `claude mcp add alpenstudio -- /bin/sh "${info.mcpLauncher}"` : `claude mcp add alpenstudio -- "${info.mcpLauncher}"`) : '…'}</pre>
         <div className="small muted">Der stdio-Server leitet an die laufende App weiter (ein Schreiber pro Bibliothek) oder öffnet die zuletzt verwendete Bibliothek selbst, wenn die App nicht läuft. Token liegt lokal in den Einstellungen.</div>
       </div>
 

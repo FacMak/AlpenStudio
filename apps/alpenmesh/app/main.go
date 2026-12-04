@@ -1,5 +1,7 @@
 // AlpenMesh Studio - PC-Programm fuer den AlpenMesh Light 2 (Windows und macOS, ein einziges Programm ohne Abhaengigkeiten).
-// Oberflaeche: eingebettete Webseite in einem eigenen App-Fenster (Edge/Chrome im App-Modus, sonst Standardbrowser).
+// Oberflaeche: eingebettete Webseite. Normalfall seit 1.0.3: Bereich "AlpenMesh Player" in der AlpenStudio-App
+// (AM_EMBEDDED=1, AlpenStudio startet dieses Programm unsichtbar mit). Eigenstaendig: App-Fenster (Edge/Chrome im
+// App-Modus, sonst Standardbrowser).
 // Geraet: serielle USB-Verbindung, Protokoll siehe firmware/AlpenMeshLight2_OS/amlib.h.
 package main
 
@@ -8,6 +10,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -20,7 +23,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.0.2"
+const appVersion = "1.0.3"
 const listenAddr = "127.0.0.1:47391"
 
 //go:embed ui/index.html ui/icon.png
@@ -49,11 +52,20 @@ func main() {
 	if f, err := os.OpenFile(lp, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
 		log.SetOutput(f)
 	}
-	log.Printf("AlpenMesh Studio %s (%s/%s)", appVersion, runtime.GOOS, runtime.GOARCH)
+	embedded := os.Getenv("AM_EMBEDDED") != ""
+	where := "eigenständig"
+	if embedded {
+		where = "in AlpenStudio"
+	}
+	log.Printf("AlpenMesh Studio %s (%s/%s, %s)", appVersion, runtime.GOOS, runtime.GOARCH, where)
 
 	// nur eine Instanz: laeuft schon eine, nur deren Fenster oeffnen
 	ln, err := net.Listen("tcp", listenAddr)
 	if err != nil {
+		if embedded { // AlpenStudio zeigt den Hinweis an (zweite AlpenStudio-Instanz oder eigenstaendiges AlpenMesh Studio offen)
+			fmt.Println("BUSY")
+			return
+		}
 		if os.Getenv("AM_NO_WINDOW") != "" { // Test: zweite Instanz endet still
 			return
 		}
@@ -73,6 +85,13 @@ func main() {
 	go func() { log.Println(srv.Serve(ln)) }()
 
 	url := "http://" + listenAddr + "/?t=" + token
+	if embedded {
+		// Adresse an AlpenStudio melden; Ende, sobald AlpenStudio die Eingabe schliesst (auch wenn es abstuerzt)
+		fmt.Println(url + "&e=1")
+		_, _ = io.Copy(io.Discard, os.Stdin)
+		log.Printf("AlpenStudio beendet -> Ende")
+		return
+	}
 	if os.Getenv("AM_NO_WINDOW") != "" { // Test ohne Fenster
 		fmt.Println(url)
 		select {}

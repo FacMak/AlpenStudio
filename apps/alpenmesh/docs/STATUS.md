@@ -1,9 +1,9 @@
-# AlpenMesh Studio – Status (03.12.2026)
+# AlpenMesh Studio / AlpenMesh Player – Status (04.12.2026)
 
 | Teil | Version im Repo | Auf Markus' Geräten |
 | --- | --- | --- |
 | Firmware AlpenMesh Light 2 OS | **2.0.2** | 2.0.1 aufgespielt (Light Mini Rev C, Platine 2) |
-| App AlpenMesh Studio | **1.0.2** (Windows, Mac arm64/amd64) | Windows 1.0.1 installiert, Mac noch nie gestartet |
+| App AlpenMesh Studio | **1.0.3** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
 
 ## Verlauf
 - **25.11. – 2.0.0 / 1.0.0:** Erstfassung. Protokoll, Einstellungen, Klang, Pieptöne, Fortsetzen, Datei-Upload per App, Firmware-Update aus der App.
@@ -21,15 +21,22 @@
     gespeichert (`startTrack`: erst sichern, dann `cur` umsetzen). Bei Stromverlust direkt danach wäre das neue Lied mitten
     drin gestartet. 2.0.2 ist nur im Repo, noch nicht aufgespielt.
 
+- **04.12. – App 1.0.3 (Firmware unverändert 2.0.2):** in AlpenStudio eingebaut (Bereich „AlpenMesh Player“, Ordner jetzt
+  `apps/alpenmesh/`). Neu nur: eingebetteter Modus `AM_EMBEDDED=1` (kein eigenes Fenster, URL bzw. `BUSY` auf stdout, Ende bei
+  geschlossenem stdin) und AlpenStudio-Farben, wenn die Oberfläche mit `e=1` geöffnet wird.
+
 ## Geprüft
+- 04.12. im Container (Linux): `test/run_tests.sh` mit 1.0.3 komplett grün (52 Protokoll-, 26 Ende-zu-Ende-Tests). Eingebettet in
+  AlpenStudio (Electron, xvfb) mit Simulator: verbunden, Name/Akku/Lieder angezeigt, beendet sich mit AlpenStudio
+  (`docs/evidence/alpenmesh/` im Repo-Root).
 - Im Container (Linux): Firmware kompiliert ohne Warnungen. `test/run_tests.sh`: Klangfilter-Frequenzgang, 52 Protokolltests
   (ASan/UBSan sauber), 26 Ende-zu-Ende-Tests mit echter App + Chrome. Dazu Blockade-Simulation (5 s bei jedem 4. STATUS) → bleibt verbunden.
 - Windows (laut studio.log): App 1.0.1 verbindet, Firmware-Update aus der App 2.0.0 → 2.0.1 klappte („FERTIG: Firmware 2.0.1 läuft“),
   Upload/Löschen/Fortsetzen funktionieren.
 
 ## Offen
-1. **Mac-App zum ersten Mal starten** (`app/build_all.sh`, dann `open "dist/mac_arm64/AlpenMesh Studio.app"`). Prüfen:
-   Gerät wird unter `/dev/cu.usbmodem*` gefunden, Fenster öffnet in Chrome (App-Modus) bzw. Safari, Upload, Firmware-Update über `/Volumes/RPI-RP2`.
+1. **Am Mac zum ersten Mal starten – jetzt über AlpenStudio** (`npm run dist:mac` im Repo-Root, App starten → AlpenMesh Player). Prüfen:
+   Gerät wird unter `/dev/cu.usbmodem*` gefunden, Upload (auch Ziehen ins Fenster), Herunterladen (Speichern-Dialog), Firmware-Update über `/Volumes/RPI-RP2`.
 2. 2.0.2 aufs Gerät (App → Gerät → Firmware aktualisieren, oder `firmware/build.sh --flash`).
 3. Karte einlesen blockiert 3,5–5 s bei 182 Liedern (`lagAt: karte einlesen`) → eine STATUS-Zeitüberschreitung (wird toleriert).
    Verbesserung: USB während `scanDir` bedienen (Achtung Reentrancy: nur lesende Befehle zulassen) oder Bibliothek auf der Karte zwischenspeichern.

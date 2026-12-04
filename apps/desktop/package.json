@@ -4,16 +4,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "AlpenStudio \u2013 Actioncam-Medien-, Telemetrie- und Produktionsplattform",
+  "description": "AlpenStudio – Actioncam-Medien-, Telemetrie- und Produktionsplattform mit AlpenMesh Player",
   "author": "AlpenStudio",
   "main": "dist/main/main.cjs",
   "scripts": {
-    "build:main": "node build.mjs",
+    "build:main": "node build.mjs && node build-alpenmesh.mjs",
     "build:renderer": "vite build",
     "build": "npm run build:main && npm run build:renderer",
     "start": "npm run build && electron .",
     "dev": "npm run build:main && electron . --dev",
-    "dist": "npm run build && electron-builder --win --x64",
+    "dist": "npm run build && node build-alpenmesh.mjs --target windows-amd64 --required && electron-builder --win --x64",
+    "dist:mac": "npm run build && node build-alpenmesh.mjs --target darwin-arm64 --required && electron-builder --mac --arm64",
     "test": "node --test \"test/**/*.test.ts\"",
     "smoke": "npm run build && electron . "
   },
@@ -61,10 +62,6 @@
       {
         "from": "dist/mcp",
         "to": "mcp"
-      },
-      {
-        "from": "build/alpenstudio-mcp.cmd",
-        "to": "alpenstudio-mcp.cmd"
       }
     ],
     "win": {
@@ -76,7 +73,17 @@
           ]
         }
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "dist/alpenmesh/windows-amd64",
+          "to": "alpenmesh"
+        },
+        {
+          "from": "build/alpenstudio-mcp.cmd",
+          "to": "alpenstudio-mcp.cmd"
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -84,6 +91,48 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "shortcutName": "AlpenStudio"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.video",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "minimumSystemVersion": "13.0",
+      "extraResources": [
+        {
+          "from": "dist/alpenmesh/darwin-arm64",
+          "to": "alpenmesh"
+        },
+        {
+          "from": "build/alpenstudio-mcp.sh",
+          "to": "alpenstudio-mcp.sh"
+        }
+      ],
+      "extendInfo": {
+        "NSDesktopFolderUsageDescription": "AlpenStudio importiert Medien und speichert Exporte in Ordnern, die du auswählst.",
+        "NSDocumentsFolderUsageDescription": "AlpenStudio importiert Medien und speichert Exporte in Ordnern, die du auswählst.",
+        "NSDownloadsFolderUsageDescription": "AlpenStudio importiert Medien und speichert Exporte in Ordnern, die du auswählst.",
+        "NSRemovableVolumesUsageDescription": "AlpenStudio liest Speicherkarten und die Bibliothek auf der externen SSD; der AlpenMesh Player spielt Firmware-Updates auf das Gerät."
+      }
+    },
+    "dmg": {
+      "title": "AlpenStudio ${version}",
+      "artifactName": "AlpenStudio-${version}-mac-arm64.${ext}"
     },
     "npmRebuild": false,
     "electronVersion": "45.5.0"

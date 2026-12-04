@@ -58,6 +58,9 @@ pre.log{background:#0d1117;color:#c9d1d9;border-radius:8px;padding:10px;height:2
 .tabs2 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hint{background:var(--acc2);border-radius:8px;padding:8px 12px;color:var(--ink);font-size:13px}
 .preset{display:flex;gap:6px;flex-wrap:wrap}
+/* in AlpenStudio eingebettet: Farben von AlpenStudio, Titel steht schon in AlpenStudio */
+html.embed{--bg:#0f1115;--card:#161a21;--ink:#e6e9ef;--mut:#8b94a5;--line:#262c37;--acc:#1f9bd1;--acc2:#1c2a36;color-scheme:dark}
+html.embed header img,html.embed header h1{display:none}html.embed nav{background:#12161c}
 </style>
 </head>
 <body>
@@ -231,6 +234,8 @@ pre.log{background:#0d1117;color:#c9d1d9;border-radius:8px;padding:10px;height:2
 'use strict';
 const $ = s => document.querySelector(s);
 let TOKEN = new URLSearchParams(location.search).get('t') || sessionStorage.getItem('amt') || '';
+if (new URLSearchParams(location.search).get('e') === '1') sessionStorage.setItem('ame', '1');
+if (sessionStorage.getItem('ame') === '1') document.documentElement.classList.add('embed');
 sessionStorage.setItem('amt', TOKEN); history.replaceState(null, '', '/');
 let S = null, SET = null, cwd = '/', items = [], tracks = [], logN = 0, qCancel = false, busy = false, lastFw = '';
 

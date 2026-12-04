@@ -1,10 +1,14 @@
 # AlpenStudio
 
-Actioncam-Medien-, Telemetrie- und Produktionsplattform für GoPro HERO13, Insta360 X6, Garmin Fenix 8 und Slopes – mit portabler Bibliothek, Telemetrie-Sync, linearer Clip-Montage, Widgets, lokaler KI, 3D-Skikarten, 360°-Reframing, MCP-Schnittstelle und Integrationen für After Effects und DaVinci Resolve Studio.
+Actioncam-Medien-, Telemetrie- und Produktionsplattform für GoPro HERO13, Insta360 X6, Garmin Fenix 8 und Slopes – mit portabler Bibliothek, Telemetrie-Sync, linearer Clip-Montage, Widgets, lokaler KI, 3D-Skikarten, 360°-Reframing, MCP-Schnittstelle und Integrationen für After Effects und DaVinci Resolve Studio. Dazu der Bereich **AlpenMesh Player** für den Skihelm-MP3-Player AlpenMesh Light 2 (vorher eigenes Programm „AlpenMesh Studio“). Läuft auf **Windows** und **macOS (Apple Silicon)**.
 
 Spezifikation: [`CLAUDE.md`](CLAUDE.md) · **Status-Matrix: [`docs/STATUS.md`](docs/STATUS.md)** · Entscheidungen: [`docs/DECISIONS_SUMMARY.md`](docs/DECISIONS_SUMMARY.md) (Kurz) / [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) · Klick-Checkliste Hosts: [`docs/HOST_CHECKLIST.md`](docs/HOST_CHECKLIST.md) · **Weiterarbeiten auf anderem Rechner/Mac: [`docs/HANDOFF.md`](docs/HANDOFF.md)** · Phase-0-Ergebnisse: `poc/*/FINDINGS.md`
 
-## Weitermachen (Stand 03.12.2026)
+## Weitermachen (Stand 04.12.2026)
+
+**Neu 04.12.2026 – eine App:** AlpenMesh Studio ist jetzt der Bereich **Geräte → AlpenMesh Player** in AlpenStudio (eigenes
+Fenster, kein Browser; auch ohne geöffnete Bibliothek). Der Code liegt unter `apps/alpenmesh/` (vorher `AlpenMesh Studio/`).
+AlpenStudio gibt es jetzt auch als **Mac-App** (`npm run dist:mac`). Am Mac noch nicht gestartet – das ist der nächste Schritt (Abschnitt 1).
 
 ### 0. Umbenennung Telemyra → AlpenStudio (einmalig, am Windows-PC)
 Das Projekt hieß bis 03.12.2026 **Telemyra**. Bestehende Bibliotheken, Einstellungen (Bridge-Token, letzte Bibliothek,
@@ -36,7 +40,7 @@ claude mcp add alpenstudio -- "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\
 - Am Mac genügt: neu klonen (Abschnitt 1) oder im alten Ordner `git remote set-url` wie oben.
 
 ### 1. Am Mac mit Claude Code weiterarbeiten
-Alles liegt auf `main` (AlpenStudio und `AlpenMesh Studio/`). Einmalig im Terminal am Mac:
+Alles liegt auf `main` (AlpenStudio inkl. `apps/alpenmesh/`). Einmalig im Terminal am Mac:
 ```bash
 brew install gh
 gh auth login                                   # GitHub.com → HTTPS → im Browser anmelden
@@ -47,26 +51,23 @@ claude
 Claude Code liest `CLAUDE.md` (Spezifikation und Regeln) selbst, die Regeln musst du nicht mitschicken. Die folgenden Sätze
 kannst du so kopieren:
 
-**Erste Sitzung (Einrichtung):**
+**Erste Sitzung (Einrichtung + Mac-App bauen):**
 > Richte dieses Repo auf diesem Mac ein. Installiere mit Homebrew, was fehlt (Node 24, ffmpeg, Go, arduino-cli), dann
-> `npm ci`, `npm test`, `npm run typecheck`, und im Ordner „AlpenMesh Studio“ `test/run_tests.sh` und `app/build_all.sh`.
-> Sag mir am Ende kurz, was läuft und was nicht. Was nur am Windows-PC prüfbar ist (After Effects, Resolve, NVENC,
-> Windows-Installer), bleibt in den STATUS-Dateien „nicht geprüft“.
+> `npm ci`, `npm test`, `npm run typecheck`, `apps/alpenmesh/test/run_tests.sh` und `npm run dist:mac`. Kopiere die App
+> nach /Programme, starte sie und prüfe die Punkte aus docs/HANDOFF.md §4 (u. a. AlpenMesh Player mit dem Gerät am USB).
+> Sag mir am Ende kurz, was läuft und was nicht. Was nur am Windows-PC prüfbar ist (NVENC, Windows-Installer), bleibt
+> „nicht geprüft“.
 
 **AlpenStudio weiterbauen (jede neue Sitzung):**
 > Lies docs/HANDOFF.md und docs/STATUS.md und arbeite die offenen Punkte ab, die am Mac machbar sind, der Reihe nach.
 > Arbeite so lange und selbstständig wie möglich und frag nur, wenn eine Entscheidung wirklich von mir abhängt.
 
-**macOS-Version von AlpenStudio starten (Phase 7):**
-> Beginne mit der macOS-Portierung laut docs/HANDOFF.md §4: Windows-Annahmen im Code beheben, macOS-Target für
-> `npm run dist` ergänzen, App am Mac starten und testen. Am Windows-PC prüfbare Punkte bleiben „nicht geprüft“.
-
 **Nach einem Skitag (Echtdaten):** Dateien nach `poc/sample_data/real/` legen, dann:
 > Werte die Echtdaten in poc/sample_data/real aus (`npm run echtdaten`), behebe gefundene Fehler und trag das Ergebnis ein.
 
-**AlpenMesh Studio (Skihelm-Player):** Claude Code im Unterordner starten (`cd ~/AlpenStudio/"AlpenMesh Studio" && claude`):
-> Lies CLAUDE.md und docs/STATUS.md. Das AlpenMesh Light 2 hängt per USB am Mac. Starte die Mac-App, prüfe die Verbindung
-> und bring die Firmware auf 2.0.2. Danach arbeite die offenen Punkte aus docs/STATUS.md ab.
+**AlpenMesh Player (Skihelm-Player, Firmware):** Claude Code im Unterordner starten (`cd ~/AlpenStudio/apps/alpenmesh && claude`):
+> Lies CLAUDE.md und docs/STATUS.md. Das AlpenMesh Light 2 hängt per USB am Mac. Öffne AlpenStudio → AlpenMesh Player,
+> prüfe die Verbindung und bring die Firmware auf 2.0.2. Danach arbeite die offenen Punkte aus docs/STATUS.md ab.
 
 (Zum Firmware-Aufspielen musst du am Gerät + und − gleichzeitig 3 s halten, wenn die App darum bittet.)
 
@@ -83,23 +84,21 @@ kannst du so kopieren:
 | 5 | Noch nicht umgesetzt: perspektivische 360°-Overlays, Premiere Dynamic Link | – | erst entscheiden, ob gewünscht |
 | 6 | **Sicherheit:** Ollama hört auf `0.0.0.0` (im LAN erreichbar) | Windows-PC | `OLLAMA_HOST` auf `127.0.0.1` stellen |
 
-**macOS-Version von AlpenStudio** (Phase 7): Laut Spezifikation erst nach stabiler Windows-Version. Was dafür fehlt, steht in
-`docs/HANDOFF.md` §4: VideoToolbox statt NVENC, Mac-Paket, Plugin-Installer für macOS, Pfade in der UI. Wenn du sie vorziehen
-willst, sag es Claude Code ausdrücklich. Das ist eine Grundsatzentscheidung (Regel 1).
+**macOS-Version von AlpenStudio:** auf deinen Wunsch vorgezogen und umgesetzt (04.12.2026, `docs/ARCHITECTURE_DECISIONS.md`
+ADR-18), aber noch nicht am Mac gestartet. Prüfliste: `docs/HANDOFF.md` §4, Stand: `docs/STATUS.md` §12.
 
-### 3. AlpenMesh Studio (eigenes Teilprojekt im Ordner `AlpenMesh Studio/`)
-Firmware für den Skihelm-MP3-Player AlpenMesh Light 2 und das PC-Programm dazu. Unabhängig vom AlpenStudio-Code, mit eigener
-`AlpenMesh Studio/CLAUDE.md`, Stand in `AlpenMesh Studio/docs/STATUS.md`.
+### 3. AlpenMesh Player (Ordner `apps/alpenmesh/`)
+Firmware für den Skihelm-MP3-Player AlpenMesh Light 2 und das USB-Programm dazu. Das USB-Programm (Go) wird beim Bauen von
+AlpenStudio automatisch mitgebaut und in die App gepackt; die Oberfläche erscheint in AlpenStudio unter **Geräte → AlpenMesh
+Player**. Firmware und Geräteprotokoll haben eine eigene `apps/alpenmesh/CLAUDE.md`, Stand in `apps/alpenmesh/docs/STATUS.md`.
 ```bash
-cd "AlpenMesh Studio"
+cd apps/alpenmesh
 firmware/build.sh                         # Firmware 2.0.2 bauen (--flash: aufs Gerät, + und − 3 s halten)
-app/build_all.sh                          # App für Mac + Windows nach dist/
-open "dist/mac_arm64/AlpenMesh Studio.app"
-test/run_tests.sh                         # alle Tests ohne Hardware
+test/run_tests.sh                         # alle Tests ohne Hardware (AlpenStudio vorher schließen: Port 47391)
+app/build_all.sh                          # nur falls nötig: eigenständiges AlpenMesh Studio wie bisher
 ```
-Nächste Schritte dort: Mac-App zum ersten Mal mit dem Gerät starten, Firmware 2.0.2 aufspielen (über die App: Gerät →
-Firmware aktualisieren), danach die offenen Punkte in `AlpenMesh Studio/docs/STATUS.md`. Am besten Claude Code direkt in
-diesem Ordner starten: `cd "AlpenMesh Studio" && claude`.
+Nächste Schritte: AlpenStudio am Mac starten, Gerät anstecken, Firmware 2.0.2 aufspielen (AlpenMesh Player → Gerät →
+Firmware aktualisieren), danach die offenen Punkte in `apps/alpenmesh/docs/STATUS.md`.
 
 ### 4. Abgleich zwischen den Rechnern
 - Gearbeitet wird auf `main`. Der Branch `alpenmesh-studio` ist vollständig in `main` gemergt (PR #1) und wird nicht mehr gebraucht.
@@ -110,7 +109,11 @@ diesem Ordner starten: `cd "AlpenMesh Studio" && claude`.
 
 ## Starten
 
-**Installiert (empfohlen):** Startmenü oder Desktop → **AlpenStudio**
+**Mac:** `npm run dist:mac` → `apps/desktop/release/AlpenStudio-0.1.0-mac-arm64.dmg` öffnen, AlpenStudio nach *Programme*
+ziehen. Voraussetzungen: `brew install node@24 ffmpeg go` (Go nur zum Bauen), optional Ollama. Lokale Caches:
+`~/Library/Caches/AlpenStudio`, Einstellungen: `~/Library/Application Support/AlpenStudio`.
+
+**Windows, installiert (empfohlen):** Startmenü oder Desktop → **AlpenStudio**
 (Installationsort: `%LOCALAPPDATA%\Programs\AlpenStudio\AlpenStudio.exe`; neu installieren mit `apps\desktop\release\AlpenStudio Setup 0.1.0.exe`, per Benutzer, keine Adminrechte).
 
 **Aus dem Quellcode:**
@@ -118,11 +121,11 @@ diesem Ordner starten: `cd "AlpenMesh Studio" && claude`.
 cd F:\AlpenStudio                # bis 03.12.2026: F:\Telemyra (siehe Abschnitt 0)
 npm install                      # einmalig
 npm run start                    # baut und startet die App
-npm test                         # Engine-Tests (80)
-npm run dist                     # Windows-Installer nach apps\desktop\release\
+npm test                         # Engine-Tests (85)
+npm run dist                     # Windows-Installer nach apps\desktop\release\ (braucht Go: winget install GoLang.Go)
 ```
 
-Voraussetzungen: Windows 10/11 x64, **FFmpeg/ffprobe im PATH** (z. B. `winget install Gyan.FFmpeg`), NVIDIA-Treiber für NVENC/NVDEC (sonst CPU-Fallback), optional **Ollama** für die lokale KI (`ollama pull qwen3:4b`).
+Voraussetzungen Windows: Windows 10/11 x64, **FFmpeg/ffprobe im PATH** (z. B. `winget install Gyan.FFmpeg`), NVIDIA-Treiber für NVENC/NVDEC (sonst CPU-Fallback), optional **Ollama** für die lokale KI (`ollama pull qwen3:4b`).
 
 ## Erste Schritte
 1. **Bibliothek anlegen** (am besten auf der externen SSD) – oder „Demo-Bibliothek erstellen“ für einen synthetischen Saalbach-Skitag.
@@ -141,6 +144,10 @@ oder manuell (AE/Resolve vorher schließen):
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\plugins\install.ps1" -Target all
 # Entfernen: ... install.ps1 -Target all -Uninstall
+```
+Mac (noch nicht mit AE/Resolve am Mac geprüft; die Resolve-Integration fragt nach dem Mac-Passwort, weil sie systemweit liegt):
+```bash
+bash /Applications/AlpenStudio.app/Contents/Resources/plugins/install.sh all     # Entfernen: ... all --uninstall
 ```
 AlpenStudio muss laufen (lokale Bridge auf `127.0.0.1:47831`, Token wird automatisch gelesen) und eine Bibliothek geöffnet sein.
 
@@ -169,17 +176,21 @@ Parser-, Verlustfreiheits-, Fallback- und Sync/Drift-Prüfung; Ergebnis in `docs
   ```powershell
   claude mcp add alpenstudio -- "$env:LOCALAPPDATA\Programs\AlpenStudio\resources\alpenstudio-mcp.cmd"
   ```
+  Mac:
+  ```bash
+  claude mcp add alpenstudio -- /bin/sh "/Applications/AlpenStudio.app/Contents/Resources/alpenstudio-mcp.sh"
+  ```
   Der Launcher leitet an die laufende App weiter (ein Schreiber pro Bibliothek) oder öffnet ohne App die zuletzt genutzte Bibliothek nur lesend.
 - Tools: `library_status`, `list_media`, `list_skidays`, `list_projects`, `get_project_status`, `list_telemetry_sources`, `get_track`, `get_metric_summary`, `list_runs`, `list_sequences`, `list_widgets`, `list_render_jobs`, `get_widget_schema` (lesen) · `create_skiday`, `create_project`, `add_media_to_project`, `set_telemetry_preference`, `estimate_sync`, `set_sync_offset`, `detect_runs`, `create_sequence`, `create_widget`, `update_widget`, `configure_map_scene` (schreiben) · `queue_render` (erfordert `confirm=true`). Ressourcen: `alpenstudio://library/status`, `alpenstudio://projects`, `alpenstudio://widgets/schema`.
 
 ## Repository-Struktur
 ```
 packages/engine/     Produktions-Engine (TypeScript, Node 24): library, telemetry, service, widgets, render, maps, x360, mcp, bridge
-apps/desktop/        Electron-App (main, preload, React-Renderer), Paketierung (electron-builder)
-plugins/             After-Effects-CEP-Panel, Resolve-Workflow-Integration, OGraf-Titel, install.ps1
+apps/desktop/        Electron-App (main, preload, React-Renderer), Paketierung (electron-builder, Windows + Mac)
+apps/alpenmesh/      AlpenMesh Player: Firmware AlpenMesh Light 2 + USB-Programm (Go, in die App gepackt), eigene CLAUDE.md
+plugins/             After-Effects-CEP-Panel, Resolve-Workflow-Integration, OGraf-Titel, install.ps1 (Windows), install.sh (Mac)
 poc/01…08/           Phase-0-Prototypen mit FINDINGS.md
 docs/                Architekturentscheidungen
-AlpenMesh Studio/     eigenes Teilprojekt: Firmware AlpenMesh Light 2 + PC-App (Go), eigene CLAUDE.md
 scripts/             Prüfskripte (z. B. MCP-stdio-Check)
 ```
 

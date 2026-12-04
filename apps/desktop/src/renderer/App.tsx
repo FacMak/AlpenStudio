@@ -12,8 +12,9 @@ import { Maps } from './views/Maps.tsx';
 import { Reframe360 } from './views/Reframe360.tsx';
 import { RenderQueue } from './views/RenderQueue.tsx';
 import { Settings } from './views/Settings.tsx';
+import { AlpenMeshView } from './views/AlpenMesh.tsx';
 
-export type View = 'dashboard' | 'import' | 'media' | 'projects' | 'telemetry' | 'montage' | 'widgets' | 'maps' | 'x360' | 'render' | 'settings';
+export type View = 'dashboard' | 'import' | 'media' | 'projects' | 'telemetry' | 'montage' | 'widgets' | 'maps' | 'x360' | 'alpenmesh' | 'render' | 'settings';
 
 interface Ctx {
   status: LibraryStatus;
@@ -28,7 +29,7 @@ interface Ctx {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);
 
-const NAV: { id: View; label: string; ico: string; sep?: string; needsProject?: boolean }[] = [
+const NAV: { id: View; label: string; ico: string; sep?: string; needsProject?: boolean; noLibrary?: boolean }[] = [
   { id: 'dashboard', label: 'Übersicht', ico: '◎' },
   { id: 'import', label: 'Import-Center', ico: '⇣', sep: 'Medien' },
   { id: 'media', label: 'Medienpool', ico: '▦' },
@@ -38,6 +39,7 @@ const NAV: { id: View; label: string; ico: string; sep?: string; needsProject?: 
   { id: 'widgets', label: 'Widgets & KI', ico: '◔', needsProject: true },
   { id: 'maps', label: '3D-Skikarten', ico: '⛰', needsProject: true },
   { id: 'x360', label: '360° Reframing', ico: '◐', needsProject: true },
+  { id: 'alpenmesh', label: 'AlpenMesh Player', ico: '♫', sep: 'Geräte', noLibrary: true },
   { id: 'render', label: 'Render-Queue', ico: '▶', sep: 'Ausgabe' },
   { id: 'settings', label: 'Einstellungen', ico: '⚙' },
 ];
@@ -47,6 +49,9 @@ export function App() {
   const [view, setView] = useState<View>('dashboard');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<{ id: number; msg: string; kind: string }[]>([]);
+  // AlpenMesh bleibt nach dem ersten Öffnen geladen (laufende Uploads/Firmware-Updates überleben den Bereichswechsel)
+  const [meshOpened, setMeshOpened] = useState(false);
+  useEffect(() => { if (view === 'alpenmesh') setMeshOpened(true); }, [view]);
   const refreshStatus = () => { engine.status().then(setStatus).catch(() => setStatus({ open: false })); };
   useEffect(refreshStatus, []);
   useEngineEvent(['library', 'media-changed', 'projects-changed'], refreshStatus);
@@ -69,18 +74,12 @@ export function App() {
 
   const ctx: Ctx = { status, refreshStatus, projectId, setProjectId, project: project ?? null, go: setView, toast };
 
-  if (!status.open) {
-    return (
-      <AppCtx.Provider value={ctx}>
-        <Welcome />
-        <Toasts toasts={toasts} />
-      </AppCtx.Provider>
-    );
-  }
-
-  const cur = NAV.find((n) => n.id === view)!;
+  // Ohne Bibliothek: Startseite + Bereiche, die keine Bibliothek brauchen (AlpenMesh Player)
+  const nav = status.open ? NAV : [{ id: 'dashboard' as View, label: 'Bibliothek', ico: '📁' }, ...NAV.filter((n) => n.noLibrary)];
+  const cur = nav.find((n) => n.id === view) ?? nav[0]!;
   let body: ReactNode;
-  if (cur.needsProject && !projectId) body = <NoProject />;
+  if (!status.open) body = cur.id === 'dashboard' ? <Welcome /> : null;
+  else if (cur.needsProject && !projectId) body = <NoProject />;
   else switch (view) {
     case 'dashboard': body = <Dashboard />; break;
     case 'import': body = <ImportView />; break;
@@ -91,6 +90,7 @@ export function App() {
     case 'widgets': body = <Widgets key={projectId} />; break;
     case 'maps': body = <Maps key={projectId} />; break;
     case 'x360': body = <Reframe360 key={projectId} />; break;
+    case 'alpenmesh': body = null; break;
     case 'render': body = <RenderQueue />; break;
     case 'settings': body = <Settings />; break;
   }
@@ -99,27 +99,32 @@ export function App() {
     <AppCtx.Provider value={ctx}>
       <div className="shell">
         <aside className="side">
-          <div className="brand"><div className="logo">T</div>AlpenStudio</div>
-          {NAV.map((n) => (
+          <div className="brand"><div className="logo">A</div>AlpenStudio</div>
+          {nav.map((n) => (
             <div key={n.id}>
               {n.sep && <div className="nav-sep">{n.sep}</div>}
-              <button className={`nav ${view === n.id ? 'active' : ''}`} onClick={() => setView(n.id)}>
+              <button className={`nav ${cur.id === n.id ? 'active' : ''}`} onClick={() => setView(n.id)}>
                 <span className="ico">{n.ico}</span>{n.label}
               </button>
             </div>
           ))}
-          <div className="side-foot">
-            <div title={status.root}>📁 {status.name}</div>
-            <div className="small">{status.readOnly ? <span className="badge warn">nur lesen</span> : <span className="badge ok">bereit</span>} {status.counts?.media ?? 0} Medien</div>
-          </div>
+          {status.open && (
+            <div className="side-foot">
+              <div title={status.root}>📁 {status.name}</div>
+              <div className="small">{status.readOnly ? <span className="badge warn">nur lesen</span> : <span className="badge ok">bereit</span>} {status.counts?.media ?? 0} Medien</div>
+            </div>
+          )}
         </aside>
         <main className="main">
           <div className="topbar">
-            <h1>{cur.label}</h1>
+            <h1>{status.open || cur.id !== 'dashboard' ? cur.label : 'Willkommen'}</h1>
             <div className="grow" />
-            <ProjectPicker />
+            {status.open && cur.id !== 'alpenmesh' && <ProjectPicker />}
           </div>
-          <div className={`content ${['maps', 'x360'].includes(view) ? 'flush' : ''}`}>{body}</div>
+          <div className={`content ${['maps', 'x360', 'alpenmesh'].includes(cur.id) || !status.open ? 'flush' : ''}`}>
+            {body}
+            {meshOpened && <AlpenMeshView active={cur.id === 'alpenmesh'} />}
+          </div>
         </main>
       </div>
       <Toasts toasts={toasts} />

@@ -5,12 +5,15 @@
  * silence (muted / no audio), then concatenated (hard cuts). Optional RGBA overlay stream (widgets)
  * is composited on top.
  */
+import type { HwEncoder } from '../service/probe.ts';
+
 export interface MontageClip { file: string; inMs: number; outMs: number; mute: boolean; hasAudio: boolean }
 
 export interface MontageOptions {
   width: number; height: number; fpsNum: number; fpsDen: number;
   codec: 'hevc' | 'h264';
-  nvenc: boolean;
+  /** hardware encoder to use; null = software (x264/x265) */
+  hw: HwEncoder;
   quality: 'fast' | 'quality';
   /** raw RGBA overlay frames supplied on stdin (pipe:0) with the given size, same fps as the sequence */
   overlay?: { width: number; height: number; x: number; y: number } | { widgetSetId: string };
@@ -55,10 +58,16 @@ export function buildMontageArgs(clips: MontageClip[], o: MontageOptions, out: s
   return { args, durationMs };
 }
 
-export function videoEncoder(o: { codec: 'hevc' | 'h264'; nvenc: boolean; quality: 'fast' | 'quality'; tenBit?: boolean }, width: number): string[] {
-  // H.264 NVENC is limited to 4096 px (PoC 2); AV1 encode is not available on Ampere.
+export function videoEncoder(o: { codec: 'hevc' | 'h264'; hw: HwEncoder; quality: 'fast' | 'quality'; tenBit?: boolean }, width: number): string[] {
+  // H.264 NVENC (and VideoToolbox) is limited to 4096 px (PoC 2); AV1 encode is not available on Ampere.
   const codec = o.codec === 'h264' && width > 4096 ? 'hevc' : o.codec;
-  if (o.nvenc) {
+  if (o.hw === 'videotoolbox') {
+    // Apple Silicon media engine; -q:v = constant quality (1–100, needs Apple Silicon). Not yet measured on the Mac.
+    const enc = codec === 'hevc' ? 'hevc_videotoolbox' : 'h264_videotoolbox';
+    const prof = codec === 'hevc' ? ['-profile:v', o.tenBit ? 'main10' : 'main', '-tag:v', 'hvc1', ...(o.tenBit ? ['-pix_fmt', 'p010le'] : [])] : ['-profile:v', 'high'];
+    return ['-c:v', enc, '-q:v', o.quality === 'quality' ? '75' : '65', ...prof];
+  }
+  if (o.hw === 'nvenc') {
     const preset = o.quality === 'quality' ? 'p6' : 'p2';
     const enc = codec === 'hevc' ? 'hevc_nvenc' : 'h264_nvenc';
     const prof = codec === 'hevc' ? ['-profile:v', o.tenBit ? 'main10' : 'main', '-tag:v', 'hvc1'] : ['-profile:v', 'high'];

@@ -4,7 +4,7 @@
  * whitelisted IPC bridge, serves media to <video> via the `tmedia://` protocol (range requests),
  * runs proxy generation, the render queue and the local MCP server.
  */
-import { app, BrowserWindow, ipcMain, dialog, protocol, shell, Menu } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, protocol, shell, Menu, type MenuItemConstructorOptions } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Engine } from '@alpenstudio/engine/service/engine.ts';
@@ -17,6 +17,7 @@ import { createRenderExecutor, setMapJobRunner } from './render.ts';
 import { registerMapProtocols, registerMapIpc, runMapJob } from './maps.ts';
 import { HostBridge, newBridgeToken } from './bridge.ts';
 import { aiService } from './ai.ts';
+import { AlpenMeshSidecar, sidecarCandidates, isAlpenMeshUrl } from './alpenmesh.ts';
 import { renderFramePNG, providerFor, sequenceTimeMapper, ScriptHost } from '@alpenstudio/engine/render/widgetRender.ts';
 import { importTemplateFile } from '@alpenstudio/engine/widgets/templates/import.ts';
 import { installResolveSpeedTitle } from '@alpenstudio/engine/bridge/http.ts';
@@ -26,6 +27,14 @@ import type { TelemetryDataProvider } from '@alpenstudio/engine/widgets/data.ts'
 
 
 const isDev = process.argv.includes('--dev');
+const isMac = process.platform === 'darwin';
+// macOS: Aus dem Finder gestartete Apps bekommen nur /usr/bin:/bin:/usr/sbin:/sbin. FFmpeg/ffprobe (Homebrew) und
+// Ollama liegen unter /opt/homebrew/bin (Apple Silicon) bzw. /usr/local/bin (Intel) – vorne anhängen, falls fehlend.
+if (isMac) {
+  const have = (process.env.PATH ?? '').split(':').filter(Boolean);
+  const add = ['/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin'].filter((d) => !have.includes(d));
+  process.env.PATH = [...add, ...have].join(':');
+}
 const engine = new Engine();
 // Umbenennung Telemyra -> AlpenStudio (03.12.2026): Einstellungen (Bridge-Token, letzte Bibliothek, MCP, Render-Ordner)
 // beim ersten Start einmalig aus dem alten Ordner übernehmen. Der alte Ordner bleibt unverändert.
@@ -52,6 +61,7 @@ engine.on('projects-changed', () => providers.clear());
 engine.on('library', () => providers.clear());
 let win: BrowserWindow | null = null;
 let bridge: HostBridge | null = null;
+const alpenmesh = new AlpenMeshSidecar(() => sidecarCandidates(process.resourcesPath, app.isPackaged, __dirname), (st) => send('alpenmesh', st));
 let previewScripts: ScriptHost | null = null;
 let previewScriptKey = '';
 
@@ -114,7 +124,11 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
   try {
     switch (method) {
       case 'info':
-        return { ok: true, result: { version: app.getVersion(), platform: process.platform, userData: app.getPath('userData'), isDev } };
+        return { ok: true, result: { version: app.getVersion(), platform: process.platform, userData: app.getPath('userData'), isDev, mcpLauncher: mcpLauncher(), renderDefault: path.join(app.getPath('videos'), 'AlpenStudio') } };
+      case 'alpenmesh.start':
+        return { ok: true, result: await alpenmesh.start() };
+      case 'alpenmesh.status':
+        return { ok: true, result: alpenmesh.status() };
       case 'toolchain':
         return { ok: true, result: await toolchainStatus() };
       case 'settings.get':
@@ -141,7 +155,8 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
       case 'shell.openPath':
         return { ok: true, result: await shell.openPath(args[0] as string) };
       case 'demo.create': {
-        const dir = (args[0] as string) ?? path.join(app.getPath('documents'), 'AlpenStudio Demo-Daten');
+        // args[0] = übergeordneter Ordner; der Unterordner wird hier plattformgerecht angehängt
+        const dir = path.join((args[0] as string | undefined) ?? app.getPath('documents'), 'AlpenStudio Demo-Daten');
         const r = await makeDemoData(dir, { videos: 3, videoSeconds: 8 });
         return { ok: true, result: r };
       }
@@ -197,21 +212,23 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
         return { ok: true, result: res.map((r) => ({ t: r.t, yaw: r.yaw, pitch: r.pitch, conf: r.conf, state: r.state })) };
       }
       case 'plugins.install': {
-        const script = pluginsDir('install.ps1');
         const target = (args[0] as string) ?? 'all';
+        const uninstall = args[1] === 'uninstall';
         const { execFile } = await import('node:child_process');
-        const out = await new Promise<string>((ok, fail) => execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Target', target, ...(args[1] === 'uninstall' ? ['-Uninstall'] : [])], { windowsHide: true }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))));
+        const [cmd, cmdArgs] = isMac
+          ? ['/bin/bash', [pluginsDir('install.sh'), target, ...(uninstall ? ['--uninstall'] : [])]]
+          : ['powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', pluginsDir('install.ps1'), '-Target', target, ...(uninstall ? ['-Uninstall'] : [])]];
+        const out = await new Promise<string>((ok, fail) => execFile(cmd, cmdArgs, { windowsHide: true }, (e, so, se) => (e ? fail(new Error(se || e.message)) : ok(so))));
         return { ok: true, result: { installed: [target], notes: out.trim().split(/\r?\n/) } };
       }
       case 'plugins.status': {
         const ex = (p: string) => fs.existsSync(p);
-        const appdata = process.env.APPDATA ?? '';
-        const pd = process.env.ProgramData ?? 'C:\\ProgramData';
+        const p = pluginPaths();
         return { ok: true, result: {
-          afterEffectsPanel: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.alpenstudio.panel')),
-          resolveWorkflowIntegration: ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.alpenstudio.workflow')),
-          resolveOGrafTitle: ex(path.join(appdata, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles', 'AlpenStudio')),
-          pocTestPluginsPresent: ex(path.join(appdata, 'Adobe', 'CEP', 'extensions', 'com.telemyra.poc')) || ex(path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins', 'com.telemyra.poc')),
+          afterEffectsPanel: ex(path.join(p.cep, 'com.alpenstudio.panel')),
+          resolveWorkflowIntegration: ex(path.join(p.resolveWi, 'com.alpenstudio.workflow')),
+          resolveOGrafTitle: ex(path.join(p.resolveTitles, 'AlpenStudio')),
+          pocTestPluginsPresent: ex(path.join(p.cep, 'com.telemyra.poc')) || ex(path.join(p.resolveWi, 'com.telemyra.poc')),
           bridgePort: settings.get('bridgeActivePort') ?? null,
           source: pluginsDir(''),
         } };
@@ -230,6 +247,31 @@ ipcMain.handle('app:call', async (_e, method: string, args: unknown[] = []) => {
     return { ok: false, error: (err as Error).message };
   }
 });
+
+/** Installationsorte der Host-Plugins (Windows wie install.ps1, macOS wie install.sh). */
+function pluginPaths(): { cep: string; resolveWi: string; resolveTitles: string } {
+  if (isMac) {
+    const home = app.getPath('home');
+    return {
+      cep: path.join(home, 'Library', 'Application Support', 'Adobe', 'CEP', 'extensions'),
+      resolveWi: path.join('/Library', 'Application Support', 'Blackmagic Design', 'DaVinci Resolve', 'Workflow Integration Plugins'),
+      resolveTitles: path.join(home, 'Library', 'Application Support', 'Blackmagic Design', 'DaVinci Resolve', 'Fusion', 'Templates', 'Edit', 'Titles'),
+    };
+  }
+  const appdata = process.env.APPDATA ?? '';
+  const pd = process.env.ProgramData ?? 'C:\\ProgramData';
+  return {
+    cep: path.join(appdata, 'Adobe', 'CEP', 'extensions'),
+    resolveWi: path.join(pd, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Workflow Integration Plugins'),
+    resolveTitles: path.join(appdata, 'Blackmagic Design', 'DaVinci Resolve', 'Support', 'Fusion', 'Templates', 'Edit', 'Titles'),
+  };
+}
+
+/** MCP-stdio-Starter der installierten App (für „claude mcp add“). */
+function mcpLauncher(): string {
+  const f = isMac ? 'alpenstudio-mcp.sh' : 'alpenstudio-mcp.cmd';
+  return app.isPackaged ? path.join(process.resourcesPath, f) : path.join(__dirname, '..', '..', 'build', f);
+}
 
 function pluginsDir(f: string): string {
   const packaged = path.join(process.resourcesPath, 'plugins', f);
@@ -317,8 +359,20 @@ function createWindow(): void {
   win.webContents.setWindowOpenHandler(({ url }) => { void shell.openExternal(url); return { action: 'deny' }; });
 }
 
+/** macOS braucht ein App-Menü, sonst funktionieren Cmd+C/V/X/A/Z und Cmd+Q nicht. Windows: kein Menü (wie bisher). */
+function appMenu(): Menu | null {
+  if (!isMac) return null;
+  const tpl: MenuItemConstructorOptions[] = [
+    { role: 'appMenu' },
+    { role: 'editMenu' },
+    { label: 'Darstellung', submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }, ...(isDev ? [{ role: 'toggleDevTools' } as MenuItemConstructorOptions] : [])] },
+    { role: 'windowMenu' },
+  ];
+  return Menu.buildFromTemplate(tpl);
+}
+
 app.whenReady().then(async () => {
-  Menu.setApplicationMenu(null);
+  Menu.setApplicationMenu(appMenu());
   registerMediaProtocol();
   registerMapProtocols(engine);
   registerMapIpc(engine, path.join(__dirname, '..', 'renderer', 'index.html'), path.join(__dirname, '..', 'preload', 'preload.cjs'));
@@ -329,6 +383,13 @@ app.whenReady().then(async () => {
     try { engine.openLibrary(last); } catch (e) { send('log', `Letzte Bibliothek konnte nicht geöffnet werden: ${(e as Error).message}`); }
   }
   if (process.env.ALPENSTUDIO_SMOKE) runSmoke();
+});
+
+// AlpenMesh-Programm vor dem eigentlichen Beenden stoppen (sonst hängt Electron beim Herunterfahren)
+app.on('before-quit', (e) => {
+  if (!alpenmesh.isRunning) return;
+  e.preventDefault();
+  void alpenmesh.stop().then(() => app.quit());
 });
 
 app.on('window-all-closed', () => {
@@ -344,6 +405,8 @@ async function runSmoke(): Promise<void> {
   try {
     await new Promise((r) => setTimeout(r, 1500));
     report.rendererLoaded = await win!.webContents.executeJavaScript('document.querySelector("#root")?.children.length > 0');
+    // ohne Bibliothek: Startseite + AlpenMesh Player erreichbar
+    report.navWithoutLibrary = await win!.webContents.executeJavaScript('[...document.querySelectorAll("button.nav")].map(b => b.textContent)');
     report.toolchain = await toolchainStatus();
     const demo = await makeDemoData(path.join(dir, 'demo'), { videos: 2, videoSeconds: 3, width: 640, height: 360 });
     engine.createLibrary(path.join(dir, 'lib'), 'Smoke');
@@ -423,6 +486,7 @@ async function runSmoke(): Promise<void> {
       report.views = shots;
       report.consoleErrors = errors;
     }
+    if (process.env.ALPENSTUDIO_SMOKE_ALPENMESH) report.alpenmesh = await smokeAlpenMesh(dir);
     const img = await win!.webContents.capturePage();
     fs.writeFileSync(path.join(dir, 'screenshot.png'), img.toPNG());
     report.ok = true;
@@ -432,4 +496,32 @@ async function runSmoke(): Promise<void> {
   }
   fs.writeFileSync(path.join(dir, 'smoke-report.json'), JSON.stringify(report, null, 2));
   app.quit();
+}
+
+/** Smoke: Bereich „AlpenMesh Player“ öffnen, auf die Verbindung zum Gerät (oder Simulator, AM_PORT) warten. */
+async function smokeAlpenMesh(dir: string): Promise<Record<string, unknown>> {
+  await win!.webContents.executeJavaScript(`[...document.querySelectorAll('button.nav')].find(b => b.textContent.includes('AlpenMesh'))?.click()`);
+  const out: Record<string, unknown> = {};
+  const t0 = Date.now();
+  let conn = '';
+  while (Date.now() - t0 < 20_000) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const frame = win!.webContents.mainFrame.framesInSubtree.find((f) => isAlpenMeshUrl(f.url));
+    if (!frame) continue;
+    conn = (await frame.executeJavaScript('document.querySelector("#hConn")?.textContent ?? ""').catch(() => '')) as string;
+    if (conn.includes('Verbunden')) {
+      await new Promise((r) => setTimeout(r, 2000));
+      out.device = await frame.executeJavaScript('({ name: document.querySelector("#hName")?.textContent, state: document.querySelector("#pState")?.textContent, battery: document.querySelector("#bPct")?.textContent, tracks: document.querySelector("#cTracks")?.textContent, embedded: document.documentElement.classList.contains("embed") })');
+      break;
+    }
+  }
+  out.connection = conn;
+  out.status = alpenmesh.status();
+  out.title = await win!.webContents.executeJavaScript('document.querySelector(".topbar h1")?.textContent');
+  fs.writeFileSync(path.join(dir, 'alpenmesh.png'), (await win!.webContents.capturePage()).toPNG());
+  // Bereich wechseln und zurück: Oberfläche bleibt geladen (kein Neustart der Verbindung)
+  await win!.webContents.executeJavaScript(`[...document.querySelectorAll('button.nav')].find(b => b.textContent.includes('Einstellungen'))?.click()`);
+  await new Promise((r) => setTimeout(r, 800));
+  out.keptAfterSwitch = await win!.webContents.executeJavaScript('!!document.querySelector(".alpenmesh iframe")');
+  return out;
 }
