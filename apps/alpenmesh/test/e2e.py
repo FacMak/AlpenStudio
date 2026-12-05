@@ -175,6 +175,26 @@ with sync_playwright() as p:
     pg.click('text=… oder Titelliste einfügen'); pg.fill('#plText', 'Queen - Don\'t Stop Me Now\nUnbekannt - Nix')
     pg.click('text=Liste abgleichen'); pg.wait_for_selector('#plSum:text-matches("1 von 2")', timeout=10000)
     check('Titelliste: 1 von 2 gefunden', True)
+    # Alle Songs loeschen: nur MP3 weg, andere Dateien und vorher leere Ordner bleiben, leer gewordene Ordner weg
+    os.makedirs(card + '/Leer bleibt'); open(card + '/notiz.txt', 'w').write('x'); open(card + '/e2e_up/liesmich.txt', 'w').write('x')
+    def mp3s(): return [os.path.join(r, f) for r, _, fs in os.walk(card) for f in fs if f.lower().endswith('.mp3')]
+    n0 = len(mp3s())
+    pg.click('nav button[data-t=music]'); pg.click('#mFilesB'); time.sleep(0.5)
+    with pg.expect_event('dialog', timeout=20000) as di: pg.click('#delAll')
+    di.value.dismiss(); pg.wait_for_timeout(1000)
+    check('Alle Songs loeschen: Abbrechen loescht nichts', len(mp3s()) == n0 and n0 > 3, n0)
+    with pg.expect_event('dialog', timeout=20000) as di: pg.click('#delAll')
+    check('Rueckfrage nennt Anzahl', str(n0) + ' Lieder' in di.value.message, di.value.message); di.value.accept()
+    pg.wait_for_selector('#qTitle:text-matches("Fertig: .* Lieder gelöscht")', timeout=30000); time.sleep(1.5)
+    check('Alle Songs geloescht', not mp3s(), mp3s())
+    check('andere Dateien bleiben', os.path.exists(card + '/notiz.txt') and os.path.exists(card + '/e2e_up/liesmich.txt'))
+    check('leer gewordene Ordner entfernt, Ordner mit anderen Dateien und leere Ordner bleiben',
+          not os.path.exists(card + '/Musik') and not os.path.exists(card + '/e2e_up/Album Ä') and os.path.isdir(card + '/e2e_up')
+          and os.path.isdir(card + '/Leer bleibt'), sorted(os.listdir(card)))
+    pg.screenshot(path=shots + '/6b_alle_geloescht.png')
+    st = json.loads(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:47391/api/dev', data=json.dumps({'cmd': 'TRACKS'}).encode(),
+          headers={'X-AM-Token': tok, 'Content-Type': 'application/json'})).read())
+    check('Wiedergabeliste danach leer', st.get('ok') and not st.get('tracks'), st)
     # Firmware-Update ueber simuliertes Laufwerk RPI-RP2
     pg.click('nav button[data-t=device]'); time.sleep(0.5)
     pg.once('dialog', lambda d: d.accept()); pg.click('text=Firmware aktualisieren')

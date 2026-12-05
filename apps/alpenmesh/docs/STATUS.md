@@ -3,7 +3,7 @@
 | Teil | Version im Repo | Auf Markus' Geräten |
 | --- | --- | --- |
 | Firmware AlpenMesh Light 2 OS | **2.0.2** | 2.0.1 aufgespielt (Light Mini Rev C, Platine 2) |
-| App AlpenMesh Studio | **1.1.0** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
+| App AlpenMesh Studio | **1.1.1** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
 
 ## Verlauf
 - **25.11. – 2.0.0 / 1.0.0:** Erstfassung. Protokoll, Einstellungen, Klang, Pieptöne, Fortsetzen, Datei-Upload per App, Firmware-Update aus der App.
@@ -25,6 +25,11 @@
   `apps/alpenmesh/`). Neu nur: eingebetteter Modus `AM_EMBEDDED=1` (kein eigenes Fenster, URL bzw. `BUSY` auf stdout, Ende bei
   geschlossenem stdin) und AlpenStudio-Farben, wenn die Oberfläche mit `e=1` geöffnet wird.
 
+- **05.12. – App 1.1.1 (Firmware unverändert 2.0.2): „Alle Songs löschen“.** Knopf unter Musik → Dateien. Die App sucht über `LS`
+  alle `.mp3` auf der Karte, fragt mit Anzahl/Größe nach, löscht einzeln per `RM` (Fortschritt, Stopp) und entfernt danach nur
+  Ordner, aus denen Lieder gelöscht wurden und die jetzt leer sind. Andere Dateien und vorher leere Ordner bleiben. Kein neuer
+  Firmware-Befehl nötig.
+
 - **05.12. – App 1.1.0 (Firmware unverändert 2.0.2): Playlist-Link.** Musik → „Playlist-Link“: Spotify- oder Apple-Music-Link
   (Playlist/Album) → Titelliste → Abgleich mit der **eigenen Musik** auf dem Rechner (`musiclib.go`, Tags aus ID3/MP4/FLAC
   in `tags.go`, Index `musikindex.json` im Konfigurationsordner) → gefundene Dateien nummeriert nach `/<Playlist>/NN Interpret - Titel.mp3`
@@ -39,6 +44,9 @@
   - Ausweg: Titelliste einfügen (`Interpret - Titel` je Zeile, auch Tab-Text aus der Musik-App).
 
 ## Geprüft
+- 05.12. im Container (Linux), App 1.1.1: `test/run_tests.sh` grün – 52 Protokolltests, Go-Tests und 47 Ende-zu-Ende-Prüfungen,
+  davon neu: „Alle Songs löschen“ (Abbrechen löscht nichts, Rückfrage nennt Anzahl, alle MP3 weg, Textdateien und leerer Ordner
+  bleiben, leer gewordene Ordner weg, Wiedergabeliste leer). Am echten Gerät: nicht geprüft.
 - 05.12. im Container (Linux), App 1.1.0: `test/run_tests.sh` grün – 52 Protokolltests, 10 Go-Tests (ID3 v2.3/v2.4 UTF-16, MP4, FLAC
   mit echten ffmpeg-Dateien, Dateinamen-Ersatz, Abgleich inkl. Remaster/feat./Umlaute, PKCE-Ablauf und `/items` gegen nachgebildeten
   Spotify-Server, Apple-Seite nachgebildet, FAT-Namen) und 41 Ende-zu-Ende-Prüfungen, davon neu: Musikordner einlesen,

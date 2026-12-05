@@ -133,6 +133,7 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
         <button class="b p" onclick="$('#upFiles').click()">Lieder hochladen</button>
         <button class="b" onclick="$('#upDir').click()">Ordner hochladen</button>
         <button class="b" onclick="mkdir()">Neuer Ordner</button>
+        <button class="b d" id="delAll" onclick="delAllSongs()" title="Alle MP3-Lieder auf der Karte löschen (andere Dateien bleiben)">Alle Songs löschen</button>
         <button class="b" onclick="ls(cwd)">&#8635;</button>
       </div>
       <input type="file" id="upFiles" multiple hidden accept=".mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.wma,.aiff,.aif">
@@ -478,6 +479,46 @@ async function del(list) {
   await cmd('RESCAN'); ls(cwd); card(); loadTracks();
 }
 function delSel() { del([...document.querySelectorAll('#files input:checked')].map(c => c.dataset.p)); }
+// Alle Lieder (MP3) auf der ganzen Karte löschen. Andere Dateien bleiben; Ordner, die dadurch leer werden, kommen weg.
+async function songWalk(dir, out, depth) {   // out: {songs:[{p,s}], dirs:[pfad]} ; dirs in Nachordnung (tiefste zuerst)
+  const r = await cmd('LS ' + dir); if (!r) throw new Error('Karte konnte nicht gelesen werden');
+  for (const it of r.items) {
+    const full = join(dir, it.n);
+    if (it.d) { if (depth < 12) { await songWalk(full, out, depth + 1); out.dirs.push(full); } }
+    else if (/\.mp3$/i.test(it.n)) out.songs.push({p: full, s: it.s || 0});
+  }
+  return out;
+}
+async function delAllSongs() {
+  if (!S || !S.connected) return toast('Kein Gerät verbunden', true);
+  if (qActive) return toast('Bitte warten, bis das Kopieren/Löschen fertig ist', true);
+  qActive = true; let started = false;
+  try {
+    toast('Suche Lieder auf der Karte ...');
+    let w; try { w = await songWalk('/', {songs: [], dirs: []}, 0); } catch (e) { return toast(e.message, true); }
+    if (!w.songs.length) return toast('Auf der Karte sind keine Lieder');
+    const sum = w.songs.reduce((a, x) => a + x.s, 0);
+    if (!confirm('Alle ' + w.songs.length + ' Lieder (' + fmtB(sum) + ') auf der Karte löschen?\n\nDas kann nicht rückgängig gemacht werden. Andere Dateien bleiben, leer gewordene Ordner werden entfernt.')) return;
+    started = true; qCancel = false; qDone = 0; qFile = 0; qTotal = sum; qT0 = Date.now();
+    $('#qCard').hidden = false; $('#qStop').disabled = false; $('#qList').replaceChildren(); $('#qSpeed').textContent = '';
+    let ok = 0, bad = 0; const had = new Set();
+    for (let i = 0; i < w.songs.length && !qCancel; i++) {
+      const x = w.songs[i]; $('#qTitle').textContent = 'Lösche: ' + base(x.p) + ' (' + (i + 1) + '/' + w.songs.length + ')';
+      const r = await cmd('RM ' + x.p);
+      if (r) { ok++; for (let d = x.p.slice(0, x.p.lastIndexOf('/')); d; d = d.slice(0, d.lastIndexOf('/'))) had.add(d); }
+      else { bad++; $('#qList').append(el('div', {}, el('span', {class: 'st'}, '✕'), el('span', {style: 'flex:1'}, x.p))); }
+      qDone += x.s; $('#qBar').style.width = (qTotal ? qDone / qTotal * 100 : 100) + '%';
+    }
+    let rd = 0;   // nur Ordner, aus denen Lieder gelöscht wurden und die jetzt leer sind
+    for (const d of w.dirs) { if (!had.has(d)) continue; const r = await cmd('LS ' + d); if (r && !r.items.length && await cmd('RM ' + d)) rd++; }
+    $('#qTitle').textContent = 'Fertig: ' + ok + ' Lieder gelöscht' + (rd ? ', ' + rd + ' leere Ordner entfernt' : '') + (bad ? ', ' + bad + ' Fehler' : '') + (qCancel ? ' (gestoppt)' : '');
+    $('#qStop').disabled = true;
+    toast(ok + ' Lieder gelöscht' + (bad ? ', ' + bad + ' Fehler' : ''), bad > 0);
+  } finally {
+    qActive = false;
+    if (started) { await cmd('RESCAN'); ls('/'); card(); loadTracks(); }
+  }
+}
 async function download(p) {
   toast('Lade ' + base(p) + ' ...');
   const r = await api('/api/download?path=' + encodeURIComponent(p));
