@@ -23,6 +23,7 @@ func (a *api) playlistRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/pl/resolve", a.auth(a.plResolve))
 	mux.HandleFunc("/api/pl/copy", a.auth(a.plCopy))
 	mux.HandleFunc("/api/pl/folder", a.auth(a.plFolderName))
+	mux.HandleFunc("/api/pl/source", a.auth(a.plSource))
 	mux.HandleFunc("/spotify/callback", a.spotifyCallback)
 }
 
@@ -255,4 +256,40 @@ func (a *api) plCopy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]any{"ok": true, "path": dst, "size": size})
+}
+
+// Eigene Musikquelle (musicsource.go): Zustand lesen (GET) oder starten/stoppen/Ordner zeigen (POST)
+func (a *api) plSource(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		writeJSON(w, a.src.state())
+		return
+	}
+	var req struct {
+		Do     string     `json:"do"`
+		Tracks []srcTrack `json:"tracks"`
+	}
+	if err := readReq(r, &req); err != nil {
+		writeErr(w, 400, err)
+		return
+	}
+	switch req.Do {
+	case "start":
+		if len(req.Tracks) > 2000 {
+			writeErr(w, 400, errors.New("zu viele Lieder"))
+			return
+		}
+		if err := a.src.start(req.Tracks); err != nil {
+			writeErr(w, 200, err)
+			return
+		}
+	case "stop":
+		a.src.stop()
+	case "open": // Ordner fuer musikquelle.* im Finder/Explorer zeigen
+		_ = os.MkdirAll(a.src.dir, 0o755)
+		openExternal(a.src.dir)
+	default:
+		writeErr(w, 400, errors.New("unbekannte Aktion"))
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true, "source": a.src.state()})
 }

@@ -22,10 +22,12 @@ type api struct {
 	m   *Manager
 	lib *musicLib
 	sp  *spotifyAuth
+	src *musicSource
 }
 
 func newAPI(m *Manager) http.Handler {
 	a := &api{m: m, lib: loadMusicLib(cfgDir), sp: loadSpotify(cfgDir)}
+	a.src = newMusicSource(cfgDir, a.lib, m.logs)
 	mux := http.NewServeMux()
 	a.playlistRoutes(mux)
 	mux.HandleFunc("/", a.index)

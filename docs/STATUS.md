@@ -192,6 +192,7 @@ Code: `apps/alpenmesh/` (Firmware + Go-USB-Programm, eigener Stand in `apps/alpe
 | Bereich bleibt beim Wechsel geladen (Uploads laufen weiter) | ja | synthetisch | SM (`keptAfterSwitch: true`) | – |
 | Programm endet mit AlpenStudio (auch bei Absturz), kein Hängen beim Beenden | ja | synthetisch (Linux) | SM (Exit 0, studio.log „AlpenStudio beendet -> Ende“) | macOS/Windows |
 | Playlist-Link (Spotify/Apple Music → eigene Musik → Gerät), App 1.1.0, kein Herunterladen von Diensten (DRM) | ja | synthetisch: Go-Tests + Ende-zu-Ende mit nachgebildetem Spotify-Server und Geräte-Simulator (05.12.) | `apps/alpenmesh/test/run_tests.sh`, `apps/alpenmesh/docs/STATUS.md` | echtes Spotify-Konto/Developer-App, echte Apple-Music-Seite, Mac-Mediathek, echtes Gerät |
+| Eigene Musikquelle für fehlende Playlist-Lieder (Datei `musikquelle.*` des Nutzers, App 1.2.0) | ja | synthetisch: Go-Tests + Ende-zu-Ende (05.12.) | `apps/alpenmesh/docs/MUSIKQUELLE.md` | mit der echten Quelle/dem Server des Nutzers |
 | Hinweis, wenn eigenständiges AlpenMesh Studio parallel läuft | ja | synthetisch (`BUSY`) | manueller Lauf 04.12. | – |
 | Im Paket enthalten (Windows-Installer, Mac-App) | ja | Mac: nur Paketstruktur unter Linux (`electron-builder --mac dir`, Mach-O arm64 in `Resources/alpenmesh/`) | `npm run dist` / `npm run dist:mac` | Installer neu bauen und starten |
 

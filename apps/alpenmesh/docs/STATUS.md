@@ -3,7 +3,7 @@
 | Teil | Version im Repo | Auf Markus' Geräten |
 | --- | --- | --- |
 | Firmware AlpenMesh Light 2 OS | **2.0.2** | 2.0.1 aufgespielt (Light Mini Rev C, Platine 2) |
-| App AlpenMesh Studio | **1.1.1** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
+| App AlpenMesh Studio | **1.2.1** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
 
 ## Verlauf
 - **25.11. – 2.0.0 / 1.0.0:** Erstfassung. Protokoll, Einstellungen, Klang, Pieptöne, Fortsetzen, Datei-Upload per App, Firmware-Update aus der App.
@@ -25,7 +25,7 @@
   `apps/alpenmesh/`). Neu nur: eingebetteter Modus `AM_EMBEDDED=1` (kein eigenes Fenster, URL bzw. `BUSY` auf stdout, Ende bei
   geschlossenem stdin) und AlpenStudio-Farben, wenn die Oberfläche mit `e=1` geöffnet wird.
 
-- **05.12. – App 1.1.1 (Firmware unverändert 2.0.2): „Alle Songs löschen“.** Knopf unter Musik → Dateien. Die App sucht über `LS`
+- **05.12. – App 1.2.1 (Firmware unverändert 2.0.2): „Alle Songs löschen“.** Knopf unter Musik → Dateien. Die App sucht über `LS`
   alle `.mp3` auf der Karte, fragt mit Anzahl/Größe nach, löscht einzeln per `RM` (Fortschritt, Stopp) und entfernt danach nur
   Ordner, aus denen Lieder gelöscht wurden und die jetzt leer sind. Andere Dateien und vorher leere Ordner bleiben. Kein neuer
   Firmware-Befehl nötig.
@@ -43,10 +43,25 @@
     schema.org `MusicRecording`). **Seitenaufbau nur nachgebildet**, echte Seite im Container nicht erreichbar.
   - Ausweg: Titelliste einfügen (`Interpret - Titel` je Zeile, auch Tab-Text aus der Musik-App).
 
+- **05.12. – App 1.1.1:** Playlists als eigener Bereich, auch **ohne angestecktes Gerät** bedienbar (kein „Gerät anstecken“-Vorhang;
+  Übertragen-Knopf wartet aufs Gerät; letztes Ergebnis bleibt nach Neustart erhalten). AlpenStudio: Absturz „Object has been
+  destroyed“ beim Beenden am Mac behoben (Meldung des AlpenMesh-Programms an das schon geschlossene Fenster; `send()` prüft das
+  Fenster, nach `stop()` keine Meldungen mehr; Test `apps/desktop/test/alpenmesh.test.ts`). Vom Nutzer am Mac gemeldet (Screenshot).
+
+- **05.12. – App 1.2.0: Eigene Musikquelle** (`musicsource.go`, Vertrag `docs/MUSIKQUELLE.md`, Vorlage `vorlagen/musikquelle.sh`).
+  Auf Wunsch des Nutzers: Die Beschaffung fehlender Lieder übernimmt eine Datei `musikquelle.*`, die er selbst in den
+  Konfigurationsordner legt (Lieder laut Nutzer von seinem Server). AlpenMesh liefert nur die Schnittstelle: Liste (JSON auf
+  stdin + TSV-Datei, inkl. ISRC von Spotify), nimmt gelieferte Dateien nur aus Musikordnern, abspielbar, < 512 MB und ohne DRM an.
+  Kein Downloader für Musikdienste im Repo.
+
 ## Geprüft
-- 05.12. im Container (Linux), App 1.1.1: `test/run_tests.sh` grün – 52 Protokolltests, Go-Tests und 47 Ende-zu-Ende-Prüfungen,
+- 05.12. im Container (Linux), App 1.2.1 (inkl. 1.2.0): `test/run_tests.sh` grün – 52 Protokolltests, Go-Tests und 55 Ende-zu-Ende-Prüfungen,
   davon neu: „Alle Songs löschen“ (Abbrechen löscht nichts, Rückfrage nennt Anzahl, alle MP3 weg, Textdateien und leerer Ordner
   bleiben, leer gewordene Ordner weg, Wiedergabeliste leer). Am echten Gerät: nicht geprüft.
+- 05.12., App 1.2.0: Go-Tests grün (u. a. `TestMusicSource`: Tabellen-/JSON-Antwort, Fehler, Datei außerhalb, `.m4p`, fehlende
+  Antwort, zwei Quellen, Stopp; nicht ausführbar), Ende-zu-Ende 49/49 (Musikquelle hinzufügen → 1 Lied geholt → 4 Lieder übertragen).
+  Nicht geprüft: echte Musikquelle des Nutzers, Windows-Skripte (.cmd/.ps1).
+- 05.12., App 1.1.1: Go-Tests grün, Ende-zu-Ende 45/45 (neu: Playlists ohne Gerät, Ergebnis nach Neuladen, Vorhang nur in Gerätebereichen).
 - 05.12. im Container (Linux), App 1.1.0: `test/run_tests.sh` grün – 52 Protokolltests, 10 Go-Tests (ID3 v2.3/v2.4 UTF-16, MP4, FLAC
   mit echten ffmpeg-Dateien, Dateinamen-Ersatz, Abgleich inkl. Remaster/feat./Umlaute, PKCE-Ablauf und `/items` gegen nachgebildeten
   Spotify-Server, Apple-Seite nachgebildet, FAT-Namen) und 41 Ende-zu-Ende-Prüfungen, davon neu: Musikordner einlesen,
