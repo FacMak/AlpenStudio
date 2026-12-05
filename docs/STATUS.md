@@ -191,13 +191,15 @@ Code: `apps/alpenmesh/` (Firmware + Go-USB-Programm, eigener Stand in `apps/alpe
 | Verbindung, Wiedergabe, Musik hochladen/umwandeln, Klang, Einstellungen, Firmware-Update | ja (unverändertes Go-Programm 1.0.3) | synthetisch: 52 Protokoll- + 26 Ende-zu-Ende-Tests grün (04.12.); echt nur Windows 1.0.1 (studio.log) | `apps/alpenmesh/test/run_tests.sh` | im eingebetteten Bereich: Datei-Upload per Ziehen, Herunterladen (Speichern-Dialog) am echten Rechner klicken |
 | Bereich bleibt beim Wechsel geladen (Uploads laufen weiter) | ja | synthetisch | SM (`keptAfterSwitch: true`) | – |
 | Programm endet mit AlpenStudio (auch bei Absturz), kein Hängen beim Beenden | ja | synthetisch (Linux) | SM (Exit 0, studio.log „AlpenStudio beendet -> Ende“) | macOS/Windows |
+| Playlist-Link (Spotify/Apple Music → eigene Musik → Gerät), App 1.1.0, kein Herunterladen von Diensten (DRM) | ja | synthetisch: Go-Tests + Ende-zu-Ende mit nachgebildetem Spotify-Server und Geräte-Simulator (05.12.) | `apps/alpenmesh/test/run_tests.sh`, `apps/alpenmesh/docs/STATUS.md` | echtes Spotify-Konto/Developer-App, echte Apple-Music-Seite, Mac-Mediathek, echtes Gerät |
 | Hinweis, wenn eigenständiges AlpenMesh Studio parallel läuft | ja | synthetisch (`BUSY`) | manueller Lauf 04.12. | – |
 | Im Paket enthalten (Windows-Installer, Mac-App) | ja | Mac: nur Paketstruktur unter Linux (`electron-builder --mac dir`, Mach-O arm64 in `Resources/alpenmesh/`) | `npm run dist` / `npm run dist:mac` | Installer neu bauen und starten |
 
 ## §12 macOS (Apple Silicon, MacBook M5 Pro) – vorgezogen auf Wunsch des Nutzers (ADR-18)
 | Funktion | umgesetzt | getestet mit | Nachweis | offen |
 |---|---|---|---|---|
-| Mac-Paket `npm run dist:mac` (DMG + ZIP, arm64, ad-hoc signiert) | ja | nicht am Mac (Paketstruktur unter Linux geprüft) | `apps/desktop/package.json` (`build.mac`) | **am Mac bauen und starten** |
+| Mac-Paket `npm run dist:mac` (DMG + ZIP, arm64, ad-hoc signiert) | ja | GitHub-Mac (macos-15, 04.12.2026): Typprüfung, `npm test` 80/0/5 übersprungen, DMG gebaut, `codesign --verify` gültig, AlpenMesh-Programm arm64 enthalten; nicht am Gerät des Nutzers | `.github/workflows/mac-app.yml` → Vorabversion `mac-latest` | **am MacBook installieren und starten** |
+| VideoToolbox-Encoder im Homebrew-ffmpeg vorhanden (h264/hevc/prores_videotoolbox) | – | GitHub-Mac (Encoder-Liste) | Protokoll `mac-app.yml` | Kodieren am echten Mac |
 | VideoToolbox für Montage/Reframe/Proxy (+ Hardware-Decode für Proxys), Rückfall auf Software | ja | Argumente: T `render/encoders.test.ts`; Rückfall: SM (NVENC ohne GPU → Software, Montage + Proxy erzeugt) | T; EV `alpenmesh/smoke-report-2026-12-04.json` (`jobs`) | Qualität/Tempo VideoToolbox am Mac messen (4K120 HEVC) |
 | ffmpeg/ffprobe/Ollama aus Homebrew gefunden, auch beim Start aus dem Finder | ja | nicht | `main.ts` (PATH-Ergänzung) | am Mac |
 | App-Menü (Kopieren/Einfügen, Beenden) | ja | nicht | `main.ts` `appMenu()` | am Mac |

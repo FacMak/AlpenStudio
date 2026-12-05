@@ -1,4 +1,4 @@
-# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.0.3 (Stand 04.12.2026)
+# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.1.0 (Stand 05.12.2026)
 
 > **Neu: in AlpenStudio eingebaut.** Normalerweise brauchst du kein eigenes Programm mehr: AlpenStudio öffnen →
 > Seitenleiste **Geräte → AlpenMesh Player**. Alles unten unter „AlpenMesh Studio“ (Wiedergabe, Musik, Klang, Einstellungen,
@@ -38,6 +38,21 @@ Die Firmware ist mit „W25Q080 QSPI /4“ (halber Flash-Takt) gebaut – passt 
   und „dieses Lied spielen“. m4a/flac/wav/ogg … werden in MP3 umgewandelt (128 kbit/s, 44,1 kHz, Lautheit angeglichen,
   wie MUSIK_FUER_ALPENMESH.bat), wenn ffmpeg gefunden wird (PATH, neben der App oder `Downloads\M4A_zu_MP3`).
   Während Dateiänderungen pausiert die Musik am Gerät.
+- **Musik → Playlist-Link (neu in 1.1.0):** Spotify- oder Apple-Music-Link einfügen (Playlist oder Album) → AlpenMesh holt
+  die **Titelliste** und sucht die Lieder in **deiner eigenen Musik** auf diesem Rechner (Ordner einstellbar, Mac-Standard
+  `~/Music` mit der Musik-App-Mediathek). Gefundene Lieder kommen nummeriert in einen Ordner auf der Karte
+  (`/Playlistname/01 Interpret - Titel.mp3`), auf Wunsch gleich als Abspielordner mit Zufall aus, also in Playlist-Reihenfolge.
+  Fehlende Titel werden angezeigt und lassen sich als Liste kopieren.
+  - **Keine Musik von Spotify/Apple Music:** Deren Lieder sind kopiergeschützt (DRM) und werden nicht heruntergeladen.
+    Kopiert werden nur Dateien, die du selbst hast (MP3, gekaufte iTunes-Titel .m4a, CD-Rips, FLAC …).
+    Apple-Music-Abo-Titel (.m4p) sind geschützt und werden als „kopiergeschützt“ übersprungen.
+  - **Spotify einmal einrichten:** developer.spotify.com/dashboard → „Create app“ → Redirect URI genau
+    `http://127.0.0.1:47391/spotify/callback`, „Web API“ ankreuzen → Client ID in AlpenMesh eintragen → „Mit Spotify
+    anmelden“. Spotify liefert seit Februar 2026 nur Lieder **eigener oder gemeinsamer** Playlists (fremde Playlist: in
+    Spotify alle Lieder markieren → „Zu Playlist hinzufügen“ → „Neue Playlist“) und verlangt für Entwickler-Apps ein
+    Premium-Konto des App-Besitzers.
+  - **Apple Music:** öffentlicher Playlist-/Album-Link (Teilen → Link kopieren), keine Anmeldung.
+  - Ausweg ohne Dienst: „Titelliste einfügen“ (eine Zeile pro Lied: `Interpret - Titel`).
 - **Klang:** Bass (−6…+9 dB, unter ca. 340 Hz), Höhen (−6…+6 dB, über ca. 2 kHz), Balance, Mono, Vorlagen.
 - **Einstellungen:** Gerätename, Lautstärke-Grenze (Gehörschutz), Start-Lautstärke, Shuffle, Fortsetzen,
   Pieptöne, LED beim Spielen, Selbstabschaltung (nie/5–120 min), Abspielordner.

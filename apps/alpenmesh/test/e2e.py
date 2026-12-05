@@ -15,10 +15,44 @@ subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i','sine=freque
 uf2dir = '/tmp/e2e_rp2'; shutil.rmtree(uf2dir, ignore_errors=True); os.makedirs(uf2dir)
 shots = os.path.join(HERE, 'shots'); os.makedirs(shots, exist_ok=True)
 
+# Eigene Musik (Playlist-Link): echte Dateien mit Tags + nachgebildeter Spotify-Server
+lib = '/tmp/e2e_lib'; shutil.rmtree(lib, ignore_errors=True); os.makedirs(lib + '/Wolfgang Ambros/Live'); os.makedirs(lib + '/Gekauft')
+def mkaudio(path, title, artist, codec):
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i','sine=frequency=330:duration=2','-c:a',codec,'-metadata','title='+title,'-metadata','artist='+artist,path], check=True)
+mkaudio(lib + '/Gekauft/a.mp3', "Don't Stop Me Now - Remastered 2011", 'Queen', 'libmp3lame')
+mkaudio(lib + '/Gekauft/b.m4a', 'Layla', 'DJ Robin & Schürze', 'aac')
+mkaudio(lib + '/Wolfgang Ambros/Live/03 Schifoan.mp3', 'Schifoan', 'Wolfgang Ambros', 'libmp3lame')
+open(lib + '/Gekauft/Dua Lipa - Levitating.m4p', 'wb').write(b'geschuetzt')   # Apple-Music-Abo: darf nicht kopiert werden
+import http.server, threading, urllib.parse
+class FakeSpotify(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, code, obj=None, loc=None):
+        self.send_response(code)
+        if loc: self.send_header('Location', loc)
+        self.send_header('Content-Type', 'application/json'); self.end_headers()
+        if obj is not None: self.wfile.write(json.dumps(obj).encode())
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); q = urllib.parse.parse_qs(u.query)
+        if u.path == '/authorize':   # Nutzer meldet sich an -> Rueckleitung zu AlpenMesh
+            return self.send(302, loc=q['redirect_uri'][0] + '?code=C0DE&state=' + q['state'][0])
+        if self.headers.get('Authorization') != 'Bearer AT': return self.send(401, {})
+        if u.path == '/v1/playlists/SKI1234567890': return self.send(200, {'name': 'Skitag 2026'})
+        if u.path == '/v1/playlists/SKI1234567890/items':
+            return self.send(200, {'next': None, 'items': [{'item': {'type': 'track', 'name': n, 'artists': [{'name': a} for a in arts]}} for n, arts in [
+                ('Schifoan', ['Wolfgang Ambros']), ('Layla', ['DJ Robin', 'Schürze']), ("Don't Stop Me Now - 2011 Remaster", ['Queen']),
+                ('Levitating', ['Dua Lipa']), ('Gibt es nicht', ['Niemand'])]]})
+        self.send(404, {})
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length', 0)); f = urllib.parse.parse_qs(self.rfile.read(n).decode())
+        if f.get('code') == ['C0DE'] and f.get('code_verifier'): return self.send(200, {'access_token': 'AT', 'refresh_token': 'RT', 'expires_in': 3600})
+        self.send(400, {'error': 'invalid_grant'})
+fake = http.server.ThreadingHTTPServer(('127.0.0.1', 0), FakeSpotify); threading.Thread(target=fake.serve_forever, daemon=True).start()
+fakeURL = 'http://127.0.0.1:%d' % fake.server_address[1]
+
 sim = subprocess.Popen(['./simdev', card], stdout=subprocess.PIPE, stderr=open('/tmp/e2e_sim.log', 'w'), text=True)
 port = sim.stdout.readline().strip()
 cfg = '/tmp/e2e_cfg'; shutil.rmtree(cfg, ignore_errors=True)
-env = dict(os.environ, AM_PORT=port, AM_NO_WINDOW='1', AM_UF2_DIR=uf2dir, XDG_CONFIG_HOME=cfg)
+env = dict(os.environ, AM_PORT=port, AM_NO_WINDOW='1', AM_UF2_DIR=uf2dir, XDG_CONFIG_HOME=cfg, AM_SPOTIFY_TEST=fakeURL)
 app = subprocess.Popen([STUDIO], stdout=subprocess.PIPE, env=env, text=True)
 url = app.stdout.readline().strip()
 fails = 0
@@ -100,6 +134,47 @@ with sync_playwright() as p:
     st = json.loads(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:47391/api/dev', data=b'{"cmd":"GET"}', headers={'X-AM-Token': tok})).read())['set']
     check('Einstellungen gespeichert (autoOff, beeps, name, folder)', st['autoOff'] == 30 and st['beeps'] is False and st['name'] == 'Markus Helm' and st['folder'] == '/Musik', st)
     pg.screenshot(path=shots + '/6_einstellungen.png')
+    # Playlist-Link: eigene Musik einstellen, Spotify anmelden, Playlist abgleichen und uebertragen
+    pg.click('nav button[data-t=music]'); pg.click('#mPlB')
+    pg.fill('#libAdd', lib); pg.click('text=Hinzufügen')
+    pg.wait_for_selector('#libInfo:text-matches("4 Musikdateien")', timeout=15000)
+    check('Musikordner eingelesen, geschützte Datei erkannt', '1 davon kopiergeschützt' in pg.inner_text('#libInfo'), pg.inner_text('#libInfo'))
+    pg.fill('#spId', '0123456789abcdef0123456789abcdef'); pg.click('#spLogin')
+    pg.wait_for_selector('#spLinkA', timeout=5000); time.sleep(1.5)   # Link muss stehen bleiben (Statusabfrage)
+    authURL = pg.get_attribute('#spLinkA', 'href')
+    check('Anmelde-Link mit PKCE und Rückleitung 127.0.0.1:47391', 'code_challenge_method=S256' in authURL and 'redirect_uri=http%3A%2F%2F127.0.0.1%3A47391%2Fspotify%2Fcallback' in authURL, authURL)
+    br = b.new_page(); br.goto(authURL)   # "Browser" des Nutzers
+    check('Rückleitung zeigt „Mit Spotify verbunden“', 'Mit Spotify verbunden' in br.inner_text('body'), br.inner_text('body')); br.close()
+    pg.wait_for_selector('#spOn:not([hidden])', timeout=8000)
+    check('Spotify angemeldet', True)
+    pg.fill('#plUrl', 'https://open.spotify.com/playlist/SKI1234567890?si=x'); pg.click('#plGo')
+    pg.wait_for_selector('#plRes:not([hidden])', timeout=15000)
+    summ = pg.inner_text('#plSum')
+    check('Playlist: 3 von 5 gefunden, 1 geschützt', '3 von 5' in summ and '1 nur kopiergeschützt' in summ, summ)
+    check('Playlist-Name als Ordner', pg.input_value('#plFolder') == 'Skitag 2026')
+    pg.screenshot(path=shots + '/9_playlist.png')
+    pg.click('#plCopyB')
+    pg.wait_for_selector('#plProg:text-matches("Fertig")', timeout=60000); time.sleep(0.5)
+    got = sorted(os.listdir(card + '/Skitag 2026')) if os.path.isdir(card + '/Skitag 2026') else []
+    check('3 Lieder in Playlist-Reihenfolge auf der Karte', got == ['01 Wolfgang Ambros - Schifoan.mp3', '02 DJ Robin, Schürze - Layla.mp3', "03 Queen - Don't Stop Me Now - 2011 Remaster.mp3"], got)
+    check('MP3 unverändert kopiert', os.path.exists(card + '/Skitag 2026/01 Wolfgang Ambros - Schifoan.mp3') and
+          open(card + '/Skitag 2026/01 Wolfgang Ambros - Schifoan.mp3', 'rb').read() == open(lib + '/Wolfgang Ambros/Live/03 Schifoan.mp3', 'rb').read())
+    pr = subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name','-of','csv=p=0',card + '/Skitag 2026/02 DJ Robin, Schürze - Layla.mp3'],capture_output=True,text=True).stdout.strip()
+    check('m4a -> MP3 umgewandelt', pr == 'mp3', pr)
+    st = json.loads(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:47391/api/dev', data=b'{"cmd":"GET"}', headers={'X-AM-Token': tok})).read())['set']
+    check('Abspielordner = Playlist, Zufall aus', st['folder'] == '/Skitag 2026' and st['shuffle'] is False, st)
+    check('Musikdateien unverändert', open(lib + '/Gekauft/Dua Lipa - Levitating.m4p', 'rb').read() == b'geschuetzt' and len(os.listdir(lib + '/Gekauft')) == 3)
+    pg.screenshot(path=shots + '/10_playlist_fertig.png')
+    # fremde Datei ueber die Schnittstelle: abgelehnt
+    r = json.loads(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:47391/api/pl/copy', data=json.dumps({'src': '/etc/passwd', 'folder': 'x', 'no': 1, 'total': 1, 'title': 'x'}).encode(), headers={'X-AM-Token': tok})).read())
+    check('nur Dateien aus den Musikordnern kopierbar', not r['ok'] and 'nicht in deiner' in r['err'], r)
+    r = json.loads(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:47391/api/pl/copy', data=json.dumps({'src': lib + '/Gekauft/Dua Lipa - Levitating.m4p', 'folder': 'x', 'no': 1, 'total': 1, 'title': 'x'}).encode(), headers={'X-AM-Token': tok})).read())
+    check('kopiergeschützte Datei abgelehnt', not r['ok'] and 'geschützt' in r['err'], r)
+    check('Rückleitung ohne gültigen state abgelehnt', 'fehlgeschlagen' in urllib.request.urlopen('http://127.0.0.1:47391/spotify/callback?code=x&state=y').read().decode())
+    # Titelliste einfuegen (ohne Dienst)
+    pg.click('text=… oder Titelliste einfügen'); pg.fill('#plText', 'Queen - Don\'t Stop Me Now\nUnbekannt - Nix')
+    pg.click('text=Liste abgleichen'); pg.wait_for_selector('#plSum:text-matches("1 von 2")', timeout=10000)
+    check('Titelliste: 1 von 2 gefunden', True)
     # Firmware-Update ueber simuliertes Laufwerk RPI-RP2
     pg.click('nav button[data-t=device]'); time.sleep(0.5)
     pg.once('dialog', lambda d: d.accept()); pg.click('text=Firmware aktualisieren')

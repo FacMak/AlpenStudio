@@ -18,11 +18,16 @@ import (
 	"time"
 )
 
-type api struct{ m *Manager }
+type api struct {
+	m   *Manager
+	lib *musicLib
+	sp  *spotifyAuth
+}
 
 func newAPI(m *Manager) http.Handler {
-	a := &api{m}
+	a := &api{m: m, lib: loadMusicLib(cfgDir), sp: loadSpotify(cfgDir)}
 	mux := http.NewServeMux()
+	a.playlistRoutes(mux)
 	mux.HandleFunc("/", a.index)
 	mux.HandleFunc("/icon.png", a.icon)
 	mux.HandleFunc("/api/state", a.auth(a.state))
@@ -148,39 +153,43 @@ func (a *api) upload(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, err)
 		return
 	}
+	dst, size, err := a.putFile(dst, data)
+	if err != nil {
+		writeErr(w, 200, err)
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true, "path": dst, "size": size})
+}
+
+// Datei aufs Geraet schreiben; Nicht-MP3 vorher umwandeln (Ziel bekommt dann .mp3)
+func (a *api) putFile(dst string, data []byte) (string, int, error) {
 	ext := strings.ToLower(path.Ext(dst))
 	if ext != ".mp3" {
 		if !audioExts[ext] {
-			writeErr(w, 200, fmt.Errorf("%s: kein Audioformat, das der Player abspielen kann", path.Base(dst)))
-			return
+			return dst, 0, fmt.Errorf("%s: kein Audioformat, das der Player abspielen kann", path.Base(dst))
 		}
 		if ffmpegPath == "" {
-			writeErr(w, 200, fmt.Errorf("%s: nur MP3 möglich - ffmpeg zum Umwandeln nicht gefunden", path.Base(dst)))
-			return
+			return dst, 0, fmt.Errorf("%s: nur MP3 möglich - ffmpeg zum Umwandeln nicht gefunden", path.Base(dst))
 		}
 		a.m.setOp(&Op{Kind: "convert", Name: path.Base(dst), Total: len(data), Start: time.Now().UnixMilli()})
+		var err error
 		data, err = convertToMP3(ffmpegPath, data, ext)
 		if err != nil {
 			a.m.setOp(nil)
-			writeErr(w, 200, err)
-			return
+			return dst, 0, err
 		}
 		dst = strings.TrimSuffix(dst, path.Ext(dst)) + ".mp3"
 	}
 	d := a.m.device()
 	if d == nil {
-		writeErr(w, 200, errors.New("kein Gerät verbunden"))
-		return
+		a.m.setOp(nil)
+		return dst, 0, errors.New("kein Gerät verbunden")
 	}
 	a.m.setOp(&Op{Kind: "upload", Name: path.Base(dst), Total: len(data), Start: time.Now().UnixMilli()})
-	err = d.Put(dst, data, a.m.opProgress)
+	err := d.Put(dst, data, a.m.opProgress)
 	a.m.setOp(nil)
 	a.m.checkErr(err)
-	if err != nil {
-		writeErr(w, 200, err)
-		return
-	}
-	writeJSON(w, map[string]any{"ok": true, "path": dst, "size": len(data)})
+	return dst, len(data), err
 }
 
 func (a *api) download(w http.ResponseWriter, r *http.Request) {

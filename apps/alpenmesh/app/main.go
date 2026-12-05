@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.0.3"
+const appVersion = "1.1.0"
 const listenAddr = "127.0.0.1:47391"
 
 //go:embed ui/index.html ui/icon.png
@@ -151,6 +151,14 @@ func openWindow(url string, wait bool) {
 	}
 	// kein Chromium-Browser: Standardbrowser, Ende ueber ausbleibende Herzschlaege
 	log.Printf("Standardbrowser")
+	openDefaultBrowser(url)
+	if wait {
+		time.Sleep(90 * time.Second)
+		waitForSilence(3 * time.Minute)
+	}
+}
+
+func openDefaultBrowser(url string) {
 	var c *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
@@ -160,11 +168,11 @@ func openWindow(url string, wait bool) {
 	default:
 		c = exec.Command("xdg-open", url)
 	}
-	_ = c.Start()
-	if wait {
-		time.Sleep(90 * time.Second)
-		waitForSilence(3 * time.Minute)
+	if err := c.Start(); err != nil {
+		log.Printf("Browser öffnen: %v", err)
+		return
 	}
+	go func() { _ = c.Wait() }()
 }
 
 func heartbeat() { beatMu.Lock(); lastBeat = time.Now(); beatMu.Unlock() }

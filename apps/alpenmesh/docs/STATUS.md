@@ -1,9 +1,9 @@
-# AlpenMesh Studio / AlpenMesh Player – Status (04.12.2026)
+# AlpenMesh Studio / AlpenMesh Player – Status (05.12.2026)
 
 | Teil | Version im Repo | Auf Markus' Geräten |
 | --- | --- | --- |
 | Firmware AlpenMesh Light 2 OS | **2.0.2** | 2.0.1 aufgespielt (Light Mini Rev C, Platine 2) |
-| App AlpenMesh Studio | **1.0.3** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
+| App AlpenMesh Studio | **1.1.0** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
 
 ## Verlauf
 - **25.11. – 2.0.0 / 1.0.0:** Erstfassung. Protokoll, Einstellungen, Klang, Pieptöne, Fortsetzen, Datei-Upload per App, Firmware-Update aus der App.
@@ -25,7 +25,27 @@
   `apps/alpenmesh/`). Neu nur: eingebetteter Modus `AM_EMBEDDED=1` (kein eigenes Fenster, URL bzw. `BUSY` auf stdout, Ende bei
   geschlossenem stdin) und AlpenStudio-Farben, wenn die Oberfläche mit `e=1` geöffnet wird.
 
+- **05.12. – App 1.1.0 (Firmware unverändert 2.0.2): Playlist-Link.** Musik → „Playlist-Link“: Spotify- oder Apple-Music-Link
+  (Playlist/Album) → Titelliste → Abgleich mit der **eigenen Musik** auf dem Rechner (`musiclib.go`, Tags aus ID3/MP4/FLAC
+  in `tags.go`, Index `musikindex.json` im Konfigurationsordner) → gefundene Dateien nummeriert nach `/<Playlist>/NN Interpret - Titel.mp3`
+  (`plapi.go`), danach Abspielordner + Zufall aus. Keine Firmware-Änderung (Gerät spielt alphabetisch).
+  - Bewusst **kein Herunterladen** von Spotify/Apple Music (DRM, Nutzerentscheidung 05.12.: „Link + eigene Musik“).
+    `.m4p` bzw. MP4 mit `drms`/`enca` gilt als geschützt und wird nicht kopiert.
+  - Spotify (`spotify.go`): Anmeldung PKCE mit eigener Client-ID des Nutzers, Rückleitung `http://127.0.0.1:47391/spotify/callback`,
+    nur Refresh-Token gespeichert (`spotify.json`, 0600). Liest `/playlists/{id}/items` (Feld `item`, alt `track`), Alben, Einzeltitel.
+    Laut Berichten zur Spotify-Änderung Februar 2026 nur eigene/gemeinsame Playlists und Premium des App-Besitzers nötig.
+  - Apple Music (`plsource.go`): öffentliche Seite, liest eingebettete Daten (`serialized-server-data`: title + artistName,
+    schema.org `MusicRecording`). **Seitenaufbau nur nachgebildet**, echte Seite im Container nicht erreichbar.
+  - Ausweg: Titelliste einfügen (`Interpret - Titel` je Zeile, auch Tab-Text aus der Musik-App).
+
 ## Geprüft
+- 05.12. im Container (Linux), App 1.1.0: `test/run_tests.sh` grün – 52 Protokolltests, 10 Go-Tests (ID3 v2.3/v2.4 UTF-16, MP4, FLAC
+  mit echten ffmpeg-Dateien, Dateinamen-Ersatz, Abgleich inkl. Remaster/feat./Umlaute, PKCE-Ablauf und `/items` gegen nachgebildeten
+  Spotify-Server, Apple-Seite nachgebildet, FAT-Namen) und 41 Ende-zu-Ende-Prüfungen, davon neu: Musikordner einlesen,
+  Spotify-Anmeldung über die echte Rückleitung, Playlist abgleichen (3/5, 1 geschützt), Übertragung in Reihenfolge, m4a → MP3,
+  Abspielordner gesetzt, Originale unverändert, fremde/geschützte Dateien über die Schnittstelle abgelehnt, Titelliste.
+  **Nicht geprüft:** echtes Spotify (Konto, Developer-App, Premium-Pflicht), echte Apple-Music-Seite, große Mediatheken (Tempo
+  des Einlesens), Mac-Musik-App-Ordner, echtes Gerät. Screenshots: `test/shots/9_playlist.png`, `10_playlist_fertig.png`.
 - 04.12. im Container (Linux): `test/run_tests.sh` mit 1.0.3 komplett grün (52 Protokoll-, 26 Ende-zu-Ende-Tests). Eingebettet in
   AlpenStudio (Electron, xvfb) mit Simulator: verbunden, Name/Akku/Lieder angezeigt, beendet sich mit AlpenStudio
   (`docs/evidence/alpenmesh/` im Repo-Root).
@@ -35,6 +55,8 @@
   Upload/Löschen/Fortsetzen funktionieren.
 
 ## Offen
+0. **Playlist-Link am Mac ausprobieren:** Apple-Music-Link (Seitenaufbau nur nachgebildet!), Spotify-App anlegen + anmelden,
+   Musikordner (`~/Music`) einlesen, Übertragung aufs Gerät. Bei Fehlern die Meldung bzw. studio.log mitschicken.
 1. **Am Mac zum ersten Mal starten – jetzt über AlpenStudio** (`npm run dist:mac` im Repo-Root, App starten → AlpenMesh Player). Prüfen:
    Gerät wird unter `/dev/cu.usbmodem*` gefunden, Upload (auch Ziehen ins Fenster), Herunterladen (Speichern-Dialog), Firmware-Update über `/Volumes/RPI-RP2`.
 2. 2.0.2 aufs Gerät (App → Gerät → Firmware aktualisieren, oder `firmware/build.sh --flash`).
