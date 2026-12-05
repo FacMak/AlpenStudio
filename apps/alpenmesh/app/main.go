@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.1.1"
+const appVersion = "1.2.0"
 const listenAddr = "127.0.0.1:47391"
 
 //go:embed ui/index.html ui/icon.png

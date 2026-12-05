@@ -3,7 +3,7 @@
 | Teil | Version im Repo | Auf Markus' Geräten |
 | --- | --- | --- |
 | Firmware AlpenMesh Light 2 OS | **2.0.2** | 2.0.1 aufgespielt (Light Mini Rev C, Platine 2) |
-| App AlpenMesh Studio | **1.1.1** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
+| App AlpenMesh Studio | **1.2.0** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
 
 ## Verlauf
 - **25.11. – 2.0.0 / 1.0.0:** Erstfassung. Protokoll, Einstellungen, Klang, Pieptöne, Fortsetzen, Datei-Upload per App, Firmware-Update aus der App.
@@ -43,7 +43,16 @@
   destroyed“ beim Beenden am Mac behoben (Meldung des AlpenMesh-Programms an das schon geschlossene Fenster; `send()` prüft das
   Fenster, nach `stop()` keine Meldungen mehr; Test `apps/desktop/test/alpenmesh.test.ts`). Vom Nutzer am Mac gemeldet (Screenshot).
 
+- **05.12. – App 1.2.0: Eigene Musikquelle** (`musicsource.go`, Vertrag `docs/MUSIKQUELLE.md`, Vorlage `vorlagen/musikquelle.sh`).
+  Auf Wunsch des Nutzers: Die Beschaffung fehlender Lieder übernimmt eine Datei `musikquelle.*`, die er selbst in den
+  Konfigurationsordner legt (Lieder laut Nutzer von seinem Server). AlpenMesh liefert nur die Schnittstelle: Liste (JSON auf
+  stdin + TSV-Datei, inkl. ISRC von Spotify), nimmt gelieferte Dateien nur aus Musikordnern, abspielbar, < 512 MB und ohne DRM an.
+  Kein Downloader für Musikdienste im Repo.
+
 ## Geprüft
+- 05.12., App 1.2.0: Go-Tests grün (u. a. `TestMusicSource`: Tabellen-/JSON-Antwort, Fehler, Datei außerhalb, `.m4p`, fehlende
+  Antwort, zwei Quellen, Stopp; nicht ausführbar), Ende-zu-Ende 49/49 (Musikquelle hinzufügen → 1 Lied geholt → 4 Lieder übertragen).
+  Nicht geprüft: echte Musikquelle des Nutzers, Windows-Skripte (.cmd/.ps1).
 - 05.12., App 1.1.1: Go-Tests grün, Ende-zu-Ende 45/45 (neu: Playlists ohne Gerät, Ergebnis nach Neuladen, Vorhang nur in Gerätebereichen).
 - 05.12. im Container (Linux), App 1.1.0: `test/run_tests.sh` grün – 52 Protokolltests, 10 Go-Tests (ID3 v2.3/v2.4 UTF-16, MP4, FLAC
   mit echten ffmpeg-Dateien, Dateinamen-Ersatz, Abgleich inkl. Remaster/feat./Umlaute, PKCE-Ablauf und `/items` gegen nachgebildeten

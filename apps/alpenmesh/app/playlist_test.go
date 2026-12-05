@@ -11,8 +11,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf16"
 )
 
@@ -325,5 +327,110 @@ func TestPlTarget(t *testing.T) {
 	long := plTarget(strings.Repeat("ä", 100), 1, 2, strings.Repeat("ö", 200), "x", ".mp3")
 	if len(long) > 190 || !strings.HasSuffix(long, ".mp3") || !strings.Contains(long, "/01 ") {
 		t.Fatalf("%d %q", len(long), long)
+	}
+}
+
+// ---------------- Eigene Musikquelle
+
+func waitSource(t *testing.T, s *musicSource) srcState {
+	t.Helper()
+	for i := 0; i < 200; i++ {
+		if st := s.state(); !st.Running {
+			return st
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	t.Fatal("Musikquelle endet nicht")
+	return srcState{}
+}
+
+func TestMusicSource(t *testing.T) {
+	cfg, music, fremd := t.TempDir(), t.TempDir(), t.TempDir()
+	fixture := filepath.Join(fremd, "vorlage.mp3")
+	_ = os.WriteFile(fixture, id3v23(map[string]string{"TIT2": "Skifoan", "TPE1": "Wolfgang Ambros"}, false), 0o644)
+	_ = os.WriteFile(filepath.Join(fremd, "abo.m4p"), []byte("x"), 0o644)
+	script := `#!/bin/sh
+TAB="$(printf '\t')"
+read -r json
+case "$json" in *'"version":1'*) ;; *) echo "kein JSON auf stdin" >&2; exit 3;; esac
+while IFS="$TAB" read -r id titel inter album isrc dauer; do
+  case "$id" in
+    0) cp "` + fixture + `" "$AM_TARGET/eins.mp3"; printf '%s\t%s\n' "$id" "$AM_TARGET/eins.mp3" ;;
+    1) cp "` + fixture + `" "zwei.mp3"; echo '{"id":"1","progress":0.5}'; echo "{\"id\":\"1\",\"file\":\"zwei.mp3\"}" ;;
+    2) echo '{"id":"2","error":"gibt es nicht"}' ;;
+    3) printf '%s\t%s\n' "$id" "` + fixture + `" ;;
+    4) cp "` + filepath.Join(fremd, "abo.m4p") + `" "$AM_TARGET/abo.m4p"; printf '%s\t%s\n' "$id" "$AM_TARGET/abo.m4p" ;;
+    5) echo "ISRC=$isrc ALBUM=$album" >&2 ;;
+  esac
+done < "$AM_TRACKS_TSV"
+echo "Ende" `
+	lib := &musicLib{file: filepath.Join(cfg, "idx.json"), Folders: []string{music}}
+	s := newMusicSource(cfg, lib, nil)
+	s.target = filepath.Join(music, "Quelle")
+	if st := s.state(); st.Script != "" {
+		t.Fatal("ohne Datei keine Quelle erwartet")
+	}
+	if err := s.start([]srcTrack{{ID: "0"}}); err == nil || !strings.Contains(err.Error(), "musikquelle.sh") {
+		t.Fatalf("ohne Datei: %v", err)
+	}
+	_ = os.WriteFile(filepath.Join(cfg, "musikquelle.sh"), []byte(script), 0o644)
+	tr := func(id, title string) srcTrack {
+		return srcTrack{ID: id, plTrack: plTrack{Title: title, Artists: []string{"Wolfgang Ambros"}, Album: "Alb\tum", ISRC: "ATAB01234567"}}
+	}
+	if err := s.start([]srcTrack{tr("0", "Skifoan"), tr("1", "Zwoa"), tr("2", "Drei"), tr("3", "Vier"), tr("4", "Fünf"), tr("5", "Sechs")}); err != nil {
+		t.Fatal(err)
+	}
+	st := waitSource(t, s)
+	want := []string{"fertig", "fertig", "fehler", "fehler", "fehler", "fehler"}
+	for i, it := range st.Items {
+		if it.Status != want[i] {
+			t.Errorf("Lied %s: %s (%s), erwartet %s", it.ID, it.Status, it.Msg, want[i])
+		}
+	}
+	if st.Items[0].Match == nil || !st.Items[0].Match.Sure || st.Items[0].Match.Title != "Skifoan" {
+		t.Errorf("Treffer: %+v", st.Items[0].Match)
+	}
+	if !strings.Contains(st.Items[3].Msg, "außerhalb") || !strings.Contains(st.Items[4].Msg, "geschützt") || st.Items[2].Msg != "gibt es nicht" ||
+		st.Items[5].Msg != "keine Datei geliefert" {
+		t.Errorf("Meldungen: %q %q %q %q", st.Items[2].Msg, st.Items[3].Msg, st.Items[4].Msg, st.Items[5].Msg)
+	}
+	logs := strings.Join(st.Log, "\n")
+	if !strings.Contains(logs, "ISRC=ATAB01234567 ALBUM=Alb um") || !strings.Contains(logs, "Ende") || st.Err != "" {
+		t.Errorf("Protokoll/Fehler: %q %q", logs, st.Err)
+	}
+	if lib.has(filepath.Join(s.target, "eins.mp3")) == nil || lib.has(filepath.Join(s.target, "zwei.mp3")) == nil || !lib.inFolders(filepath.Join(s.target, "x.mp3")) {
+		t.Error("geholte Lieder nicht in „Deine Musik“")
+	}
+	if lib.has(fixture) != nil {
+		t.Error("Datei von außerhalb aufgenommen")
+	}
+	// zwei Quellen -> Fehler
+	_ = os.WriteFile(filepath.Join(cfg, "musikquelle.py"), []byte("print()"), 0o644)
+	if _, err := s.script(); err == nil {
+		t.Error("zwei Musikquellen müssen abgelehnt werden")
+	}
+	_ = os.Remove(filepath.Join(cfg, "musikquelle.py"))
+	// Stopp beendet eine haengende Quelle
+	_ = os.WriteFile(filepath.Join(cfg, "musikquelle.sh"), []byte("#!/bin/sh\nexec sleep 30\n"), 0o644)
+	if err := s.start([]srcTrack{tr("0", "x")}); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(100 * time.Millisecond)
+	s.stop()
+	if st := waitSource(t, s); st.Err != "gestoppt" || st.Items[0].Status != "fehler" {
+		t.Errorf("Stopp: %+v", st)
+	}
+}
+
+func TestMusicSourceNotExecutable(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip()
+	}
+	cfg := t.TempDir()
+	_ = os.WriteFile(filepath.Join(cfg, "musikquelle"), []byte("#!/bin/sh\n"), 0o644)
+	s := newMusicSource(cfg, &musicLib{file: filepath.Join(cfg, "i.json")}, nil)
+	s.target = t.TempDir()
+	if err := s.start([]srcTrack{{ID: "0"}}); err == nil || !strings.Contains(err.Error(), "chmod +x") {
+		t.Fatalf("%v", err)
 	}
 }

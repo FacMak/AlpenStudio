@@ -287,12 +287,15 @@ func spotifyResolve(sp *spotifyAuth, k linkKind) (playlist, error) {
 		Album struct {
 			Name string `json:"name"`
 		} `json:"album"`
+		ExternalIDs struct {
+			ISRC string `json:"isrc"`
+		} `json:"external_ids"`
 	}
 	conv := func(t *spTrack) (plTrack, bool) {
 		if t == nil || t.Name == "" || (t.Type != "" && t.Type != "track") {
 			return plTrack{}, false
 		}
-		tr := plTrack{Title: t.Name, Album: t.Album.Name, DurMs: t.Dur}
+		tr := plTrack{Title: t.Name, Album: t.Album.Name, DurMs: t.Dur, ISRC: t.ExternalIDs.ISRC}
 		for _, a := range t.Artists {
 			tr.Artists = append(tr.Artists, a.Name)
 		}

@@ -51,8 +51,8 @@ fakeURL = 'http://127.0.0.1:%d' % fake.server_address[1]
 
 sim = subprocess.Popen(['./simdev', card], stdout=subprocess.PIPE, stderr=open('/tmp/e2e_sim.log', 'w'), text=True)
 port = sim.stdout.readline().strip()
-cfg = '/tmp/e2e_cfg'; shutil.rmtree(cfg, ignore_errors=True)
-env = dict(os.environ, AM_PORT=port, AM_NO_WINDOW='1', AM_UF2_DIR=uf2dir, XDG_CONFIG_HOME=cfg, AM_SPOTIFY_TEST=fakeURL)
+cfg = '/tmp/e2e_cfg'; shutil.rmtree(cfg, ignore_errors=True); shutil.rmtree('/tmp/e2e_home', ignore_errors=True); os.makedirs('/tmp/e2e_home')
+env = dict(os.environ, AM_PORT=port, AM_NO_WINDOW='1', AM_UF2_DIR=uf2dir, XDG_CONFIG_HOME=cfg, AM_SPOTIFY_TEST=fakeURL, HOME='/tmp/e2e_home')
 app = subprocess.Popen([STUDIO], stdout=subprocess.PIPE, env=env, text=True)
 url = app.stdout.readline().strip()
 fails = 0
@@ -153,10 +153,31 @@ with sync_playwright() as p:
     check('Playlist: 3 von 5 gefunden, 1 geschützt', '3 von 5' in summ and '1 nur kopiergeschützt' in summ, summ)
     check('Playlist-Name als Ordner', pg.input_value('#plFolder') == 'Skitag 2026')
     pg.screenshot(path=shots + '/9_playlist.png')
+    # Eigene Musikquelle: erst keine, dann Datei musikquelle.sh hinzufuegen -> fehlendes Lied wird geliefert
+    check('Musikquelle: Hinweis „Noch keine Musikquelle“', 'Noch keine Musikquelle' in pg.inner_text('#srcInfo') and pg.is_disabled('#srcGo'), pg.inner_text('#srcInfo'))
+    open(cfg + '/AlpenMeshStudio/musikquelle.sh', 'w').write("""#!/bin/sh
+TAB="$(printf '\\t')"
+while IFS="$TAB" read -r id titel inter album isrc dauer; do
+  if [ "$titel" = "Gibt es nicht" ]; then
+    ffmpeg -loglevel error -y -f lavfi -i sine=duration=2 -c:a libmp3lame -metadata title="$titel" -metadata artist="$inter" "$AM_TARGET/neu.mp3" </dev/null
+    printf '%s\\t%s\\n' "$id" "$AM_TARGET/neu.mp3"
+  else
+    echo "{\\"id\\":\\"$id\\",\\"error\\":\\"nicht auf dem Server\\"}"
+  fi
+done < "$AM_TRACKS_TSV"
+""")
+    pg.click('nav button[data-t=music]'); pg.click('nav button[data-t=pl]'); time.sleep(0.8)
+    check('Musikquelle erkannt, Knopf „(2)“', 'musikquelle.sh' in pg.inner_text('#srcInfo') and '(2)' in pg.inner_text('#srcGo') and pg.is_enabled('#srcGo'), pg.inner_text('#srcGo'))
+    pg.click('#srcGo')
+    pg.wait_for_selector('#srcMsg:text-matches("1 geholt")', timeout=20000)
+    summ = pg.inner_text('#plSum')
+    check('Musikquelle: 4 von 5 gefunden, 1 nicht geliefert', '4 von 5' in summ and '1 nicht geliefert' in pg.inner_text('#srcMsg'), summ + ' / ' + pg.inner_text('#srcMsg'))
+    check('geliefertes Lied ausgewählt', pg.is_checked('#plRows tr:nth-child(5) input'))
+    pg.screenshot(path=shots + '/9b_musikquelle.png')
     pg.click('#plCopyB')
     pg.wait_for_selector('#plProg:text-matches("Fertig")', timeout=60000); time.sleep(0.5)
     got = sorted(os.listdir(card + '/Skitag 2026')) if os.path.isdir(card + '/Skitag 2026') else []
-    check('3 Lieder in Playlist-Reihenfolge auf der Karte', got == ['01 Wolfgang Ambros - Schifoan.mp3', '02 DJ Robin, Schürze - Layla.mp3', "03 Queen - Don't Stop Me Now - 2011 Remaster.mp3"], got)
+    check('4 Lieder (3 eigene + 1 Musikquelle) in Playlist-Reihenfolge auf der Karte', got == ['01 Wolfgang Ambros - Schifoan.mp3', '02 DJ Robin, Schürze - Layla.mp3', "03 Queen - Don't Stop Me Now - 2011 Remaster.mp3", '04 Niemand - Gibt es nicht.mp3'], got)
     check('MP3 unverändert kopiert', os.path.exists(card + '/Skitag 2026/01 Wolfgang Ambros - Schifoan.mp3') and
           open(card + '/Skitag 2026/01 Wolfgang Ambros - Schifoan.mp3', 'rb').read() == open(lib + '/Wolfgang Ambros/Live/03 Schifoan.mp3', 'rb').read())
     pr = subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name','-of','csv=p=0',card + '/Skitag 2026/02 DJ Robin, Schürze - Layla.mp3'],capture_output=True,text=True).stdout.strip()

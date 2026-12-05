@@ -1,4 +1,4 @@
-# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.1.1 (Stand 05.12.2026)
+# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.2.0 (Stand 05.12.2026)
 
 > **Neu: in AlpenStudio eingebaut.** Normalerweise brauchst du kein eigenes Programm mehr: AlpenStudio öffnen →
 > Seitenleiste **Geräte → AlpenMesh Player**. Alles unten unter „AlpenMesh Studio“ (Wiedergabe, Musik, Klang, Einstellungen,
@@ -54,6 +54,10 @@ Die Firmware ist mit „W25Q080 QSPI /4“ (halber Flash-Takt) gebaut – passt 
     Premium-Konto des App-Besitzers.
   - **Apple Music:** öffentlicher Playlist-/Album-Link (Teilen → Link kopieren), keine Anmeldung.
   - Ausweg ohne Dienst: „Titelliste einfügen“ (eine Zeile pro Lied: `Interpret - Titel`).
+  - **Eigene Musikquelle (1.2.0):** Lieder, die nicht in deiner Musik sind, holt auf Knopfdruck („Fehlende von meiner
+    Musikquelle holen“) eine Datei, die du selbst hinzufügst: `musikquelle.sh` (oder .py, .js, .cmd, .ps1, .exe) in den
+    AlpenMesh-Ordner legen (Playlists → Eigene Musikquelle → „Ordner öffnen“). Sie bekommt Titel, Interpret, Album, ISRC
+    und legt die Dateien ab, z. B. von deinem Server. Vorlage: `vorlagen/musikquelle.sh`, Schnittstelle: `docs/MUSIKQUELLE.md`.
 - **Klang:** Bass (−6…+9 dB, unter ca. 340 Hz), Höhen (−6…+6 dB, über ca. 2 kHz), Balance, Mono, Vorlagen.
 - **Einstellungen:** Gerätename, Lautstärke-Grenze (Gehörschutz), Start-Lautstärke, Shuffle, Fortsetzen,
   Pieptöne, LED beim Spielen, Selbstabschaltung (nie/5–120 min), Abspielordner.

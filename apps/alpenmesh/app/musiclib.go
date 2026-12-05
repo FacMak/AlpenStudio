@@ -203,6 +203,7 @@ type plTrack struct {
 	Artists []string `json:"artists"`
 	Album   string   `json:"album,omitempty"`
 	DurMs   int      `json:"durMs,omitempty"`
+	ISRC    string   `json:"isrc,omitempty"` // internationale Aufnahme-Kennung (Spotify), hilft der eigenen Musikquelle
 }
 
 type plMatch struct {

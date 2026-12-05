@@ -170,6 +170,10 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
       <div class="row"><b id="plName"></b><span class="mut small" id="plSum"></span><span class="sp"></span><button class="b" id="plMissB" onclick="plCopyMissing()">Fehlende Titel kopieren</button></div>
       <div class="hint" id="plNote" hidden style="margin-top:8px"></div>
       <div style="max-height:340px;overflow:auto;margin-top:8px"><table><thead><tr><th style="width:26px"><input type="checkbox" id="plAll" checked></th><th style="width:34px">#</th><th>Lied</th><th>Deine Datei</th><th style="width:26px"></th></tr></thead><tbody id="plRows"></tbody></table></div>
+      <div class="row" id="srcRow" style="margin-top:10px">
+        <button class="b" id="srcGo" onclick="srcStart()">Fehlende von meiner Musikquelle holen</button><button class="b d" id="srcStop" hidden onclick="srcDo('stop')">Stopp</button>
+        <span class="mut small" id="srcMsg"></span>
+      </div>
       <div class="set" style="margin-top:12px;grid-template-columns:200px 1fr">
         <label>Ordner auf der Karte</label><div class="row"><input type="text" id="plFolder" maxlength="60" style="flex:1"></div>
         <label>Danach</label><div class="row"><label class="sw"><input type="checkbox" id="plSetFolder" checked><i></i></label><span class="mut small">als Abspielordner wählen und Zufallswiedergabe aus (Reihenfolge wie in der Playlist)</span></div>
@@ -183,6 +187,11 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
         <div class="col" id="libFolders" style="margin-top:8px"></div>
         <div class="row" style="margin-top:8px"><input type="text" id="libAdd" placeholder="Ordner hinzufügen, z. B. /Users/name/Music" style="flex:1"><button class="b" onclick="libAddFolder()">Hinzufügen</button></div>
         <div class="row" style="margin-top:8px"><button class="b" onclick="libScan()">Neu einlesen</button><span class="mut small">Mac: Musik-App-Mediathek liegt in ~/Music. Gekaufte iTunes-Titel gehen, Apple-Music-Abo-Titel (.m4p) sind geschützt.</span></div>
+      </div>
+      <div class="card" style="grid-column:1/-1"><h3>Eigene Musikquelle</h3>
+        <div class="mut small" id="srcInfo">-</div>
+        <div class="row" style="margin-top:8px"><button class="b" onclick="srcDo('open')">Ordner öffnen</button><code class="small" id="srcDir" style="word-break:break-all"></code></div>
+        <details style="margin-top:8px"><summary class="mut small" style="cursor:pointer">Protokoll der Musikquelle</summary><pre class="log" id="srcLog" style="height:160px"></pre></details>
       </div>
       <div class="card"><h3>Spotify</h3>
         <div id="spOn" hidden class="col"><div><span class="dot ok" style="display:inline-block"></span> Angemeldet – Links zu deinen eigenen und gemeinsamen Playlists und zu Alben funktionieren.</div>
@@ -317,7 +326,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 't-' + b.dataset.t));
   if (b.dataset.t === 'music' && S && S.connected) { ls(cwd); card(); }
-  if (b.dataset.t === 'pl') plPoll();
+  if (b.dataset.t === 'pl') { plPoll(); srcRefresh(); }
   if (S) render();
   if ((b.dataset.t === 'settings') && S && S.connected) loadFolders();
 });
@@ -608,29 +617,34 @@ async function plResolve(text) {
   try {
     const r = await plApi('/api/pl/resolve', body);
     if (!r.ok) { toast(r.err, true); return; }
-    PL = r; plRender(); if (PLS) { PLS.lib = r.lib; plRenderState(); }
-    try { localStorage.setItem('amPL', JSON.stringify(r)); } catch (e) {}
+    PL = r; plRender(); if (PLS) { PLS.lib = r.lib; plRenderState(); } srcRefresh();
+    plSave();
   } catch (e) { toast(e.message, true); } finally { $('#plGo').disabled = false; $('#plGo').textContent = 'Laden'; }
 }
 const plArtist = t => (t.artists || []).join(', ');
-function plRender() {
-  $('#plRes').hidden = false; $('#plName').textContent = PL.name; $('#plFolder').value = PL.name;
+function plRender(keep) {
+  const was = keep ? new Set(plSel()) : null, wasOk = keep ? new Set(PL.tracks.map((t, i) => t._ok ? i : -1)) : null;
+  $('#plRes').hidden = false; $('#plName').textContent = PL.name; if (!keep || !$('#plFolder').value) $('#plFolder').value = PL.name;
   const n = PL.tracks.length, lock = PL.tracks.filter(t => t.match && t.match.protected).length;
   $('#plSum').textContent = ' · ' + PL.found + ' von ' + n + ' Liedern in deiner Musik gefunden' + (lock ? ', ' + lock + ' nur kopiergeschützt vorhanden' : '');
   $('#plNote').hidden = !PL.note; $('#plNote').textContent = PL.note || '';
   const tb = $('#plRows'); tb.replaceChildren();
   PL.tracks.forEach((t, i) => {
     const m = t.match, ok = m && !m.protected;
-    const cb = el('input', {type: 'checkbox'}); cb.checked = ok; cb.disabled = !ok; cb.dataset.i = i; cb.onchange = plCount;
+    const cb = el('input', {type: 'checkbox'}); cb.checked = ok && (!keep || was.has(i) || !wasOk.has(i)); cb.disabled = !ok; cb.dataset.i = i; cb.onchange = plCount;
+    t._ok = !!ok;
     const file = !m ? el('span', {style: 'color:var(--bad)'}, 'nicht in deiner Musik') :
       m.protected ? el('span', {style: 'color:var(--warn)'}, '🔒 kopiergeschützt: ' + m.name) :
       el('span', {title: m.path}, (m.sure ? '' : '⚠ unsicher: ') + m.name, el('div', {class: 'mut small'}, [m.artist, m.title].filter(Boolean).join(' – ')));
-    t.st = el('td', {class: 'mut'});
+    t.st = el('td', {class: 'mut'}); const si = SRC && srcFor === PL && SRC.items && SRC.items.find(x => x.id === String(i));
+    if (si && si.status !== 'fertig') { t.st.textContent = si.status === 'fehler' ? '✕' : si.progress ? Math.round(si.progress * 100) + '%' : '⏳'; t.st.title = si.msg || si.status; }
     tb.append(el('tr', {}, el('td', {}, cb), el('td', {class: 'mut small'}, i + 1),
       el('td', {class: 'n'}, t.title, el('div', {class: 'mut small'}, plArtist(t))), el('td', {class: 'n small'}, file), t.st));
   });
-  $('#plAll').checked = true; plCount(); $('#plBar').style.width = '0'; $('#plProg').textContent = '';
+  $('#plAll').checked = true; plCount(); if (!keep) { $('#plBar').style.width = '0'; $('#plProg').textContent = ''; }
+  srcRender();
 }
+function plSave() { try { localStorage.setItem('amPL', JSON.stringify(PL, (k, v) => k === 'st' || k === '_ok' ? undefined : v)); } catch (e) {} }
 function plSel() { return [...document.querySelectorAll('#plRows input:checked')].map(c => +c.dataset.i); }
 function plCount() {
   if (!PL) return;
@@ -678,6 +692,52 @@ async function plTransfer() {
   card(); loadTracks();
 }
 
+// ---------------- Eigene Musikquelle (Datei musikquelle.* des Nutzers holt fehlende Lieder, z. B. vom eigenen Server)
+let SRC = null, srcFor = null, srcTimer = null;
+const plMissing = () => PL ? PL.tracks.map((t, i) => [t, i]).filter(([t]) => !t.match || t.match.protected) : [];
+async function srcRefresh() {
+  clearTimeout(srcTimer);
+  try { SRC = await plApi('/api/pl/source'); } catch (e) { return; }
+  srcMerge(); srcRender();
+  if (SRC.running) srcTimer = setTimeout(srcRefresh, 1000);
+}
+function srcMerge() {
+  if (!PL || srcFor !== PL || !SRC.items) return;
+  let changed = false;
+  for (const it of SRC.items) {
+    const t = PL.tracks[+it.id];
+    if (t && it.status === 'fertig' && it.match && (!t.match || t.match.protected || t.match.path !== it.match.path)) { t.match = it.match; changed = true; }
+  }
+  if (changed) { PL.found = PL.tracks.filter(t => t.match && !t.match.protected).length; plRender(true); plSave(); }
+  else { const sig = JSON.stringify(SRC.items); if (sig !== srcSig) { srcSig = sig; plRender(true); } }
+}
+let srcSig = '';
+function srcRender() {
+  if (!SRC) return;
+  $('#srcDir').textContent = SRC.dir;
+  $('#srcInfo').replaceChildren(SRC.script
+    ? el('span', {}, '✓ Musikquelle eingerichtet: ', el('b', {}, base(SRC.script)), '. Geholte Lieder landen in ' + SRC.target + ' und gehören dann zu deiner Musik.')
+    : el('span', {}, 'Noch keine Musikquelle. Lege eine Datei ', el('b', {}, 'musikquelle.sh'), ' (oder .py, .js, .cmd, .ps1, .exe) in diesen Ordner. AlpenMesh übergibt ihr die fehlenden Lieder (Titel, Interpret, Album, ISRC); sie legt die Dateien ab und meldet sie zurück. Vorlage und Beschreibung: apps/alpenmesh/docs/MUSIKQUELLE.md im Repository.'));
+  if (SRC.err) $('#srcInfo').append(el('div', {style: 'color:var(--bad);margin-top:4px'}, SRC.err));
+  const lg = $('#srcLog'); lg.textContent = (SRC.log || []).join('\n'); lg.scrollTop = lg.scrollHeight;
+  const miss = plMissing().length;
+  $('#srcRow').hidden = !PL || (!miss && !SRC.running);
+  $('#srcGo').disabled = !SRC.script || SRC.running || !miss;
+  $('#srcGo').textContent = 'Fehlende von meiner Musikquelle holen (' + miss + ')';
+  $('#srcStop').hidden = !SRC.running;
+  const items = SRC.items || [], done = items.filter(x => x.status === 'fertig').length, bad = items.filter(x => x.status === 'fehler').length;
+  $('#srcMsg').textContent = !SRC.script ? 'keine Musikquelle eingerichtet (siehe unten)' : SRC.running ? 'holt Lieder … ' + done + ' von ' + items.length + ' fertig' :
+    items.length && srcFor === PL ? 'Musikquelle: ' + done + ' geholt' + (bad ? ', ' + bad + ' nicht geliefert' : '') : '';
+}
+async function srcStart() {
+  const miss = plMissing(); if (!miss.length) return;
+  const tracks = miss.map(([t, i]) => ({id: String(i), title: t.title, artists: t.artists || [], album: t.album || '', durMs: t.durMs || 0, isrc: t.isrc || ''}));
+  const r = await plApi('/api/pl/source', {do: 'start', tracks});
+  if (!r.ok) return toast(r.err, true);
+  srcFor = PL; SRC = r.source; srcRender(); srcRefresh();
+}
+async function srcDo(what) { const r = await plApi('/api/pl/source', {do: what}); if (!r.ok) toast(r.err, true); srcRefresh(); }
+
 // ---------------- Firmware
 async function fwUpdate(file) {
   const msg = S && S.connected ? 'Firmware ' + S.fwApp + ' aufspielen? Das Gerät startet dabei neu.' : 'Neue Firmware aufspielen? Danach am Gerät + und - gleichzeitig 3 s halten (USB steckt).';
@@ -698,6 +758,7 @@ async function logs() {
 function copyLog() { navigator.clipboard.writeText($('#log').textContent).then(() => toast('Protokoll kopiert')); }
 
 try { const p = JSON.parse(localStorage.getItem('amPL') || 'null'); if (p && p.tracks) { PL = p; plRender(); } } catch (e) {}
+srcRefresh();
 setInterval(() => api('/api/hb').catch(() => {}), 3000);
 poll(); logs();
 </script>
