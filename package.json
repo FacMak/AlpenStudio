@@ -11,7 +11,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "npm run test -w @alpenstudio/engine",
+    "test": "npm run test -w @alpenstudio/engine && npm run test -w @alpenstudio/desktop",
     "typecheck": "npm run typecheck -w @alpenstudio/engine && tsc -p apps/desktop/tsconfig.json",
     "build": "npm run build -w @alpenstudio/desktop",
     "start": "npm run start -w @alpenstudio/desktop",

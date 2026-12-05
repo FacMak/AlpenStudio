@@ -81,7 +81,9 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 function send(channel: string, payload: unknown): void {
-  win?.webContents.send('engine:event', channel, payload);
+  // nach dem Schließen des Fensters (Beenden) kommen noch Ereignisse, z. B. vom AlpenMesh-Programm: dann verwerfen
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  win.webContents.send('engine:event', channel, payload);
 }
 
 for (const ev of ['library', 'media-changed', 'projects-changed', 'widgets-changed', 'render-changed']) {

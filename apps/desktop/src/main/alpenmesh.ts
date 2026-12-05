@@ -106,7 +106,8 @@ export class AlpenMeshSidecar {
       child.on('exit', (code) => {
         if (this.child === child) { this.child = null; this.url = null; }
         if (!settled) { done(`AlpenMesh-Programm beendet (Code ${code})`); return; }
-        if (!this.error && !this.stopping) this.error = `AlpenMesh-Programm unerwartet beendet (Code ${code ?? 'Signal'})`;
+        if (this.stopping) return; // AlpenStudio wird beendet: niemand mehr zu benachrichtigen
+        if (!this.error) this.error = `AlpenMesh-Programm unerwartet beendet (Code ${code ?? 'Signal'})`;
         this.onChange(this.status());
       });
       // stdin offen halten: schließt AlpenStudio sie, endet das Programm

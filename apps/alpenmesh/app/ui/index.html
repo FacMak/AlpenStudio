@@ -74,6 +74,7 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
 <nav id="nav">
   <button data-t="play" class="on">Wiedergabe</button>
   <button data-t="music">Musik</button>
+  <button data-t="pl">Playlists</button>
   <button data-t="sound">Klang</button>
   <button data-t="settings">Einstellungen</button>
   <button data-t="device">Gerät</button>
@@ -125,7 +126,7 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
 
 <!-- Musik -->
 <section id="t-music">
-  <div class="tabs2"><button class="b on" id="mFilesB" onclick="mTab('files')">Dateien</button><button class="b" id="mListB" onclick="mTab('list')">Wiedergabeliste</button><button class="b" id="mPlB" onclick="mTab('pl')">Playlist-Link</button></div>
+  <div class="tabs2"><button class="b on" id="mFilesB" onclick="mTab('files')">Dateien</button><button class="b" id="mListB" onclick="mTab('list')">Wiedergabeliste</button></div>
   <div id="mFiles">
     <div class="card" style="margin-bottom:12px">
       <div class="row">
@@ -150,7 +151,14 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
       <table><thead><tr><th style="width:26px"><input type="checkbox" id="selAll"></th><th>Name</th><th style="width:90px">Größe</th><th></th></tr></thead><tbody id="files"></tbody></table>
     </div>
   </div>
-  <div id="mPl" hidden>
+  <div id="mList" hidden class="card">
+    <div class="row" style="margin-bottom:8px"><input type="text" id="tFilter" placeholder="Suchen ..." style="flex:1"><span class="mut small" id="tCount"></span></div>
+    <table><tbody id="tracks"></tbody></table>
+  </div>
+</section>
+
+<!-- Playlists: funktioniert auch ohne Gerät (Übertragen erst, wenn es angesteckt ist) -->
+<section id="t-pl">
     <div class="card" style="margin-bottom:12px">
       <div class="row"><input type="text" id="plUrl" placeholder="Spotify- oder Apple-Music-Link einfügen (Playlist oder Album)" style="flex:1;min-width:280px"><button class="b p" id="plGo" onclick="plResolve()">Laden</button></div>
       <details style="margin-top:8px"><summary class="mut small" style="cursor:pointer">… oder Titelliste einfügen (eine Zeile pro Lied: Interpret - Titel)</summary>
@@ -192,11 +200,6 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
         </div>
       </div>
     </div>
-  </div>
-  <div id="mList" hidden class="card">
-    <div class="row" style="margin-bottom:8px"><input type="text" id="tFilter" placeholder="Suchen ..." style="flex:1"><span class="mut small" id="tCount"></span></div>
-    <table><tbody id="tracks"></tbody></table>
-  </div>
 </section>
 
 <!-- Klang -->
@@ -314,6 +317,8 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 't-' + b.dataset.t));
   if (b.dataset.t === 'music' && S && S.connected) { ls(cwd); card(); }
+  if (b.dataset.t === 'pl') plPoll();
+  if (S) render();
   if ((b.dataset.t === 'settings') && S && S.connected) loadFolders();
 });
 
@@ -338,7 +343,8 @@ function render() {
   $('#fApp').textContent = st.fwApp;
   $('#ffHint').textContent = st.ffmpeg ? ', andere Formate (m4a, flac, wav ...) werden in MP3 umgewandelt' : ' (andere Formate: ffmpeg nicht gefunden)';
   const fw = st.op && st.op.kind === 'firmware';
-  $('#over').hidden = st.connected || fw && false;
+  $('#over').hidden = st.connected || $('#t-pl').classList.contains('on'); // Playlists gehen auch ohne Gerät
+  plCount();
   $('#overOld').hidden = !(st.unknown && st.unknown.length) || fw;
   $('#overErr').textContent = st.err ? 'Zuletzt: ' + st.err : '';
   $('#overFw').hidden = !fw; if (fw) $('#overFw').textContent = st.op.msg;
@@ -427,11 +433,7 @@ async function loadFolders() {
 function factory() { if (confirm('Alle Einstellungen auf Werkseinstellung? (Musik, Name und Statistik bleiben)')) cmd('FACTORY').then(r => { if (r) { SET = r.set; renderSet(); toast('Zurückgesetzt'); } }); }
 
 // ---------------- Dateien
-function mTab(t) {
-  $('#mFiles').hidden = t !== 'files'; $('#mList').hidden = t !== 'list'; $('#mPl').hidden = t !== 'pl';
-  $('#mFilesB').classList.toggle('on', t === 'files'); $('#mListB').classList.toggle('on', t === 'list'); $('#mPlB').classList.toggle('on', t === 'pl');
-  if (t === 'list') loadTracks(); if (t === 'pl') plPoll();
-}
+function mTab(t) { $('#mFiles').hidden = t !== 'files'; $('#mList').hidden = t !== 'list'; $('#mFilesB').classList.toggle('on', t === 'files'); $('#mListB').classList.toggle('on', t === 'list'); if (t === 'list') loadTracks(); }
 async function ls(p) {
   const r = await cmd('LS ' + p); if (!r) { if (p !== '/') ls('/'); return; }
   cwd = r.path; items = r.items.sort((a, b) => (b.d ? 1 : 0) - (a.d ? 1 : 0) || a.n.localeCompare(b.n, 'de', {numeric: true}));
@@ -570,7 +572,7 @@ async function plApi(p, body) {
 async function plPoll() {
   clearTimeout(plTimer);
   try { PLS = await plApi('/api/pl/state'); plRenderState(); } catch (e) {}
-  if (!$('#mPl').hidden) plTimer = setTimeout(plPoll, PLS && PLS.lib.scanning || spWaiting ? 1000 : 4000);
+  if ($('#t-pl').classList.contains('on')) plTimer = setTimeout(plPoll, PLS && PLS.lib.scanning || spWaiting ? 1000 : 4000);
 }
 let spWaiting = false;
 function plRenderState() {
@@ -607,6 +609,7 @@ async function plResolve(text) {
     const r = await plApi('/api/pl/resolve', body);
     if (!r.ok) { toast(r.err, true); return; }
     PL = r; plRender(); if (PLS) { PLS.lib = r.lib; plRenderState(); }
+    try { localStorage.setItem('amPL', JSON.stringify(r)); } catch (e) {}
   } catch (e) { toast(e.message, true); } finally { $('#plGo').disabled = false; $('#plGo').textContent = 'Laden'; }
 }
 const plArtist = t => (t.artists || []).join(', ');
@@ -629,7 +632,13 @@ function plRender() {
   $('#plAll').checked = true; plCount(); $('#plBar').style.width = '0'; $('#plProg').textContent = '';
 }
 function plSel() { return [...document.querySelectorAll('#plRows input:checked')].map(c => +c.dataset.i); }
-function plCount() { const n = plSel().length; $('#plCopyB').textContent = 'Auf das Gerät übertragen (' + n + ' Lieder)'; $('#plCopyB').disabled = !n || plBusy; }
+function plCount() {
+  if (!PL) return;
+  const n = plSel().length, con = S && S.connected;
+  const lieder = n === 1 ? '1 Lied' : n + ' Lieder';
+  $('#plCopyB').textContent = con ? 'Auf das Gerät übertragen (' + lieder + ')' : 'Gerät anstecken zum Übertragen (' + lieder + ')';
+  $('#plCopyB').disabled = !n || plBusy || !con;
+}
 $('#plAll').onchange = () => { document.querySelectorAll('#plRows input:not(:disabled)').forEach(c => c.checked = $('#plAll').checked); plCount(); };
 function plCopyMissing() {
   const miss = PL.tracks.filter(t => !t.match || t.match.protected).map(t => (plArtist(t) ? plArtist(t) + ' - ' : '') + t.title);
@@ -688,6 +697,7 @@ async function logs() {
 }
 function copyLog() { navigator.clipboard.writeText($('#log').textContent).then(() => toast('Protokoll kopiert')); }
 
+try { const p = JSON.parse(localStorage.getItem('amPL') || 'null'); if (p && p.tracks) { PL = p; plRender(); } } catch (e) {}
 setInterval(() => api('/api/hb').catch(() => {}), 3000);
 poll(); logs();
 </script>

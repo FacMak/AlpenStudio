@@ -24,8 +24,8 @@ Aktueller Stand, Messwerte und offene Punkte: [`docs/STATUS.md`](docs/STATUS.md)
 | `app/` | Go-Programm ohne cgo; Oberfläche `ui/index.html` (eingebettet), eingebettete Firmware `fw/` |
 | `app/build_all.sh` | baut Windows-exe + Mac-Apps (arm64/amd64) nach `dist/` |
 | `installer/build_installer.sh` | Windows-Installer (NSIS) |
-| `test/run_tests.sh` | Klangfilter + 52 Protokolltests (Simulator aus `amlib.h`) + Go-Tests (`app/*_test.go`) + 41 Ende-zu-Ende-Prüfungen mit echter Oberfläche |
-| `app/plapi.go`, `plsource.go`, `spotify.go`, `musiclib.go`, `tags.go` | Playlist-Link (1.1.0): Titelliste von Spotify/Apple Music, Abgleich mit eigener Musik, Übertragung. **Lädt nie Musik von Diensten** (DRM) |
+| `test/run_tests.sh` | Klangfilter + 52 Protokolltests (Simulator aus `amlib.h`) + Go-Tests (`app/*_test.go`) + 45 Ende-zu-Ende-Prüfungen mit echter Oberfläche |
+| `app/plapi.go`, `plsource.go`, `spotify.go`, `musiclib.go`, `tags.go` | Playlists (ab 1.1.0): Titelliste von Spotify/Apple Music, Abgleich mit eigener Musik, Übertragung. **Lädt nie Musik von Diensten** (DRM) |
 
 ## Feste Regeln
 - **Protokoll und Einstellungen sind ein Vertrag zwischen Firmware und App.** Änderungen an `amlib.h` (Befehle, JSON-Felder,

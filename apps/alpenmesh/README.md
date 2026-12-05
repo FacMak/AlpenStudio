@@ -1,4 +1,4 @@
-# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.1.0 (Stand 05.12.2026)
+# AlpenMesh Light 2 OS 2.0.2 + AlpenMesh Studio 1.1.1 (Stand 05.12.2026)
 
 > **Neu: in AlpenStudio eingebaut.** Normalerweise brauchst du kein eigenes Programm mehr: AlpenStudio öffnen →
 > Seitenleiste **Geräte → AlpenMesh Player**. Alles unten unter „AlpenMesh Studio“ (Wiedergabe, Musik, Klang, Einstellungen,
@@ -38,11 +38,12 @@ Die Firmware ist mit „W25Q080 QSPI /4“ (halber Flash-Takt) gebaut – passt 
   und „dieses Lied spielen“. m4a/flac/wav/ogg … werden in MP3 umgewandelt (128 kbit/s, 44,1 kHz, Lautheit angeglichen,
   wie MUSIK_FUER_ALPENMESH.bat), wenn ffmpeg gefunden wird (PATH, neben der App oder `Downloads\M4A_zu_MP3`).
   Während Dateiänderungen pausiert die Musik am Gerät.
-- **Musik → Playlist-Link (neu in 1.1.0):** Spotify- oder Apple-Music-Link einfügen (Playlist oder Album) → AlpenMesh holt
+- **Playlists (neu in 1.1.0, eigener Bereich in der Seitenleiste, geht auch ohne angestecktes Gerät):** Spotify- oder Apple-Music-Link einfügen (Playlist oder Album) → AlpenMesh holt
   die **Titelliste** und sucht die Lieder in **deiner eigenen Musik** auf diesem Rechner (Ordner einstellbar, Mac-Standard
   `~/Music` mit der Musik-App-Mediathek). Gefundene Lieder kommen nummeriert in einen Ordner auf der Karte
   (`/Playlistname/01 Interpret - Titel.mp3`), auf Wunsch gleich als Abspielordner mit Zufall aus, also in Playlist-Reihenfolge.
-  Fehlende Titel werden angezeigt und lassen sich als Liste kopieren.
+  Fehlende Titel werden angezeigt und lassen sich als Liste kopieren. Ohne Gerät kannst du Playlists schon zu Hause abgleichen;
+  das Ergebnis bleibt gespeichert, „Übertragen“ geht, sobald das Gerät angesteckt ist.
   - **Keine Musik von Spotify/Apple Music:** Deren Lieder sind kopiergeschützt (DRM) und werden nicht heruntergeladen.
     Kopiert werden nur Dateien, die du selbst hast (MP3, gekaufte iTunes-Titel .m4a, CD-Rips, FLAC …).
     Apple-Music-Abo-Titel (.m4p) sind geschützt und werden als „kopiergeschützt“ übersprungen.

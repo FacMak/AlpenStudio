@@ -3,7 +3,7 @@
 | Teil | Version im Repo | Auf Markus' Geräten |
 | --- | --- | --- |
 | Firmware AlpenMesh Light 2 OS | **2.0.2** | 2.0.1 aufgespielt (Light Mini Rev C, Platine 2) |
-| App AlpenMesh Studio | **1.1.0** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
+| App AlpenMesh Studio | **1.1.1** (in AlpenStudio eingebaut; eigenständig weiter baubar) | Windows 1.0.1 installiert, Mac noch nie gestartet |
 
 ## Verlauf
 - **25.11. – 2.0.0 / 1.0.0:** Erstfassung. Protokoll, Einstellungen, Klang, Pieptöne, Fortsetzen, Datei-Upload per App, Firmware-Update aus der App.
@@ -38,7 +38,13 @@
     schema.org `MusicRecording`). **Seitenaufbau nur nachgebildet**, echte Seite im Container nicht erreichbar.
   - Ausweg: Titelliste einfügen (`Interpret - Titel` je Zeile, auch Tab-Text aus der Musik-App).
 
+- **05.12. – App 1.1.1:** Playlists als eigener Bereich, auch **ohne angestecktes Gerät** bedienbar (kein „Gerät anstecken“-Vorhang;
+  Übertragen-Knopf wartet aufs Gerät; letztes Ergebnis bleibt nach Neustart erhalten). AlpenStudio: Absturz „Object has been
+  destroyed“ beim Beenden am Mac behoben (Meldung des AlpenMesh-Programms an das schon geschlossene Fenster; `send()` prüft das
+  Fenster, nach `stop()` keine Meldungen mehr; Test `apps/desktop/test/alpenmesh.test.ts`). Vom Nutzer am Mac gemeldet (Screenshot).
+
 ## Geprüft
+- 05.12., App 1.1.1: Go-Tests grün, Ende-zu-Ende 45/45 (neu: Playlists ohne Gerät, Ergebnis nach Neuladen, Vorhang nur in Gerätebereichen).
 - 05.12. im Container (Linux), App 1.1.0: `test/run_tests.sh` grün – 52 Protokolltests, 10 Go-Tests (ID3 v2.3/v2.4 UTF-16, MP4, FLAC
   mit echten ffmpeg-Dateien, Dateinamen-Ersatz, Abgleich inkl. Remaster/feat./Umlaute, PKCE-Ablauf und `/items` gegen nachgebildeten
   Spotify-Server, Apple-Seite nachgebildet, FAT-Namen) und 41 Ende-zu-Ende-Prüfungen, davon neu: Musikordner einlesen,
