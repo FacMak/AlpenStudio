@@ -125,7 +125,7 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
 
 <!-- Musik -->
 <section id="t-music">
-  <div class="tabs2"><button class="b on" id="mFilesB" onclick="mTab('files')">Dateien</button><button class="b" id="mListB" onclick="mTab('list')">Wiedergabeliste</button></div>
+  <div class="tabs2"><button class="b on" id="mFilesB" onclick="mTab('files')">Dateien</button><button class="b" id="mListB" onclick="mTab('list')">Wiedergabeliste</button><button class="b" id="mPlB" onclick="mTab('pl')">Playlist-Link</button></div>
   <div id="mFiles">
     <div class="card" style="margin-bottom:12px">
       <div class="row">
@@ -148,6 +148,49 @@ html.embed header img,html.embed header h1{display:none}html.embed nav{backgroun
     <div class="card">
       <div class="row" style="margin-bottom:6px"><span class="mut small" id="selInfo"></span><span class="sp"></span><button class="b d" id="delSel" onclick="delSel()" disabled>Auswahl löschen</button></div>
       <table><thead><tr><th style="width:26px"><input type="checkbox" id="selAll"></th><th>Name</th><th style="width:90px">Größe</th><th></th></tr></thead><tbody id="files"></tbody></table>
+    </div>
+  </div>
+  <div id="mPl" hidden>
+    <div class="card" style="margin-bottom:12px">
+      <div class="row"><input type="text" id="plUrl" placeholder="Spotify- oder Apple-Music-Link einfügen (Playlist oder Album)" style="flex:1;min-width:280px"><button class="b p" id="plGo" onclick="plResolve()">Laden</button></div>
+      <details style="margin-top:8px"><summary class="mut small" style="cursor:pointer">… oder Titelliste einfügen (eine Zeile pro Lied: Interpret - Titel)</summary>
+        <textarea id="plText" rows="6" style="width:100%;margin-top:6px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px" placeholder="Wolfgang Ambros - Schifoan&#10;Queen - Don't Stop Me Now"></textarea>
+        <button class="b" onclick="plResolve(true)">Liste abgleichen</button></details>
+      <div class="mut small" style="margin-top:8px">Spotify und Apple Music liefern nur die Titelliste – die Musik selbst ist kopiergeschützt. AlpenMesh sucht die Lieder in <b>deiner eigenen Musik</b> auf diesem Rechner und spielt die gefundenen Dateien in der Reihenfolge der Playlist aufs Gerät.</div>
+    </div>
+    <div class="card" id="plRes" hidden style="margin-bottom:12px">
+      <div class="row"><b id="plName"></b><span class="mut small" id="plSum"></span><span class="sp"></span><button class="b" id="plMissB" onclick="plCopyMissing()">Fehlende Titel kopieren</button></div>
+      <div class="hint" id="plNote" hidden style="margin-top:8px"></div>
+      <div style="max-height:340px;overflow:auto;margin-top:8px"><table><thead><tr><th style="width:26px"><input type="checkbox" id="plAll" checked></th><th style="width:34px">#</th><th>Lied</th><th>Deine Datei</th><th style="width:26px"></th></tr></thead><tbody id="plRows"></tbody></table></div>
+      <div class="set" style="margin-top:12px;grid-template-columns:200px 1fr">
+        <label>Ordner auf der Karte</label><div class="row"><input type="text" id="plFolder" maxlength="60" style="flex:1"></div>
+        <label>Danach</label><div class="row"><label class="sw"><input type="checkbox" id="plSetFolder" checked><i></i></label><span class="mut small">als Abspielordner wählen und Zufallswiedergabe aus (Reihenfolge wie in der Playlist)</span></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="b p" id="plCopyB" onclick="plTransfer()">Auf das Gerät übertragen</button><button class="b d" id="plStop" hidden onclick="plCancel=true">Stopp</button><span class="mut small" id="plProg"></span></div>
+      <div class="bar" style="margin-top:8px"><i id="plBar"></i></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Deine Musik</h3>
+        <div class="mut small" id="libInfo">-</div>
+        <div class="col" id="libFolders" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:8px"><input type="text" id="libAdd" placeholder="Ordner hinzufügen, z. B. /Users/name/Music" style="flex:1"><button class="b" onclick="libAddFolder()">Hinzufügen</button></div>
+        <div class="row" style="margin-top:8px"><button class="b" onclick="libScan()">Neu einlesen</button><span class="mut small">Mac: Musik-App-Mediathek liegt in ~/Music. Gekaufte iTunes-Titel gehen, Apple-Music-Abo-Titel (.m4p) sind geschützt.</span></div>
+      </div>
+      <div class="card"><h3>Spotify</h3>
+        <div id="spOn" hidden class="col"><div><span class="dot ok" style="display:inline-block"></span> Angemeldet – Links zu deinen eigenen und gemeinsamen Playlists und zu Alben funktionieren.</div>
+          <div class="row"><button class="b" onclick="spDo('logout')">Abmelden</button></div></div>
+        <div id="spOff" class="col">
+          <div class="mut small">Spotify verlangt seit Februar 2026 eine Anmeldung und gibt nur Lieder <b>eigener oder gemeinsamer</b> Playlists heraus (fremde Playlist: in Spotify alle Lieder markieren → „Zu Playlist hinzufügen“ → „Neue Playlist“). Einmalig einrichten:</div>
+          <ol class="mut small" style="margin:0;padding-left:18px">
+            <li>developer.spotify.com/dashboard öffnen, mit deinem Spotify-Konto anmelden, „Create app“.</li>
+            <li>Name beliebig (z. B. AlpenMesh), Redirect URI genau: <code id="spRedir"></code>, „Web API“ ankreuzen, „Save“.</li>
+            <li>Client ID kopieren und hier einfügen, dann „Mit Spotify anmelden“.</li>
+          </ol>
+          <div class="row"><input type="text" id="spId" placeholder="Client ID (32 Zeichen)" style="flex:1" maxlength="40"><button class="b" onclick="spDo('clientId')">Client-ID übernehmen</button></div>
+          <div class="row"><button class="b p" id="spLogin" onclick="spDo('login')">Mit Spotify anmelden</button><span class="mut small" id="spMsg"></span></div>
+          <div class="mut small" id="spLink" hidden>Anmeldung im Browser geöffnet. Falls kein Browserfenster kam: <a id="spLinkA" target="_blank">hier öffnen</a></div>
+        </div>
+      </div>
     </div>
   </div>
   <div id="mList" hidden class="card">
@@ -384,7 +427,11 @@ async function loadFolders() {
 function factory() { if (confirm('Alle Einstellungen auf Werkseinstellung? (Musik, Name und Statistik bleiben)')) cmd('FACTORY').then(r => { if (r) { SET = r.set; renderSet(); toast('Zurückgesetzt'); } }); }
 
 // ---------------- Dateien
-function mTab(t) { $('#mFiles').hidden = t !== 'files'; $('#mList').hidden = t !== 'list'; $('#mFilesB').classList.toggle('on', t === 'files'); $('#mListB').classList.toggle('on', t === 'list'); if (t === 'list') loadTracks(); }
+function mTab(t) {
+  $('#mFiles').hidden = t !== 'files'; $('#mList').hidden = t !== 'list'; $('#mPl').hidden = t !== 'pl';
+  $('#mFilesB').classList.toggle('on', t === 'files'); $('#mListB').classList.toggle('on', t === 'list'); $('#mPlB').classList.toggle('on', t === 'pl');
+  if (t === 'list') loadTracks(); if (t === 'pl') plPoll();
+}
 async function ls(p) {
   const r = await cmd('LS ' + p); if (!r) { if (p !== '/') ls('/'); return; }
   cwd = r.path; items = r.items.sort((a, b) => (b.d ? 1 : 0) - (a.d ? 1 : 0) || a.n.localeCompare(b.n, 'de', {numeric: true}));
@@ -513,6 +560,114 @@ window.addEventListener('drop', async e => {
   document.querySelector('#nav button[data-t=music]').click();
   upload(out);
 });
+
+// ---------------- Playlist-Link (Spotify / Apple Music -> eigene Musik -> Gerät)
+let PL = null, PLS = null, plCancel = false, plBusy = false, plTimer = null;
+async function plApi(p, body) {
+  const r = await api(p, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function plPoll() {
+  clearTimeout(plTimer);
+  try { PLS = await plApi('/api/pl/state'); plRenderState(); } catch (e) {}
+  if (!$('#mPl').hidden) plTimer = setTimeout(plPoll, PLS && PLS.lib.scanning || spWaiting ? 1000 : 4000);
+}
+let spWaiting = false;
+function plRenderState() {
+  const l = PLS.lib, sp = PLS.spotify;
+  $('#libInfo').textContent = l.scanning ? 'Wird eingelesen … ' + l.scanned + ' Dateien' :
+    l.scanAt ? l.files + ' Musikdateien' + (l.locked ? ' (' + l.locked + ' davon kopiergeschützt)' : '') + ' · eingelesen ' + new Date(l.scanAt * 1000).toLocaleString('de-DE') : 'Noch nicht eingelesen';
+  if (l.err) $('#libInfo').textContent += ' · ' + l.err;
+  const lf = $('#libFolders'); lf.replaceChildren();
+  if (!l.folders.length) lf.append(el('div', {class: 'mut small'}, 'Kein Musikordner eingestellt'));
+  for (const f of l.folders) lf.append(el('div', {class: 'row'}, el('span', {style: 'flex:1;word-break:break-all'}, '📁 ' + f),
+    el('button', {class: 'b d', title: 'Entfernen', onclick: () => libSetFolders(l.folders.filter(x => x !== f))}, '✕')));
+  $('#spOn').hidden = !sp.connected; $('#spOff').hidden = sp.connected; $('#spRedir').textContent = sp.redirect;
+  if (document.activeElement !== $('#spId') && !$('#spId').value) $('#spId').value = sp.clientId || '';
+  if (sp.connected && spWaiting) { spWaiting = false; $('#spLink').hidden = true; toast('Mit Spotify verbunden'); }
+  $('#spMsg').textContent = sp.err || (spWaiting ? 'Warte auf die Anmeldung im Browser …' : '');
+}
+async function libSetFolders(f) { const r = await plApi('/api/pl/folders', {folders: f}); if (!r.ok) return toast(r.err, true); $('#libAdd').value = ''; plPoll(); }
+function libAddFolder() { const v = $('#libAdd').value.trim(); if (v) libSetFolders([...(PLS ? PLS.lib.folders : []), v]); }
+async function libScan() { await plApi('/api/pl/scan', {}); setTimeout(plPoll, 300); }
+async function spDo(what) {
+  if (what === 'clientId' || what === 'login') { const r = await plApi('/api/pl/spotify', {do: 'clientId', clientId: $('#spId').value}); if (!r.ok) return toast(r.err, true); if (what === 'clientId') toast('Gespeichert'); }
+  if (what === 'login') {
+    const r = await plApi('/api/pl/spotify', {do: 'login'}); if (!r.ok) return toast(r.err, true);
+    spWaiting = true; $('#spLinkA').href = r.url; $('#spLink').hidden = false;
+  }
+  if (what === 'logout') await plApi('/api/pl/spotify', {do: 'logout'});
+  plPoll();
+}
+async function plResolve(text) {
+  const body = text ? {text: $('#plText').value} : {url: $('#plUrl').value};
+  if (!(body.text || body.url || '').trim()) return toast(text ? 'Liste ist leer' : 'Bitte einen Link einfügen', true);
+  $('#plGo').disabled = true; $('#plGo').textContent = 'Lade …';
+  try {
+    const r = await plApi('/api/pl/resolve', body);
+    if (!r.ok) { toast(r.err, true); return; }
+    PL = r; plRender(); if (PLS) { PLS.lib = r.lib; plRenderState(); }
+  } catch (e) { toast(e.message, true); } finally { $('#plGo').disabled = false; $('#plGo').textContent = 'Laden'; }
+}
+const plArtist = t => (t.artists || []).join(', ');
+function plRender() {
+  $('#plRes').hidden = false; $('#plName').textContent = PL.name; $('#plFolder').value = PL.name;
+  const n = PL.tracks.length, lock = PL.tracks.filter(t => t.match && t.match.protected).length;
+  $('#plSum').textContent = ' · ' + PL.found + ' von ' + n + ' Liedern in deiner Musik gefunden' + (lock ? ', ' + lock + ' nur kopiergeschützt vorhanden' : '');
+  $('#plNote').hidden = !PL.note; $('#plNote').textContent = PL.note || '';
+  const tb = $('#plRows'); tb.replaceChildren();
+  PL.tracks.forEach((t, i) => {
+    const m = t.match, ok = m && !m.protected;
+    const cb = el('input', {type: 'checkbox'}); cb.checked = ok; cb.disabled = !ok; cb.dataset.i = i; cb.onchange = plCount;
+    const file = !m ? el('span', {style: 'color:var(--bad)'}, 'nicht in deiner Musik') :
+      m.protected ? el('span', {style: 'color:var(--warn)'}, '🔒 kopiergeschützt: ' + m.name) :
+      el('span', {title: m.path}, (m.sure ? '' : '⚠ unsicher: ') + m.name, el('div', {class: 'mut small'}, [m.artist, m.title].filter(Boolean).join(' – ')));
+    t.st = el('td', {class: 'mut'});
+    tb.append(el('tr', {}, el('td', {}, cb), el('td', {class: 'mut small'}, i + 1),
+      el('td', {class: 'n'}, t.title, el('div', {class: 'mut small'}, plArtist(t))), el('td', {class: 'n small'}, file), t.st));
+  });
+  $('#plAll').checked = true; plCount(); $('#plBar').style.width = '0'; $('#plProg').textContent = '';
+}
+function plSel() { return [...document.querySelectorAll('#plRows input:checked')].map(c => +c.dataset.i); }
+function plCount() { const n = plSel().length; $('#plCopyB').textContent = 'Auf das Gerät übertragen (' + n + ' Lieder)'; $('#plCopyB').disabled = !n || plBusy; }
+$('#plAll').onchange = () => { document.querySelectorAll('#plRows input:not(:disabled)').forEach(c => c.checked = $('#plAll').checked); plCount(); };
+function plCopyMissing() {
+  const miss = PL.tracks.filter(t => !t.match || t.match.protected).map(t => (plArtist(t) ? plArtist(t) + ' - ' : '') + t.title);
+  if (!miss.length) return toast('Es fehlt nichts');
+  navigator.clipboard.writeText(miss.join('\n')).then(() => toast(miss.length + ' fehlende Titel kopiert'), () => toast('Kopieren nicht möglich', true));
+}
+async function plTransfer() {
+  if (!S || !S.connected) return toast('Kein Gerät verbunden', true);
+  if (qActive || plBusy) return toast('Es läuft schon eine Übertragung', true);
+  const sel = plSel(); if (!sel.length) return;
+  const folder = $('#plFolder').value.trim() || PL.name || 'Playlist';
+  const fat = (await plApi('/api/pl/folder', {folder})).name; // so heißt der Ordner auf der Karte
+  const ls = await cmd('LS /'); if (!ls) return;
+  if (ls.items.some(it => it.d && it.n.toLowerCase() === fat.toLowerCase())) {
+    if (!confirm('Den Ordner „' + fat + '“ gibt es schon auf der Karte. Inhalt durch diese Playlist ersetzen?')) return;
+    if (!await cmd('RM /' + fat)) return;
+  }
+  plBusy = true; plCancel = false; $('#plStop').hidden = false; plCount();
+  let ok = 0, bad = 0, done = 0; const t0 = Date.now();
+  for (const [k, i] of sel.entries()) {
+    const t = PL.tracks[i];
+    if (plCancel) break;
+    t.st.textContent = '…'; t.st.parentElement.scrollIntoView({block: 'nearest'});
+    $('#plProg').textContent = 'Lied ' + (k + 1) + ' von ' + sel.length + ': ' + t.title;
+    try {
+      const r = await plApi('/api/pl/copy', {src: t.match.path, folder, no: k + 1, total: sel.length, artist: plArtist(t), title: t.title});
+      if (r.ok) { ok++; t.st.textContent = '✓'; t.st.title = r.path; } else { bad++; t.st.textContent = '✕'; t.st.title = r.err; toast(t.title + ': ' + r.err, true); }
+    } catch (e) { bad++; t.st.textContent = '✕'; t.st.title = e.message; }
+    done++; $('#plBar').style.width = (done / sel.length * 100) + '%';
+  }
+  const stopped = plCancel;
+  plBusy = false; $('#plStop').hidden = true; plCount();
+  await cmd('RESCAN');
+  if (ok && $('#plSetFolder').checked && !stopped) { await setv('folder', '/' + fat, true); await setv('shuffle', 0, true); }
+  $('#plProg').textContent = 'Fertig: ' + ok + ' übertragen' + (bad ? ', ' + bad + ' Fehler' : '') + (stopped ? ' (gestoppt)' : '') + ' · ' + fmtT((Date.now() - t0) / 1000);
+  toast(ok + ' Lieder übertragen' + (ok && $('#plSetFolder').checked && !stopped ? ' – Abspielordner /' + fat : ''), bad > 0);
+  card(); loadTracks();
+}
 
 // ---------------- Firmware
 async function fwUpdate(file) {
